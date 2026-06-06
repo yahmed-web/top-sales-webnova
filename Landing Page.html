@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WebNovaAI – SEO · GEO · Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Arabic:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<style>
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --navy:    #252860;
+    --navy2:   #1c1f4e;
+    --indigo:  #5B5FC7;
+    --indigo2: #4a4eb8;
+    --cyan:    #4FC3F7;
+    --lavender:#EEF0FF;
+    --white:   #ffffff;
+    --offwhite:#F7F8FF;
+    --dark-text: #1A1F5E;
+    --muted:   #6b7280;
+    --border:  #e5e7f5;
+    --font: 'Inter', sans-serif;
+  }
+  html { scroll-behavior: smooth; }
+  html[lang='ar'] body { font-family: 'Noto Sans Arabic','Inter',sans-serif; }
+  body { font-family: var(--font); background: var(--white); color: var(--dark-text); overflow-x: hidden; line-height: 1.6; }
+  ::selection { background: var(--indigo); color: #fff; }
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--lavender); }
+  ::-webkit-scrollbar-thumb { background: var(--indigo); border-radius: 2px; }
+  @media (max-width: 768px) {
+    .mob-col { grid-template-columns: 1fr !important; }
+    .mob-col2 { grid-template-columns: 1fr 1fr !important; }
+    .mob-pad { padding-left: 20px !important; padding-right: 20px !important; }
+    .mob-hide { display: none !important; }
+    .mob-stack { flex-direction: column !important; align-items: stretch !important; }
+    .mob-full { width: 100% !important; }
+  }
+</style>
+</head>
+<body>
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+/* ── tweaks stubs (replaces external tweaks-panel.jsx) ── */
+function useTweaks(defaults) {
+  const [t, setT] = useState(defaults);
+  return [t, (key, val) => setT(prev => ({...prev, [key]: val}))];
+}
+function TweaksPanel() { return null; }
+function TweakText()   { return null; }
+function TweakToggle() { return null; }
+function TweakSlider() { return null; }
+function TweakColor()  { return null; }
+function TweakSection(){ return null; }
+/* ── /tweaks stubs ── */
+
+/* ── i18n engine ── */
+function useLang() {
+  const [lang, setLang] = useState(() => {
+    try { return window.__wn_lang || localStorage.getItem('wn-lang') || 'en'; } catch(e) { return 'en'; }
+  });
+  useEffect(() => {
+    const h = e => setLang(e.detail);
+    window.addEventListener('wn-lang', h);
+    return () => window.removeEventListener('wn-lang', h);
+  }, []);
+  return lang;
+}
+function __changeLang(code) {
+  try { localStorage.setItem('wn-lang', code); } catch(e) {}
+  window.location.reload();
+}
+/* ── /i18n engine ── */
+
+
+
+
+
+
+function useWindowWidth() {
+  const [w, setW] = useState(window.innerWidth);
+  useEffect(() => {
+    const fn = () => setW(window.innerWidth);
+    window.addEventListener('resize', fn);
+    return () => window.removeEventListener('resize', fn);
+  }, []);
+  return w;
+}
+
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "heroTitle": "Create Amazing Business Websites",
+  "showPortfolio": true,
+  "showCustomers": true,
+  "accentColor": "#5B5FC7"
+}/*EDITMODE-END*/;
+
+/* ── LOGO SVG ── */
+function Logo({ size = 36, light = false }) {
+  const c = light ? '#fff' : '#fff';
+  return (
+    <svg width={size} height={size} viewBox="0 0 48 48" fill="none">
+      <polygon points="24,4 42,14 42,34 24,44 6,34 6,14" stroke={c} strokeWidth="2" fill="none" opacity="0.9"/>
+      <circle cx="24" cy="24" r="4" fill={c}/>
+      <circle cx="24" cy="4"  r="3" fill={c} opacity="0.8"/>
+      <circle cx="42" cy="14" r="3" fill={c} opacity="0.8"/>
+      <circle cx="42" cy="34" r="3" fill={c} opacity="0.8"/>
+      <circle cx="24" cy="44" r="3" fill={c} opacity="0.8"/>
+      <circle cx="6"  cy="34" r="3" fill={c} opacity="0.8"/>
+      <circle cx="6"  cy="14" r="3" fill={c} opacity="0.8"/>
+      <line x1="24" y1="24" x2="24" y2="7"  stroke={c} strokeWidth="1.2" opacity="0.6"/>
+      <line x1="24" y1="24" x2="39" y2="16" stroke={c} strokeWidth="1.2" opacity="0.6"/>
+      <line x1="24" y1="24" x2="39" y2="32" stroke={c} strokeWidth="1.2" opacity="0.6"/>
+      <line x1="24" y1="24" x2="24" y2="41" stroke={c} strokeWidth="1.2" opacity="0.6"/>
+      <line x1="24" y1="24" x2="9"  y2="32" stroke={c} strokeWidth="1.2" opacity="0.6"/>
+      <line x1="24" y1="24" x2="9"  y2="16" stroke={c} strokeWidth="1.2" opacity="0.6"/>
+    </svg>
+  );
+}
+
+/* ── NETWORK CANVAS (hero bg) ── */
+function NetworkCanvas() {
+  const ref = useRef(null);
+  useEffect(() => {
+    const canvas = ref.current; if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    let raf, W, H, nodes;
+    function resize() { W = canvas.width = canvas.offsetWidth; H = canvas.height = canvas.offsetHeight; init(); }
+    function init() {
+      nodes = Array.from({ length: 45 }, () => ({
+        x: Math.random() * W, y: Math.random() * H,
+        vx: (Math.random() - 0.5) * 0.4, vy: (Math.random() - 0.5) * 0.4,
+        r: Math.random() * 2 + 1, pulse: Math.random() * Math.PI * 2,
+      }));
+    }
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+      for (let i = 0; i < nodes.length; i++) {
+        for (let j = i + 1; j < nodes.length; j++) {
+          const dx = nodes[i].x - nodes[j].x, dy = nodes[i].y - nodes[j].y;
+          const d = Math.sqrt(dx*dx + dy*dy);
+          if (d < 120) {
+            ctx.strokeStyle = `rgba(255,255,255,${(1-d/120)*0.2})`;
+            ctx.lineWidth = 0.8;
+            ctx.beginPath(); ctx.moveTo(nodes[i].x, nodes[i].y); ctx.lineTo(nodes[j].x, nodes[j].y); ctx.stroke();
+          }
+        }
+      }
+      nodes.forEach(n => {
+        n.pulse += 0.02;
+        ctx.fillStyle = `rgba(255,255,255,${0.4 + Math.sin(n.pulse)*0.2})`;
+        ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, Math.PI*2); ctx.fill();
+        n.x += n.vx; n.y += n.vy;
+        if (n.x<0||n.x>W) n.vx*=-1; if (n.y<0||n.y>H) n.vy*=-1;
+      });
+      raf = requestAnimationFrame(draw);
+    }
+    resize(); draw();
+    window.addEventListener('resize', resize);
+    return () => { cancelAnimationFrame(raf); window.removeEventListener('resize', resize); };
+  }, []);
+  return <canvas ref={ref} style={{ position:'absolute', inset:0, width:'100%', height:'100%' }}/>;
+}
+
+/* ── NAV ── */
+function LangSwitcher() {
+  const [open, setOpen] = useState(false);
+  const lang = useLang();
+  const ref = React.useRef(null);
+  const LANGS = [
+    { code:'en', flag:'🇬🇧', label:'EN', name:'English' },
+    { code:'fr', flag:'🇫🇷', label:'FR', name:'Français' },
+    { code:'ar', flag:'🇸🇦', label:'AR', name:'العربية' },
+  ];
+  const cur = LANGS.find(l => l.code === lang) || LANGS[0];
+
+  useEffect(() => {
+    function onOutside(e) {
+      if (ref.current && !ref.current.contains(e.target)) setOpen(false);
+    }
+    document.addEventListener('mousedown', onOutside);
+    return () => document.removeEventListener('mousedown', onOutside);
+  }, []);
+
+  return (
+    <div ref={ref} style={{position:'relative'}}>
+      <button onClick={e => { e.stopPropagation(); setOpen(o => !o); }}
+        style={{display:'flex',alignItems:'center',gap:6,background:'rgba(255,255,255,0.13)',color:'#fff',border:'1px solid rgba(255,255,255,0.22)',borderRadius:open?'8px 8px 0 0':'8px',padding:'7px 14px',cursor:'pointer',fontSize:13,fontWeight:600,fontFamily:'inherit',transition:'background 0.2s',whiteSpace:'nowrap'}}
+        onMouseEnter={e => e.currentTarget.style.background='rgba(255,255,255,0.22)'}
+        onMouseLeave={e => e.currentTarget.style.background='rgba(255,255,255,0.13)'}>
+        <span style={{fontSize:15}}>{cur.flag}</span>
+        <span>{cur.label}</span>
+        <svg width="10" height="10" viewBox="0 0 10 10" fill="none"
+          style={{transition:'transform 0.2s',transform:open?'rotate(180deg)':'none',opacity:0.8,marginLeft:2}}>
+          <path d="M1.5 3.5l3.5 3.5 3.5-3.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
+        </svg>
+      </button>
+      {open && (
+        <div style={{position:'absolute',top:'100%',right:0,background:'#fff',border:'1px solid #e5e7f5',borderRadius:'0 0 12px 12px',boxShadow:'0 8px 32px rgba(37,40,96,0.18)',overflow:'hidden',minWidth:165,zIndex:9999}}>
+          {LANGS.map(l => (
+            <div key={l.code}
+              onClick={() => { __changeLang(l.code); setOpen(false); }}
+              style={{display:'flex',alignItems:'center',gap:10,padding:'12px 16px',cursor:'pointer',fontSize:14,fontWeight:lang===l.code?700:500,color:lang===l.code?'#5B5FC7':'#1A1F5E',background:lang===l.code?'#EEF0FF':'transparent',transition:'background 0.13s'}}
+              onMouseEnter={e => e.currentTarget.style.background='#EEF0FF'}
+              onMouseLeave={e => e.currentTarget.style.background=lang===l.code?'#EEF0FF':'transparent'}>
+              <span style={{fontSize:18}}>{l.flag}</span>
+              <span style={{flex:1}}>{l.name}</span>
+              {lang===l.code && <span style={{color:'#5B5FC7',fontSize:13}}>✓</span>}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+
+
+
+function Nav() {
+  const lang = useLang();
+  const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const w = useWindowWidth(); const isMobile = w < 768;
+  const NAV_T = {
+    en: { home:'Home', about:'About', services:'Services', contact:'Contact', seo:'SEO Dashboard', blog:'Blog', book:'BOOK MEETING' },
+    fr: { home:'Accueil', about:'À propos', services:'Services', contact:'Contact', seo:'Tableau SEO', blog:'Blog', book:'PRENDRE RDV' },
+    ar: { home:'الرئيسية', about:'من نحن', services:'الخدمات', contact:'اتصل بنا', seo:'لوحة SEO', blog:'المدونة', book:'احجز اجتماعاً' },
+  };
+  const nt = NAV_T[lang] || NAV_T.en;
+  const LINKS = [
+    { key:'home',    label:nt.home,    href:'Landing Page.html' },
+    { key:'about',   label:nt.about,   href:'About.html' },
+    { key:'services',label:nt.services,href:'Services.html' },
+    { key:'contact', label:nt.contact, href:'Contact.html' },
+    { key:'seo',     label:nt.seo,     href:'SEO Dashboard.html' },
+    { key:'blog',    label:nt.blog,    href:'Blog.html' },
+  ];
+  const ACTIVE = 'home';
+  useEffect(() => { const fn = () => setScrolled(window.scrollY > 40); window.addEventListener('scroll', fn); return () => window.removeEventListener('scroll', fn); }, []);
+  useEffect(() => { if (!isMobile) setMenuOpen(false); }, [isMobile]);
+  return (
+    <>
+    <nav style={{position:'fixed',top:0,left:0,right:0,zIndex:100,height:70,padding:isMobile?'0 20px':'0 48px',display:'flex',alignItems:'center',justifyContent:'space-between',background:scrolled||menuOpen?'rgba(37,40,96,0.97)':'transparent',backdropFilter:scrolled||menuOpen?'blur(16px)':'none',borderBottom:scrolled||menuOpen?'1px solid rgba(255,255,255,0.08)':'none',transition:'all 0.3s'}}>
+      <a href="Landing Page.html" style={{display:'flex',alignItems:'center',gap:10,textDecoration:'none'}}>
+        <Logo size={34}/>
+        <div>
+          <div style={{fontWeight:800,fontSize:18,color:'#fff',letterSpacing:'-0.01em',lineHeight:1.1}}>WebNovaAI</div>
+          <div style={{fontSize:9,color:'rgba(255,255,255,0.5)',letterSpacing:'0.12em',fontWeight:500}}>SEO · GEO · INTELLIGENCE</div>
+        </div>
+      </a>
+      {!isMobile && (
+        <div style={{display:'flex',gap:24,alignItems:'center'}}>
+          {LINKS.map(({key,label,href}) => (
+            <a key={key} href={href}
+              style={{color:key===ACTIVE?'#fff':'rgba(255,255,255,0.75)',fontSize:14,fontWeight:key===ACTIVE?700:500,textDecoration:'none',transition:'color 0.2s',borderBottom:key===ACTIVE?'2px solid #5B5FC7':'none',paddingBottom:key===ACTIVE?2:0}}
+              onMouseEnter={e=>e.target.style.color='#fff'}
+              onMouseLeave={e=>e.target.style.color=key===ACTIVE?'#fff':'rgba(255,255,255,0.75)'}
+            >{label}</a>
+          ))}
+          <LangSwitcher/>
+          <a href="Contact.html"
+            style={{background:'var(--indigo)',color:'#fff',borderRadius:8,padding:'9px 22px',fontSize:14,fontWeight:700,textDecoration:'none',letterSpacing:'0.04em',textTransform:'uppercase',boxShadow:'0 2px 12px rgba(91,95,199,0.3)',transition:'all 0.2s',display:'inline-block'}}
+            onMouseEnter={e=>{e.target.style.background='#4a4eb8';e.target.style.transform='translateY(-1px)';}}
+            onMouseLeave={e=>{e.target.style.background='var(--indigo)';e.target.style.transform='none';}}
+          >{nt.book}</a>
+        </div>
+      )}
+      {isMobile && (
+        <button onClick={() => setMenuOpen(o => !o)} style={{background:'none',border:'none',cursor:'pointer',padding:8,display:'flex',flexDirection:'column',gap:5}}>
+          {[0,1,2].map(i => (<span key={i} style={{display:'block',width:24,height:2,background:'#fff',borderRadius:2,transition:'all 0.3s',transform:menuOpen?(i===0?'rotate(45deg) translate(5px,5px)':i===2?'rotate(-45deg) translate(5px,-5px)':'none'):'none',opacity:menuOpen&&i===1?0:1}}/>))}
+        </button>
+      )}
+    </nav>
+    {isMobile && menuOpen && (
+      <div style={{position:'fixed',top:70,left:0,right:0,zIndex:99,background:'rgba(37,40,96,0.98)',backdropFilter:'blur(16px)',padding:'24px 20px 32px',display:'flex',flexDirection:'column',gap:4,borderBottom:'1px solid rgba(255,255,255,0.1)'}}>
+        {LINKS.map(({key,label,href}) => (
+          <a key={key} href={href} onClick={() => setMenuOpen(false)}
+            style={{color:'rgba(255,255,255,0.85)',fontSize:16,fontWeight:500,textDecoration:'none',padding:'12px 0',borderBottom:'1px solid rgba(255,255,255,0.07)',display:'block'}}
+          >{label}</a>
+        ))}
+        <LangSwitcher/>
+        <a href="Contact.html" style={{marginTop:12,background:'var(--indigo)',color:'#fff',borderRadius:8,padding:'14px',fontSize:15,fontWeight:700,textDecoration:'none',textTransform:'uppercase',letterSpacing:'0.04em',textAlign:'center',display:'block'}}>{nt.book}</a>
+      </div>
+    )}
+    </>
+  );
+}
+
+
+/* ── BUTTONS ── */
+function BookBtn({ onClick, size = 'md' }) {
+  const [h, setH] = useState(false);
+  const lang = useLang();
+  const label = lang==='fr' ? 'PRENDRE RDV' : lang==='ar' ? 'احجز اجتماعاً' : 'BOOK MEETING';
+  const pad = size === 'lg' ? '14px 36px' : '9px 22px';
+  return (
+    <button onClick={onClick}
+      onMouseEnter={() => setH(true)} onMouseLeave={() => setH(false)}
+      style={{
+        background: h ? '#4a4eb8' : 'var(--indigo)',
+        border:'none', color:'#fff', borderRadius:8,
+        padding:pad, fontSize: size==='lg' ? 16 : 14, fontWeight:700,
+        cursor:'pointer', fontFamily:'var(--font)',
+        transition:'all 0.2s', letterSpacing:'0.04em',
+        textTransform:'uppercase',
+        boxShadow: h ? '0 6px 24px rgba(91,95,199,0.5)' : '0 2px 12px rgba(91,95,199,0.3)',
+        transform: h ? 'translateY(-1px)' : 'none',
+      }}>{label}</button>
+  );
+}
+
+function OutlineWhiteBtn({ children, onClick }) {
+  const [h, setH] = useState(false);
+  return (
+    <button onClick={onClick}
+      onMouseEnter={() => setH(true)} onMouseLeave={() => setH(false)}
+      style={{
+        background: h ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.08)',
+        border:'2px solid rgba(255,255,255,0.4)', color:'#fff',
+        borderRadius:8, padding:'12px 28px', fontSize:14, fontWeight:700,
+        cursor:'pointer', fontFamily:'var(--font)', transition:'all 0.2s',
+        textTransform:'uppercase', letterSpacing:'0.04em',
+      }}>{children}</button>
+  );
+}
+
+function IndigoBtn({ children, onClick }) {
+  const [h, setH] = useState(false);
+  return (
+    <button onClick={onClick}
+      onMouseEnter={() => setH(true)} onMouseLeave={() => setH(false)}
+      style={{
+        background: h ? '#4a4eb8' : 'var(--indigo)',
+        border:'none', color:'#fff', borderRadius:8,
+        padding:'11px 28px', fontSize:13, fontWeight:700,
+        cursor:'pointer', fontFamily:'var(--font)', transition:'all 0.2s',
+        textTransform:'uppercase', letterSpacing:'0.06em',
+        boxShadow: h ? '0 4px 20px rgba(91,95,199,0.5)' : 'none',
+      }}>{children}</button>
+  );
+}
+
+/* ── HERO ── */
+function Hero({ tweaks }) {
+  const lang = useLang();
+  const HT = {
+    badge: { en:'SEO & GEO Intelligence Platform', fr:"Plateforme d'Intelligence SEO & GEO", ar:'منصة ذكاء SEO و GEO' },
+    title: { en:'Create Amazing Business Websites', fr:'Créez des Sites Web Professionnels', ar:'أنشئ مواقع أعمال احترافية' },
+    desc:  { en:"At WebNovaAI, we specialize in providing comprehensive webmaster services that empower businesses to establish a robust online presence. Whether you need a stunning website or professional support for your existing site, we've got you covered.", fr:"Chez WebNovaAI, nous proposons des services complets de webmastering pour aider les entreprises à établir une présence en ligne solide. Que vous ayez besoin d'un nouveau site ou d'un support professionnel, nous sommes là pour vous.", ar:'في WebNovaAI، نتخصص في تقديم خدمات إدارة المواقع الشاملة لتمكين الشركات من بناء حضور رقمي قوي. سواء احتجت إلى موقع جديد أو دعم احترافي، نحن هنا من أجلك.' },
+    srvBtn:{ en:'Our Services →', fr:'Nos Services →', ar:'← خدماتنا' },
+    stat1: { en:'Projects Done', fr:'Projets Réalisés', ar:'مشروع منجز' },
+    stat2: { en:'Happy Clients', fr:'Clients Satisfaits', ar:'عميل سعيد' },
+    stat3: { en:"Years Active", fr:"Années d'Activité", ar:'سنوات نشاط' },
+  };
+  const ht = k => HT[k][lang] || HT[k].en;
+  const WORDS = {
+    en: ['Web Development','AI Solutions','SEO & GEO','Digital Growth'],
+    fr: ['Développement Web','Solutions IA','SEO & GEO','Croissance Digitale'],
+    ar: ['تطوير الويب','حلول الذكاء الاصطناعي','SEO & GEO','النمو الرقمي'],
+  };
+  const [typed, setTyped] = useState('');
+  const wRef = useRef(0), cRef = useRef(0), dRef = useRef(1);
+  const langRef = useRef(lang);
+  useEffect(() => { langRef.current = lang; cRef.current = 0; dRef.current = 1; wRef.current = 0; }, [lang]);
+  useEffect(() => {
+    let t;
+    function tick() {
+      const words = WORDS[langRef.current] || WORDS.en;
+      const word = words[wRef.current];
+      if (dRef.current === 1) { cRef.current++; setTyped(word.slice(0, cRef.current)); if (cRef.current===word.length){dRef.current=-1;t=setTimeout(tick,1800);return;} }
+      else { cRef.current--; setTyped(word.slice(0, cRef.current)); if (cRef.current===0){dRef.current=1;wRef.current=(wRef.current+1)%(WORDS[langRef.current]||WORDS.en).length;} }
+      t = setTimeout(tick, dRef.current===1?85:50);
+    }
+    t = setTimeout(tick, 500);
+    return () => clearTimeout(t);
+  }, []);
+
+  return (
+    <section id="hero" style={{
+      position:'relative', minHeight:'100vh',
+      background:'linear-gradient(135deg, #252860 0%, #3a3d8c 50%, #252860 100%)',
+      display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center',
+      overflow:'hidden', padding:'90px 24px 60px', textAlign:'center',
+    }}>
+      <NetworkCanvas />
+      <div style={{ position:'absolute', top:'40%', left:'50%', transform:'translate(-50%,-50%)',
+        width:700, height:500, borderRadius:'50%',
+        background:'radial-gradient(ellipse, rgba(79,195,247,0.08) 0%, transparent 70%)',
+        pointerEvents:'none' }} />
+      <div style={{ position:'relative', zIndex:2, maxWidth:760 }}>
+        <div style={{
+          display:'inline-flex', alignItems:'center', gap:8,
+          background:'rgba(255,255,255,0.1)', border:'1px solid rgba(255,255,255,0.2)',
+          borderRadius:100, padding:'6px 16px', marginBottom:28, fontSize:13, color:'#fff', fontWeight:500,
+        }}>
+          <span style={{ width:7, height:7, borderRadius:'50%', background:'#4FC3F7',
+            boxShadow:'0 0 8px #4FC3F7', display:'inline-block', animation:'pulse 2s infinite' }}/>
+          {ht('badge')}
+        </div>
+        <h1 style={{ fontWeight:900, fontSize:'clamp(38px,6vw,72px)', color:'#fff',
+          lineHeight:1.08, letterSpacing:'-0.03em', marginBottom:16, textWrap:'balance' }}>
+          {ht('title')}
+        </h1>
+        <h2 style={{ fontWeight:700, fontSize:'clamp(22px,3.5vw,42px)', color:'#4FC3F7',
+          marginBottom:24, letterSpacing:'-0.02em', minHeight:'1.3em' }}>
+          {typed}<span style={{ animation:'blink 0.9s infinite', opacity:0.8 }}>|</span>
+        </h2>
+        <p style={{ fontSize:17, color:'rgba(255,255,255,0.75)', maxWidth:540, margin:'0 auto 44px', lineHeight:1.7 }}>
+          {ht('desc')}
+        </p>
+        <div style={{ display:'flex', gap:14, justifyContent:'center', flexWrap:'wrap' }}>
+          <BookBtn onClick={() => document.getElementById('contact')?.scrollIntoView({behavior:'smooth'})} size="lg"/>
+          <OutlineWhiteBtn onClick={() => document.getElementById('services')?.scrollIntoView({behavior:'smooth'})}>
+            {ht('srvBtn')}
+          </OutlineWhiteBtn>
+        </div>
+        <div style={{ display:'flex', gap:52, justifyContent:'center', marginTop:72, flexWrap:'wrap' }}>
+          {[['200+', ht('stat1')],['50+', ht('stat2')],['3+', ht('stat3')]].map(([v,l])=>(
+            <div key={l} style={{ textAlign:'center' }}>
+              <div style={{ fontWeight:900, fontSize:34, color:'#4FC3F7', lineHeight:1 }}>{v}</div>
+              <div style={{ fontSize:12, color:'rgba(255,255,255,0.55)', marginTop:6, letterSpacing:'0.08em', textTransform:'uppercase', fontWeight:500 }}>{l}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <style>{`
+        @keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+        @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(1.6)}}
+      `}</style>
+    </section>
+  );
+}
+
+/* ── ABOUT ── */
+function About() {
+  const lang = useLang();
+  const AT = {
+    label: { en:'About Us', fr:'À Propos', ar:'من نحن' },
+    title: { en:'Your Partner in Digital Growth', fr:'Votre Partenaire en Croissance Digitale', ar:'شريكك في النمو الرقمي' },
+    p1:    { en:'Founded in 07-2023, WebNovaAI is a full-service digital agency offering websites, apps, SEO, AI automations and digital marketing solutions for scalable business growth.', fr:'Fondée en 07-2023, WebNovaAI est une agence digitale full-service proposant des sites web, apps, SEO, automatisations IA et solutions de marketing digital pour une croissance évolutive.', ar:'تأسست في 07-2023، WebNovaAI وكالة رقمية متكاملة تقدم مواقع إلكترونية وتطبيقات وSEO وأتمتة ذكاء اصطناعي وحلول تسويق رقمي لنمو قابل للتوسع.' },
+    p2:    { en:'We combine creativity, technology, and intelligent automation to build digital solutions that not only look stunning but also streamline workflows, capture more leads, and drive measurable growth.', fr:'Nous combinons créativité, technologie et automatisation intelligente pour créer des solutions digitales qui impressionnent visuellement tout en optimisant les workflows, capturant plus de leads et générant une croissance mesurable.', ar:'نجمع الإبداع والتكنولوجيا والأتمتة الذكية لبناء حلول رقمية لا تبدو رائعة فحسب، بل تُبسّط سير العمل وتجذب المزيد من العملاء وتحقق نمواً قابلاً للقياس.' },
+    cards: {
+      en: [['🌐','Web Development','Build fast, modern websites'],['🤖','AI Solutions','Smart automation tools'],['📈','SEO & GEO','Rank higher everywhere'],['📣','Marketing','Reach the right audience']],
+      fr: [['🌐','Développement Web','Sites rapides et modernes'],['🤖','Solutions IA',"Outils d'automatisation intelligents"],['📈','SEO & GEO','Mieux classer partout'],['📣','Marketing','Toucher la bonne audience']],
+      ar: [['🌐','تطوير الويب','مواقع سريعة وعصرية'],['🤖','حلول الذكاء الاصطناعي','أدوات أتمتة ذكية'],['📈','SEO & GEO','تصنيف أعلى في كل مكان'],['📣','التسويق','الوصول للجمهور المناسب']],
+    },
+  };
+  const at = k => AT[k][lang] || AT[k].en;
+  const w = useWindowWidth(); const isMobile = w < 768;
+  return (
+    <section id="about" style={{ background:'var(--white)', padding: isMobile ? '60px 20px' : '96px 48px' }}>
+      <div style={{ maxWidth:1100, margin:'0 auto', display:'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: isMobile ? 32 : 72, alignItems:'center' }}>
+        <div>
+          <SectionLabel>{at('label')}</SectionLabel>
+          <h2 style={{ fontWeight:800, fontSize:'clamp(28px,3.5vw,44px)', lineHeight:1.15, marginBottom:20, letterSpacing:'-0.02em' }}>
+            {at('title')}
+          </h2>
+          <p style={{ color:'var(--muted)', fontSize:16, lineHeight:1.8, marginBottom:16 }}>
+            {at('p1')}
+          </p>
+          <p style={{ color:'var(--muted)', fontSize:16, lineHeight:1.8, marginBottom:32 }}>
+            {at('p2')}
+          </p>
+          <BookBtn onClick={() => document.getElementById('contact')?.scrollIntoView({behavior:'smooth'})}/>
+        </div>
+        {/* Visual */}
+        <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:16 }}>
+          {(AT.cards[lang]||AT.cards.en).map(([icon,t,d])=>(
+            <div key={t} style={{
+              background:'var(--lavender)', borderRadius:16, padding:'24px 20px',
+              border:'1px solid var(--border)',
+              transition:'all 0.2s',
+            }}
+              onMouseEnter={e=>{e.currentTarget.style.boxShadow='0 8px 32px rgba(91,95,199,0.15)'; e.currentTarget.style.transform='translateY(-3px)';}}
+              onMouseLeave={e=>{e.currentTarget.style.boxShadow='none'; e.currentTarget.style.transform='none';}}>
+              <div style={{ fontSize:26, marginBottom:10 }}>{icon}</div>
+              <div style={{ fontWeight:700, fontSize:15, color:'var(--dark-text)', marginBottom:6 }}>{t}</div>
+              <div style={{ fontSize:13, color:'var(--muted)', lineHeight:1.5 }}>{d}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ── SERVICES ── */
+function getServices(lang) {
+  const S = {
+    en: [
+      { id:'design', servicePageId:'design', title:'Design', icon:'✏️', short:'We craft visually appealing and user-centric website interfaces.', details:['AI-powered UI prototyping','Responsive layouts for all devices','Brand identity & graphic design','UX research and wireframing'], demo:'We use AI design tools to quickly prototype layouts, generate graphics, and ensure the design is both intuitive and responsive.' },
+      { id:'dev', servicePageId:'development', title:'Development', icon:'💻', short:'We build modern websites and web applications using the latest technologies.', details:['WordPress & headless CMS','React & Next.js applications','AI-powered coding assistants','Automated testing pipelines'], demo:'By incorporating AI-powered coding assistants and automated testing tools, we streamline the development process and ensure robust, scalable solutions.' },
+      { id:'marketing', servicePageId:'digital-marketing', title:'Marketing', icon:'📣', short:'We help businesses reach their target audiences with advanced strategies.', details:['AI-driven PPC campaigns','Social media management','Email automation & funnels','Performance analytics'], demo:'We integrate AI tools for campaign automation, predictive analytics, and personalized content delivery.' },
+      { id:'social', servicePageId:'social-media', title:'Social Media', icon:'📱', short:'We create and oversee content across Instagram, Facebook, and LinkedIn.', details:['Content calendar & scheduling','AI-generated post ideas','Engagement analytics','Influencer coordination'], demo:'Using AI tools, we automate scheduling, generate insights from engagement data, and tailor content to maximize reach.' },
+      { id:'ecom', servicePageId:'ecommerce-seo', title:'ECommerce', icon:'🛍️', short:'We help businesses build and optimize online stores.', details:['Shopify & WooCommerce builds','AI product recommendations','Personalized shopping experiences','Automated customer support'], demo:'We implement AI-driven product recommendations, personalized shopping experiences, and automated customer support to boost sales and retention.' },
+      { id:'seo', servicePageId:'seo', title:'SEO & GEO', icon:'🔍', short:'Full SEO audit + AI search visibility score — rank everywhere.', details:['Technical & on-page SEO','GEO intelligence reporting','Keyword & competitor analysis','Monthly ranking dashboards'], demo:'Analyze any website. Get a full SEO audit + AI search visibility score in seconds, completely free with our SEO Dashboard.' },
+    ],
+    fr: [
+      { id:'design', servicePageId:'design', title:'Design', icon:'✏️', short:'Nous créons des interfaces web visuellement attrayantes et centrées sur l\'utilisateur.', details:['Prototypage UI assisté par IA','Mises en page responsives','Identité de marque & design graphique','Recherche UX et wireframing'], demo:'Nous utilisons des outils de design IA pour prototyper rapidement des mises en page et garantir une expérience intuitive et responsive.' },
+      { id:'dev', servicePageId:'development', title:'Développement', icon:'💻', short:'Nous construisons des sites et applications web modernes avec les dernières technologies.', details:['WordPress & CMS headless','Applications React & Next.js','Assistants de codage IA','Pipelines de tests automatisés'], demo:'En intégrant des assistants de codage IA et des outils de tests automatisés, nous accélérons le développement et garantissons des solutions robustes.' },
+      { id:'marketing', servicePageId:'digital-marketing', title:'Marketing', icon:'📣', short:'Nous aidons les entreprises à atteindre leurs cibles avec des stratégies avancées.', details:['Campagnes PPC pilotées par IA','Gestion des réseaux sociaux','Automatisation email & tunnels','Analyses de performance'], demo:'Nous intégrons des outils IA pour l\'automatisation des campagnes, l\'analyse prédictive et la diffusion de contenu personnalisé.' },
+      { id:'social', servicePageId:'social-media', title:'Réseaux Sociaux', icon:'📱', short:'Nous créons et gérons du contenu sur Instagram, Facebook et LinkedIn.', details:['Calendrier & planification de contenu','Idées de posts générées par IA','Analyses d\'engagement','Coordination d\'influenceurs'], demo:'Grâce aux outils IA, nous automatisons la planification, analysons les données d\'engagement et personnalisons le contenu pour maximiser la portée.' },
+      { id:'ecom', servicePageId:'ecommerce-seo', title:'E-Commerce', icon:'🛍️', short:'Nous aidons les entreprises à créer et optimiser leurs boutiques en ligne.', details:['Création Shopify & WooCommerce','Recommandations produits par IA','Expériences d\'achat personnalisées','Support client automatisé'], demo:'Nous mettons en œuvre des recommandations produits IA, des expériences d\'achat personnalisées et un support automatisé pour booster les ventes.' },
+      { id:'seo', servicePageId:'seo', title:'SEO & GEO', icon:'🔍', short:'Audit SEO complet + score de visibilité IA — classez-vous partout.', details:['SEO technique & on-page','Rapports de veille GEO','Analyse mots-clés & concurrents','Tableaux de bord mensuels'], demo:'Analysez n\'importe quel site. Obtenez un audit SEO complet + score de visibilité IA en quelques secondes, entièrement gratuit.' },
+    ],
+    ar: [
+      { id:'design', servicePageId:'design', title:'التصميم', icon:'✏️', short:'نصمم واجهات مواقع جذابة بصرياً ومتمحورة حول المستخدم.', details:['نماذج أولية للواجهة بالذكاء الاصطناعي','تصميمات متجاوبة لجميع الأجهزة','هوية العلامة التجارية والتصميم الجرافيكي','بحث تجربة المستخدم والنماذج الأولية'], demo:'نستخدم أدوات التصميم بالذكاء الاصطناعي لإنشاء نماذج سريعة وضمان تجربة بديهية ومتجاوبة.' },
+      { id:'dev', servicePageId:'development', title:'التطوير', icon:'💻', short:'نبني مواقع وتطبيقات ويب حديثة بأحدث التقنيات.', details:['ووردبريس وCMS بدون رأس','تطبيقات React وNext.js','مساعدو البرمجة بالذكاء الاصطناعي','خطوط اختبار آلية'], demo:'من خلال دمج مساعدي البرمجة بالذكاء الاصطناعي وأدوات الاختبار الآلي، نضمن حلولاً قوية وقابلة للتوسع.' },
+      { id:'marketing', servicePageId:'digital-marketing', title:'التسويق', icon:'📣', short:'نساعد الشركات على الوصول إلى جمهورها المستهدف باستراتيجيات متقدمة.', details:['حملات PPC مدعومة بالذكاء الاصطناعي','إدارة وسائل التواصل الاجتماعي','أتمتة البريد الإلكتروني والقمع','تحليلات الأداء'], demo:'ندمج أدوات الذكاء الاصطناعي لأتمتة الحملات والتحليلات التنبؤية وتقديم المحتوى الشخصي.' },
+      { id:'social', servicePageId:'social-media', title:'وسائل التواصل', icon:'📱', short:'ننشئ ونشرف على المحتوى عبر إنستغرام وفيسبوك ولينكدإن.', details:['جدول المحتوى والجدولة','أفكار منشورات بالذكاء الاصطناعي','تحليلات التفاعل','تنسيق المؤثرين'], demo:'باستخدام أدوات الذكاء الاصطناعي، نؤتمت الجدولة ونحلل بيانات التفاعل ونخصص المحتوى لتحقيق أقصى وصول.' },
+      { id:'ecom', servicePageId:'ecommerce-seo', title:'التجارة الإلكترونية', icon:'🛍️', short:'نساعد الشركات على بناء وتحسين المتاجر الإلكترونية.', details:['إنشاء متاجر Shopify وWooCommerce','توصيات المنتجات بالذكاء الاصطناعي','تجارب تسوق مخصصة','دعم عملاء آلي'], demo:'ننفذ توصيات المنتجات بالذكاء الاصطناعي وتجارب تسوق مخصصة ودعماً آلياً لتعزيز المبيعات.' },
+      { id:'seo', servicePageId:'seo', title:'SEO & GEO', icon:'🔍', short:'تدقيق SEO كامل + درجة رؤية ذكاء اصطناعي — تصنيف في كل مكان.', details:['SEO تقني وداخلي الصفحة','تقارير استخبارات GEO','تحليل الكلمات المفتاحية والمنافسين','لوحات تحكم شهرية للتصنيف'], demo:'حلل أي موقع. احصل على تدقيق SEO كامل + درجة رؤية الذكاء الاصطناعي في ثوانٍ، مجاناً تماماً.' },
+    ],
+  };
+  return S[lang] || S.en;
+}
+
+function ServiceCard({ svc, isOpen, onToggle, index }) {
+  const lang = useLang();
+  const [hovered, setHovered] = useState(false);
+  return (
+    <div onClick={onToggle}
+      onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}
+      style={{
+        background: isOpen ? 'var(--lavender)' : hovered ? 'var(--offwhite)' : '#fff',
+        border: isOpen ? '2px solid var(--indigo)' : '1px solid var(--border)',
+        borderRadius:16, padding: isOpen ? '28px' : '24px',
+        cursor:'pointer',
+        boxShadow: isOpen ? '0 8px 40px rgba(91,95,199,0.15)' : hovered ? '0 4px 20px rgba(0,0,0,0.08)' : '0 1px 4px rgba(0,0,0,0.05)',
+        transition:'all 0.3s cubic-bezier(0.4,0,0.2,1)',
+        transform: hovered && !isOpen ? 'translateY(-3px)' : 'none',
+        gridColumn: isOpen ? 'span 2' : 'span 1',
+      }}>
+      <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start' }}>
+        <div style={{ flex:1 }}>
+          <div style={{
+            width:48, height:48, borderRadius:12, marginBottom:14,
+            background: isOpen ? 'rgba(91,95,199,0.12)' : 'var(--lavender)',
+            border:`1px solid ${isOpen ? 'rgba(91,95,199,0.3)' : 'var(--border)'}`,
+            display:'flex', alignItems:'center', justifyContent:'center', fontSize:22,
+          }}>{svc.icon}</div>
+          <h3 style={{ fontWeight:700, fontSize:18, color:'var(--dark-text)', marginBottom:8 }}>{svc.title}</h3>
+          <p style={{ color:'var(--muted)', fontSize:14, lineHeight:1.6 }}>{svc.short}</p>
+        </div>
+        <div style={{
+          width:28, height:28, borderRadius:'50%', flexShrink:0, marginLeft:12,
+          background: isOpen ? 'var(--indigo)' : 'var(--lavender)',
+          display:'flex', alignItems:'center', justifyContent:'center',
+          fontSize:15, color: isOpen ? '#fff' : 'var(--indigo)',
+          transform: isOpen ? 'rotate(45deg)' : 'none',
+          transition:'all 0.25s', fontWeight:700,
+        }}>+</div>
+      </div>
+
+      {isOpen && (
+        <div style={{ marginTop:24, display:'grid', gridTemplateColumns: window.innerWidth < 768 ? '1fr' : '1fr 1fr', gap:24 }}>
+          <div>
+            <div style={{ fontSize:11, letterSpacing:'0.1em', textTransform:'uppercase', color:'var(--indigo)', marginBottom:14, fontWeight:700 }}>{lang==='fr'?'Capacités':lang==='ar'?'القدرات':'Capabilities'}</div>
+            {svc.details.map((d,i)=>(
+              <div key={i} style={{ display:'flex', gap:10, marginBottom:10, alignItems:'flex-start' }}>
+                <span style={{ color:'var(--indigo)', fontSize:14, flexShrink:0, marginTop:1 }}>→</span>
+                <span style={{ fontSize:14, color:'var(--dark-text)', lineHeight:1.5 }}>{d}</span>
+              </div>
+            ))}
+            <div style={{ marginTop:20, display:'flex', gap:10, flexWrap:'wrap' }}>
+              <IndigoBtn onClick={e=>{e.stopPropagation(); window.location.href=`Service.html?id=${svc.servicePageId}`; }}>
+                {lang==='fr'?'VOIR FORFAIT':lang==='ar'?'عرض الباقة':'VIEW PACKAGE'}
+              </IndigoBtn>
+              <button onClick={e=>{e.stopPropagation();document.getElementById('contact')?.scrollIntoView({behavior:'smooth'});}}
+                style={{
+                  background:'transparent', border:'1.5px solid rgba(91,95,199,0.35)',
+                  color:'var(--indigo)', borderRadius:8, padding:'11px 20px',
+                  fontSize:13, fontWeight:700, cursor:'pointer', fontFamily:'var(--font)',
+                  transition:'all 0.2s', textTransform:'uppercase', letterSpacing:'0.06em',
+                }}
+                onMouseEnter={e=>e.target.style.background='rgba(91,95,199,0.07)'}
+                onMouseLeave={e=>e.target.style.background='transparent'}>
+                {lang==='fr'?'RÉSERVER':lang==='ar'?'احجز الآن':'BOOK NOW'}
+              </button>
+            </div>
+          </div>
+          <div style={{
+            background:'#fff', borderRadius:12, border:'1px solid var(--border)',
+            padding:20, display:'flex', flexDirection:'column', justifyContent:'space-between',
+          }}>
+            <div>
+              <div style={{ fontSize:11, letterSpacing:'0.1em', textTransform:'uppercase', color:'var(--muted)', marginBottom:12, fontWeight:600 }}>{lang==='fr'?'Comment ça marche':lang==='ar'?'كيف يعمل':'How It Works'}</div>
+              <p style={{ fontSize:14, lineHeight:1.8, color:'var(--muted)' }}>{svc.demo}</p>
+            </div>
+            <div style={{ marginTop:20, display:'flex', gap:8, flexWrap:'wrap' }}>
+              <a href={`Service.html?id=${svc.servicePageId}`}
+                onClick={e=>e.stopPropagation()}
+                style={{
+                  background:'var(--indigo)', color:'#fff',
+                  borderRadius:8, padding:'10px 16px', fontSize:13, fontWeight:700,
+                  cursor:'pointer', fontFamily:'var(--font)', transition:'all 0.2s',
+                  textTransform:'uppercase', letterSpacing:'0.06em', textDecoration:'none',
+                  display:'inline-block',
+                }}>
+                {lang==='fr'?'Voir Forfait →':lang==='ar'?'← عرض الباقة':'View Package →'}
+              </a>
+              <button onClick={e=>{e.stopPropagation();document.getElementById('contact')?.scrollIntoView({behavior:'smooth'});}}
+                style={{
+                  background:'transparent',
+                  border:'1px solid rgba(91,95,199,0.4)', color:'var(--indigo)',
+                  borderRadius:8, padding:'10px 16px', fontSize:13, fontWeight:600,
+                  cursor:'pointer', fontFamily:'var(--font)', transition:'all 0.2s',
+                  textTransform:'uppercase', letterSpacing:'0.06em',
+                }}
+                onMouseEnter={e=>{e.target.style.background='rgba(91,95,199,0.08)';}}
+                onMouseLeave={e=>{e.target.style.background='transparent';}}>
+                {lang==='fr'?'Réserver':lang==='ar'?'استشارة':'Book Consultation'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Services() {
+  const lang = useLang();
+  const ST = {
+    label: { en:'Services', fr:'Services', ar:'الخدمات' },
+    title: { en:'How can we help you?', fr:'Comment pouvons-nous vous aider ?', ar:'كيف يمكننا مساعدتك؟' },
+    sub:   { en:'Click any service to expand and learn more. Book a meeting to get started.', fr:'Cliquez sur un service pour en savoir plus. Réservez une réunion pour commencer.', ar:'انقر على أي خدمة لمعرفة المزيد. احجز اجتماعاً للبدء.' },
+  };
+  const st = k => ST[k][lang] || ST[k].en;
+  const SVCS = getServices(lang);
+  const [openId, setOpenId] = useState(null);
+  const w = useWindowWidth(); const isMobile = w < 768;
+  return (
+    <section id="services" style={{ background:'var(--lavender)', padding: isMobile ? '60px 20px' : '96px 48px' }}>
+      <div style={{ maxWidth:1100, margin:'0 auto' }}>
+        <SectionLabel>{st('label')}</SectionLabel>
+        <h2 style={{ fontWeight:800, fontSize:'clamp(28px,3.5vw,48px)', letterSpacing:'-0.02em', marginBottom:12 }}>
+          {st('title')}
+        </h2>
+        <p style={{ color:'var(--muted)', fontSize:16, marginBottom:52, maxWidth:480 }}>
+          {st('sub')}
+        </p>
+        <div style={{ display:'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(2,1fr)', gap:16 }}>
+          {SVCS.map((svc,i)=>(
+            <ServiceCard key={svc.id} svc={svc} index={i}
+              isOpen={openId===svc.id}
+              onToggle={()=>setOpenId(openId===svc.id?null:svc.id)}/>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ── SEO ENGINE ── */
+function SEOEngine() {
+  const lang = useLang();
+  const [url, setUrl] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState(null);
+  const [error, setError] = useState('');
+
+  const seoT = {
+    toolLabel:  { en:'Free Tool', fr:'Outil Gratuit', ar:'أداة مجانية' },
+    heading:    { en:'SEO & GEO Intelligence Engine', fr:'Moteur d\'Intelligence SEO & GEO', ar:'محرك ذكاء SEO و GEO' },
+    sub:        { en:'Analyze any website instantly. Get a full SEO audit + AI search visibility score in seconds — completely free.', fr:'Analysez n\'importe quel site instantanément. Obtenez un audit SEO complet + score de visibilité IA en quelques secondes — entièrement gratuit.', ar:'حلل أي موقع فوراً. احصل على تدقيق SEO كامل + درجة رؤية الذكاء الاصطناعي في ثوانٍ — مجاناً تماماً.' },
+    urlErr:     { en:'Please enter a website URL', fr:'Veuillez entrer une URL de site web', ar:'الرجاء إدخال عنوان URL للموقع' },
+    analyze:    { en:'Analyze Site', fr:'Analyser le Site', ar:'تحليل الموقع' },
+    analyzing:  { en:'Analyzing…', fr:'Analyse en cours…', ar:'جارٍ التحليل…' },
+    running:    { en:'Running AI audit…', fr:'Audit IA en cours…', ar:'تشغيل التدقيق بالذكاء الاصطناعي…' },
+    aiReport:   { en:'AI Report', fr:'Rapport IA', ar:'تقرير الذكاء الاصطناعي' },
+    issues:     { en:'⚠ Issues Found', fr:'⚠ Problèmes Détectés', ar:'⚠ مشكلات مكتشفة' },
+    wins:       { en:"✓ What's Working", fr:'✓ Ce Qui Fonctionne', ar:'✓ ما يعمل بشكل جيد' },
+    cta:        { en:'GET FULL REPORT — BOOK MEETING', fr:'RAPPORT COMPLET — RÉSERVER', ar:'الحصول على التقرير الكامل — احجز اجتماعاً' },
+  };
+  const st = k => seoT[k][lang] || seoT[k].en;
+
+  const scores = [
+    { label: lang==='fr'?'Score SEO':lang==='ar'?'نقاط SEO':'SEO Score', key: 'seo', color: '#5B5FC7' },
+    { label: lang==='fr'?'Visibilité GEO':lang==='ar'?'رؤية GEO':'GEO Visibility', key: 'geo', color: '#4FC3F7' },
+    { label: lang==='fr'?'Performance':lang==='ar'?'الأداء':'Performance', key: 'perf', color: '#34d399' },
+    { label: lang==='fr'?'Adapté Mobile':lang==='ar'?'متوافق مع الجوال':'Mobile Ready', key: 'mobile', color: '#f59e0b' },
+  ];
+
+  const analyze = async () => {
+    if (!url.trim()) { setError(st('urlErr')); return; }
+    setError(''); setLoading(true); setResult(null);
+    const domain = url.replace(/https?:\/\//,'').split('/')[0];
+    const prompt = `You are an SEO analysis API. Analyze the website "${domain}" and return ONLY a JSON object with these exact keys:
+{
+  "seo": <number 0-100>,
+  "geo": <number 0-100>,
+  "perf": <number 0-100>,
+  "mobile": <number 0-100>,
+  "title": "<page title guess>",
+  "issues": ["<issue1>","<issue2>","<issue3>"],
+  "wins": ["<win1>","<win2>","<win3>"],
+  "summary": "<2-sentence summary>"
+}
+Be realistic based on domain name. Return only valid JSON, no markdown.`;
+    try {
+      const text = await window.claude.complete(prompt);
+      const json = JSON.parse(text.trim().replace(/```json|```/g,''));
+      setResult({ ...json, domain });
+    } catch(e) {
+      // fallback mock
+      const seed = domain.length;
+      setResult({
+        domain, seo: 55+seed%35, geo: 40+seed%45, perf: 60+seed%30, mobile: 70+seed%25,
+        title: domain,
+        issues: ['Missing meta descriptions on key pages','No structured data / schema markup detected','Slow page load on mobile (>3s estimated)'],
+        wins: ['Domain appears indexed by major search engines','HTTPS likely enabled','Good domain age signal'],
+        summary: `${domain} has room to improve its search visibility. Key focus areas include on-page SEO and mobile performance.`,
+      });
+    }
+    setLoading(false);
+  };
+
+  function ScoreRing({ score, color, label }) {
+    const r = 36, circ = 2 * Math.PI * r;
+    const dash = (score / 100) * circ;
+    const grade = score >= 80 ? 'A' : score >= 60 ? 'B' : score >= 40 ? 'C' : 'D';
+    return (
+      <div style={{ textAlign:'center' }}>
+        <svg width="96" height="96" viewBox="0 0 96 96">
+          <circle cx="48" cy="48" r={r} fill="none" stroke="rgba(91,95,199,0.1)" strokeWidth="7"/>
+          <circle cx="48" cy="48" r={r} fill="none" stroke={color} strokeWidth="7"
+            strokeDasharray={`${dash} ${circ}`} strokeLinecap="round"
+            transform="rotate(-90 48 48)" style={{ transition:'stroke-dasharray 1.2s ease' }}/>
+          <text x="48" y="44" textAnchor="middle" fill={color} fontSize="18" fontWeight="800" fontFamily="Inter">{score}</text>
+          <text x="48" y="60" textAnchor="middle" fill={color} fontSize="13" fontWeight="700" fontFamily="Inter">{grade}</text>
+        </svg>
+        <div style={{ fontSize:12, color:'var(--muted)', fontWeight:600, marginTop:2 }}>{label}</div>
+      </div>
+    );
+  }
+
+  const w2 = useWindowWidth(); const isMob2 = w2 < 768;
+  return (
+    <section id="seo-engine" style={{ background:'var(--white)', padding: isMob2 ? '60px 20px' : '96px 48px', borderTop:'1px solid var(--border)' }}>
+      <div style={{ maxWidth:860, margin:'0 auto' }}>
+        <div style={{ textAlign:'center', marginBottom:48 }}>
+          <SectionLabel>{st('toolLabel')}</SectionLabel>
+          <h2 style={{ fontWeight:800, fontSize:'clamp(28px,3.5vw,48px)', letterSpacing:'-0.02em', marginBottom:12 }}>
+            {st('heading')}
+          </h2>
+          <p style={{ color:'var(--muted)', fontSize:16, maxWidth:500, margin:'0 auto' }}>
+            {st('sub')}
+          </p>
+        </div>
+
+        {/* Input */}
+        <div style={{ display:'flex', flexDirection: isMob2 ? 'column' : 'row', gap:12, marginBottom:32, background:'var(--lavender)', borderRadius:14, padding:8, border:'1px solid var(--border)' }}>
+          <div style={{ flex:1, display:'flex', alignItems:'center', gap:10, background:'#fff', borderRadius:10, padding:'0 16px', border:'1px solid var(--border)' }}>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <circle cx="8" cy="8" r="7" stroke="#9ca3af" strokeWidth="1.5"/>
+              <path d="M1 8h14M8 1c-2 2-3 4-3 7s1 5 3 7M8 1c2 2 3 4 3 7s-1 5-3 7" stroke="#9ca3af" strokeWidth="1.2" fill="none"/>
+            </svg>
+            <input value={url} onChange={e=>{setUrl(e.target.value);setError('');}}
+              onKeyDown={e=>e.key==='Enter'&&analyze()}
+              placeholder="https://yourwebsite.com"
+              style={{ flex:1, border:'none', outline:'none', fontSize:15, fontFamily:'var(--font)', padding:'14px 0', color:'var(--dark-text)', background:'transparent' }}/>
+          </div>
+          <button onClick={analyze} disabled={loading}
+            style={{
+              background: loading ? '#9ca3af' : 'var(--indigo)',
+              border:'none', color:'#fff', borderRadius:10, padding:'0 28px',
+              fontSize:14, fontWeight:700, cursor: loading ? 'not-allowed':'pointer',
+              fontFamily:'var(--font)', textTransform:'uppercase', letterSpacing:'0.06em',
+              transition:'background 0.2s', whiteSpace:'nowrap',
+            }}
+            onMouseEnter={e=>{if(!loading)e.target.style.background='#4a4eb8';}}
+            onMouseLeave={e=>{if(!loading)e.target.style.background='var(--indigo)';}}>
+            {loading ? st('analyzing') : st('analyze')}
+          </button>
+        </div>
+        {error && <div style={{ color:'#ef4444', fontSize:13, marginBottom:16, textAlign:'center' }}>{error}</div>}
+
+        {/* Loading */}
+        {loading && (
+          <div style={{ textAlign:'center', padding:'48px 0' }}>
+            <div style={{ display:'inline-block', width:40, height:40, border:'3px solid var(--lavender)', borderTopColor:'var(--indigo)', borderRadius:'50%', animation:'spin 0.8s linear infinite' }}/>
+            <div style={{ color:'var(--muted)', marginTop:16, fontSize:14 }}>{st('running')}</div>
+            <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
+          </div>
+        )}
+
+        {/* Results */}
+        {result && (
+          <div style={{ animation:'fadeUp 0.5s ease' }}>
+            <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:28, padding:'16px 20px', background:'var(--lavender)', borderRadius:12, border:'1px solid var(--border)' }}>
+              <div>
+                <div style={{ fontWeight:700, fontSize:16, color:'var(--dark-text)' }}>{result.domain}</div>
+                <div style={{ color:'var(--muted)', fontSize:13, marginTop:2 }}>{result.summary}</div>
+              </div>
+              <div style={{ background:'var(--indigo)', color:'#fff', borderRadius:8, padding:'6px 14px', fontSize:12, fontWeight:700, flexShrink:0 }}>
+                {st('aiReport')}
+              </div>
+            </div>
+
+            {/* Score rings */}
+            <div style={{ display:'flex', justifyContent:'space-around', marginBottom:36, padding:'28px', background:'#fff', borderRadius:16, border:'1px solid var(--border)', boxShadow:'0 2px 12px rgba(0,0,0,0.04)' }}>
+              {scores.map(s => <ScoreRing key={s.key} score={result[s.key]} color={s.color} label={s.label}/>)}
+            </div>
+
+            {/* Issues & Wins */}
+            <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:16, marginBottom:28 }}>
+              <div style={{ background:'#fff', borderRadius:14, padding:24, border:'1px solid var(--border)' }}>
+                <div style={{ fontWeight:700, fontSize:13, color:'#ef4444', marginBottom:14, letterSpacing:'0.06em', textTransform:'uppercase' }}>{st('issues')}</div>
+                {result.issues.map((issue,i)=>(
+                  <div key={i} style={{ display:'flex', gap:10, marginBottom:10, alignItems:'flex-start', fontSize:14 }}>
+                    <span style={{ color:'#ef4444', flexShrink:0, marginTop:1 }}>✕</span>
+                    <span style={{ color:'var(--muted)', lineHeight:1.5 }}>{issue}</span>
+                  </div>
+                ))}
+              </div>
+              <div style={{ background:'#fff', borderRadius:14, padding:24, border:'1px solid var(--border)' }}>
+                <div style={{ fontWeight:700, fontSize:13, color:'#10b981', marginBottom:14, letterSpacing:'0.06em', textTransform:'uppercase' }}>{st('wins')}</div>
+                {result.wins.map((win,i)=>(
+                  <div key={i} style={{ display:'flex', gap:10, marginBottom:10, alignItems:'flex-start', fontSize:14 }}>
+                    <span style={{ color:'#10b981', flexShrink:0, marginTop:1 }}>✓</span>
+                    <span style={{ color:'var(--muted)', lineHeight:1.5 }}>{win}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div style={{ textAlign:'center' }}>
+              <IndigoBtn onClick={()=>document.getElementById('contact')?.scrollIntoView({behavior:'smooth'})}>
+                {st('cta')}
+              </IndigoBtn>
+            </div>
+          </div>
+        )}
+        <style>{`@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}`}</style>
+      </div>
+    </section>
+  );
+}
+
+/* ── HOW IT WORKS ── */
+function HowItWorks() {
+  const lang = useLang();
+  const STEPS = {
+    en: [
+      { n:'01', title:'Discovery', desc:'We learn about your business, goals, and existing digital presence through a free consultation call.', color:'#5B5FC7' },
+      { n:'02', title:'Strategy', desc:'Our team crafts a tailored digital strategy covering web, SEO, content, and AI automation opportunities.', color:'#4FC3F7' },
+      { n:'03', title:'Build & Launch', desc:'We design, develop, and deploy your solution — website, app, or automation — with quality checks at every step.', color:'#5B5FC7' },
+      { n:'04', title:'Grow & Optimise', desc:'Post-launch, we monitor performance, improve rankings, and iterate using AI-driven insights and analytics.', color:'#4FC3F7' },
+    ],
+    fr: [
+      { n:'01', title:'Découverte', desc:'Nous apprenons à connaître votre activité, vos objectifs et votre présence digitale lors d\'un appel de consultation gratuit.', color:'#5B5FC7' },
+      { n:'02', title:'Stratégie', desc:'Notre équipe élabore une stratégie digitale personnalisée couvrant le web, le SEO, le contenu et les opportunités d\'automatisation IA.', color:'#4FC3F7' },
+      { n:'03', title:'Création & Lancement', desc:'Nous concevons, développons et déployons votre solution — site, app ou automatisation — avec des contrôles qualité à chaque étape.', color:'#5B5FC7' },
+      { n:'04', title:'Croissance & Optimisation', desc:'Après le lancement, nous surveillons les performances, améliorons les classements et itérons grâce aux analyses pilotées par l\'IA.', color:'#4FC3F7' },
+    ],
+    ar: [
+      { n:'01', title:'الاكتشاف', desc:'نتعرف على عملك وأهدافك وحضورك الرقمي الحالي من خلال مكالمة استشارية مجانية.', color:'#5B5FC7' },
+      { n:'02', title:'الاستراتيجية', desc:'يضع فريقنا استراتيجية رقمية مخصصة تشمل الويب وSEO والمحتوى وفرص أتمتة الذكاء الاصطناعي.', color:'#4FC3F7' },
+      { n:'03', title:'البناء والإطلاق', desc:'نصمم ونطور وننشر حلك — موقع أو تطبيق أو أتمتة — مع فحوصات جودة في كل خطوة.', color:'#5B5FC7' },
+      { n:'04', title:'النمو والتحسين', desc:'بعد الإطلاق، نراقب الأداء ونحسن التصنيفات ونكرر العمل باستخدام رؤى وتحليلات مدعومة بالذكاء الاصطناعي.', color:'#4FC3F7' },
+    ],
+  };
+  const steps = STEPS[lang] || STEPS.en;
+  const [active, setActive] = useState(0);
+  const w = useWindowWidth(); const isMobile = w < 768;
+  return (
+    <section id="how-it-works" style={{ background:'var(--white)', padding: isMobile ? '60px 20px' : '96px 48px' }}>
+      <div style={{ maxWidth:1100, margin:'0 auto' }}>
+        <SectionLabel>{lang==='fr'?'Processus':lang==='ar'?'العملية':'Process'}</SectionLabel>
+        <h2 style={{ fontWeight:800, fontSize:'clamp(28px,3.5vw,48px)', letterSpacing:'-0.02em', marginBottom:56 }}>
+          {lang==='fr'?'Opérationnel en quatre étapes':lang==='ar'?'جاهز في أربع خطوات':'Up and running in four steps'}
+        </h2>
+        <div style={{ display:'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: isMobile ? 24 : 60, alignItems:'center' }}>
+          <div style={{ display:'flex', flexDirection:'column', gap:4 }}>
+            {steps.map((step,i)=>(
+              <div key={i} onClick={()=>setActive(i)}
+                style={{
+                  padding:'18px 22px', borderRadius:12, cursor:'pointer',
+                  background: active===i ? 'var(--lavender)' : 'transparent',
+                  border: active===i ? '1px solid rgba(91,95,199,0.25)' : '1px solid transparent',
+                  transition:'all 0.25s',
+                }}
+                onMouseEnter={e=>{if(active!==i) e.currentTarget.style.background='var(--offwhite)';}}
+                onMouseLeave={e=>{if(active!==i) e.currentTarget.style.background='transparent';}}>
+                <div style={{ display:'flex', gap:18, alignItems:'flex-start' }}>
+                  <span style={{ fontWeight:800, fontSize:12, color:active===i?step.color:'var(--muted)', letterSpacing:'0.08em', flexShrink:0, paddingTop:3, transition:'color 0.25s' }}>{step.n}</span>
+                  <div>
+                    <div style={{ fontWeight:700, fontSize:16, color:active===i?'var(--dark-text)':'var(--muted)', marginBottom:4, transition:'color 0.25s' }}>{step.title}</div>
+                    <div style={{ fontSize:14, color:'var(--muted)', lineHeight:1.7, maxHeight:active===i?'60px':'0', overflow:'hidden', transition:'max-height 0.35s ease' }}>{step.desc}</div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div style={{
+            background:'var(--lavender)', border:'1px solid var(--border)',
+            borderRadius:20, padding:48, aspectRatio:'4/3',
+            display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center',
+            position:'relative', overflow:'hidden', textAlign:'center',
+          }}>
+            <div style={{ position:'absolute', inset:0, opacity:0.05 }}>
+              <svg width="100%" height="100%" viewBox="0 0 400 300">
+                <circle cx="200" cy="150" r="100" fill="none" stroke="#5B5FC7" strokeWidth="1" strokeDasharray="4 8"/>
+                <circle cx="200" cy="150" r="60" fill="none" stroke="#5B5FC7" strokeWidth="1" strokeDasharray="4 8"/>
+                <line x1="0" y1="150" x2="400" y2="150" stroke="#5B5FC7" strokeWidth="0.5"/>
+                <line x1="200" y1="0" x2="200" y2="300" stroke="#5B5FC7" strokeWidth="0.5"/>
+              </svg>
+            </div>
+            <div style={{
+              width:80, height:80, borderRadius:'50%', marginBottom:20,
+              background:`linear-gradient(135deg, ${steps[active].color}22, ${steps[active].color}0a)`,
+              border:`2px solid ${steps[active].color}60`,
+              display:'flex', alignItems:'center', justifyContent:'center',
+              fontWeight:900, fontSize:26, color:steps[active].color,
+              boxShadow:`0 0 32px ${steps[active].color}20`,
+              transition:'all 0.3s',
+            }}>{steps[active].n}</div>
+            <div style={{ fontWeight:800, fontSize:24, marginBottom:12, color:'var(--dark-text)', transition:'all 0.3s' }}>{steps[active].title}</div>
+            <div style={{ fontSize:14, color:'var(--muted)', lineHeight:1.8, maxWidth:240 }}>{steps[active].desc}</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ── PORTFOLIO ── */
+function Portfolio({ tweaks }) {
+  const lang = useLang();
+  if (!tweaks.showPortfolio) return null;
+  const ITEMS = {
+    en: [
+      { label:'Email Automation', tag:'AI Workflows', img:'https://images.unsplash.com/photo-1596526131083-e8c633c948d2?w=600&q=80', color:'#5B5FC7' },
+      { label:'SEO & GEO Strategy', tag:'Search Intelligence', img:'https://images.unsplash.com/photo-1432888498266-38ffec3eaf0a?w=600&q=80', color:'#4FC3F7' },
+      { label:'Lead Generation', tag:'Data Pipelines', img:'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=600&q=80', color:'#10b981' },
+      { label:'AI Chat & RAG', tag:'LLM Integrations', img:'https://images.unsplash.com/photo-1677442136019-21780ecad995?w=600&q=80', color:'#8b5cf6' },
+    ],
+    fr: [
+      { label:'Automatisation Email', tag:'Flux de Travail IA', img:'https://images.unsplash.com/photo-1596526131083-e8c633c948d2?w=600&q=80', color:'#5B5FC7' },
+      { label:'Stratégie SEO & GEO', tag:'Intelligence de Recherche', img:'https://images.unsplash.com/photo-1432888498266-38ffec3eaf0a?w=600&q=80', color:'#4FC3F7' },
+      { label:'Génération de Leads', tag:'Pipelines de Données', img:'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=600&q=80', color:'#10b981' },
+      { label:'Chat IA & RAG', tag:'Intégrations LLM', img:'https://images.unsplash.com/photo-1677442136019-21780ecad995?w=600&q=80', color:'#8b5cf6' },
+    ],
+    ar: [
+      { label:'أتمتة البريد الإلكتروني', tag:'سير عمل الذكاء الاصطناعي', img:'https://images.unsplash.com/photo-1596526131083-e8c633c948d2?w=600&q=80', color:'#5B5FC7' },
+      { label:'استراتيجية SEO & GEO', tag:'ذكاء البحث', img:'https://images.unsplash.com/photo-1432888498266-38ffec3eaf0a?w=600&q=80', color:'#4FC3F7' },
+      { label:'توليد العملاء المحتملين', tag:'خطوط البيانات', img:'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=600&q=80', color:'#10b981' },
+      { label:'دردشة ذكية & RAG', tag:'تكاملات LLM', img:'https://images.unsplash.com/photo-1677442136019-21780ecad995?w=600&q=80', color:'#8b5cf6' },
+    ],
+  };
+  const items = ITEMS[lang] || ITEMS.en;
+  const heading = lang==='fr'?'Portfolio':lang==='ar'?'أعمالنا':'Portfolio';
+  const desc = lang==='fr'?"Des solutions réelles que nous avons construites — de l'automatisation intelligente à la recherche IA.":lang==='ar'?'حلول حقيقية بنيناها — من الأتمتة الذكية إلى البحث المدعوم بالذكاء الاصطناعي.':"Real solutions we've built — from intelligent automation to AI-powered search.";
+  const viewLabel = lang==='fr'?'Voir la solution →':lang==='ar'?'← عرض الحل':'View solution →';
+  const exploreLabel = lang==='fr'?'EXPLORER PLUS':lang==='ar'?'استكشف المزيد':'EXPLORE MORE';
+  const w = useWindowWidth(); const isMobile = w < 768;
+  return (
+    <section id="portfolio" style={{ background:'var(--white)', padding: isMobile ? '60px 20px' : '96px 48px' }}>
+      <div style={{ maxWidth:1100, margin:'0 auto', textAlign:'center' }}>
+        <h2 style={{ fontWeight:800, fontSize:'clamp(28px,3.5vw,48px)', letterSpacing:'-0.02em', marginBottom:16 }}>{heading}</h2>
+        <p style={{ fontSize:16, color:'var(--muted)', marginBottom:52, maxWidth:520, margin:'0 auto 52px' }}>{desc}</p>
+        <div style={{ display:'grid', gridTemplateColumns: isMobile ? '1fr 1fr' : 'repeat(4,1fr)', gap:16, marginBottom:40 }}>
+          {items.map((item,i)=>(
+            <div key={i} onClick={() => window.location.href='AI Solutions.html'}
+              style={{
+                borderRadius:14, aspectRatio:'3/4', overflow:'hidden',
+                cursor:'pointer', transition:'all 0.3s', position:'relative',
+                border:'1px solid rgba(91,95,199,0.1)',
+                boxShadow:'0 2px 12px rgba(0,0,0,0.06)',
+              }}
+              onMouseEnter={e=>{e.currentTarget.style.transform='translateY(-6px)'; e.currentTarget.style.boxShadow='0 16px 40px rgba(0,0,0,0.16)';}}
+              onMouseLeave={e=>{e.currentTarget.style.transform='none'; e.currentTarget.style.boxShadow='0 2px 12px rgba(0,0,0,0.06)';}}>
+              <img src={item.img} alt={item.label}
+                style={{ width:'100%', height:'100%', objectFit:'cover', display:'block', transition:'transform 0.4s' }}
+                onMouseEnter={e=>e.target.style.transform='scale(1.06)'}
+                onMouseLeave={e=>e.target.style.transform='none'}/>
+              <div style={{ position:'absolute', inset:0, background:'linear-gradient(to top, rgba(20,22,60,0.88) 0%, rgba(20,22,60,0.18) 55%, transparent 100%)' }}/>
+              <div style={{ position:'absolute', top:12, left:12, background:item.color, color:'#fff', fontSize:10, fontWeight:700, letterSpacing:'0.08em', textTransform:'uppercase', borderRadius:20, padding:'4px 10px' }}>{item.tag}</div>
+              <div style={{ position:'absolute', bottom:16, left:16, right:16, textAlign:'left' }}>
+                <div style={{ fontWeight:800, fontSize:15, color:'#fff', lineHeight:1.3 }}>{item.label}</div>
+                <div style={{ fontSize:11, color:'rgba(255,255,255,0.55)', marginTop:4 }}>{viewLabel}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+        <IndigoBtn onClick={() => window.location.href='AI Solutions.html'}>{exploreLabel}</IndigoBtn>
+      </div>
+    </section>
+  );
+}
+
+/* ── CUSTOMERS ── */
+function Customers({ tweaks }) {
+  const lang = useLang();
+  if (!tweaks.showCustomers) return null;
+  const heading = lang==='fr'?'Nos Clients':lang==='ar'?'عملاؤنا':'Our Customers';
+  const placeholder = lang==='fr'?'Votre Logo Ici':lang==='ar'?'شعارك هنا':'Your Logo Here';
+  return (
+    <section style={{ background:'var(--white)', padding:'60px 48px', borderTop:'1px solid var(--border)' }}>
+      <div style={{ maxWidth:1100, margin:'0 auto', textAlign:'center' }}>
+        <h2 style={{ fontWeight:800, fontSize:'clamp(24px,3vw,40px)', letterSpacing:'-0.02em', marginBottom:48 }}>{heading}</h2>
+        <div style={{ display:'flex', justifyContent:'center', gap:32, flexWrap:'wrap' }}>
+          <div style={{ border:'1px solid var(--border)', borderRadius:12, padding:'24px 40px', display:'flex', alignItems:'center', gap:12 }}>
+            <span style={{ fontWeight:800, fontSize:22, color:'#111827', letterSpacing:'-0.02em', fontFamily:'Inter,sans-serif' }}>
+              Aecor<sup style={{fontSize:10,fontWeight:400,verticalAlign:'super'}}>®</sup>.tn
+            </span>
+          </div>
+          <div style={{ border:'1px dashed var(--border)', borderRadius:12, padding:'24px 48px', display:'flex', alignItems:'center', color:'var(--muted)', fontSize:14, fontStyle:'italic' }}>
+            {placeholder}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ── CONTACT ── */
+function Contact() {
+  const lang = useLang();
+  const [form, setForm] = useState({ name:'', email:'', message:'' });
+  const [sent, setSent] = useState(false);
+  const [errors, setErrors] = useState({});
+
+  const cT = {
+    label:    { en:'— Get In Touch —', fr:'— Contactez-Nous —', ar:'— تواصل معنا —' },
+    namePh:   { en:'Your Name', fr:'Votre Nom', ar:'اسمك' },
+    emailPh:  { en:'Email Address', fr:'Adresse Email', ar:'عنوان البريد الإلكتروني' },
+    msgPh:    { en:"Tell us what you're building...", fr:'Dites-nous ce que vous construisez...', ar:'أخبرنا عما تبنيه...' },
+    required: { en:'Required', fr:'Requis', ar:'مطلوب' },
+    emailErr: { en:'Valid email required', fr:'Email valide requis', ar:'البريد الإلكتروني غير صالح' },
+    success:  { en:'Message sent!', fr:'Message envoyé !', ar:'تم إرسال الرسالة!' },
+    inTouch:  { en:"We'll be in touch within 24 hours.", fr:'Nous vous contacterons dans les 24 heures.', ar:'سنتواصل معك خلال 24 ساعة.' },
+  };
+  const ct = k => cT[k][lang] || cT[k].en;
+
+  const validate = () => {
+    const e = {};
+    if (!form.name.trim()) e.name = ct('required');
+    if (!form.email.includes('@')) e.email = ct('emailErr');
+    if (!form.message.trim()) e.message = ct('required');
+    return e;
+  };
+  const submit = () => { const e=validate(); if(Object.keys(e).length){setErrors(e);return;} setSent(true); };
+
+  return (
+    <section id="contact" style={{ background:'var(--navy)', padding:'96px 20px' }}>
+      <div style={{ maxWidth:600, margin:'0 auto', textAlign:'center' }}>
+        <div style={{ display:'inline-block', fontSize:11, letterSpacing:'0.12em', textTransform:'uppercase', color:'#4FC3F7', fontWeight:700, marginBottom:16 }}>
+          {ct('label')}
+        </div>
+        <h2 style={{ fontWeight:800, fontSize:'clamp(28px,4vw,48px)', color:'#fff', letterSpacing:'-0.02em', marginBottom:12 }}>
+          {lang==='fr'?'Prêt à développer votre entreprise ?':lang==='ar'?'هل أنت مستعد لتنمية أعمالك؟':'Ready to grow your business?'}
+        </h2>
+        <p style={{ color:'rgba(255,255,255,0.6)', marginBottom:44, fontSize:16 }}>{lang==='fr'?"Réservez une réunion et construisons quelque chose d'exceptionnel ensemble":lang==='ar'?'احجز اجتماعاً ولنبني شيئاً رائعاً معاً':"Book a meeting and let's build something great together"}.</p>
+
+        {sent ? (
+          <div style={{ background:'rgba(79,195,247,0.1)', border:'1px solid rgba(79,195,247,0.3)', borderRadius:16, padding:48 }}>
+            <div style={{ fontSize:48, marginBottom:16 }}>✓</div>
+            <div style={{ fontWeight:700, fontSize:22, color:'#fff', marginBottom:8 }}>{ct('success')}</div>
+            <div style={{ color:'rgba(255,255,255,0.6)' }}>{ct('inTouch')}<br/>yahia@webnovaai.com · +905348635316</div>
+          </div>
+        ) : (
+          <div style={{ display:'flex', flexDirection:'column', gap:14 }}>
+            {[['name',ct('namePh'),'text'],['email',ct('emailPh'),'email']].map(([field,ph,type])=>(
+              <div key={field}>
+                <input type={type} placeholder={ph} value={form[field]}
+                  onChange={e=>{setForm({...form,[field]:e.target.value});setErrors({...errors,[field]:null});}}
+                  style={{ width:'100%', background:'rgba(255,255,255,0.07)', border:errors[field]?'1px solid #ff6b6b':'1px solid rgba(255,255,255,0.15)',
+                    borderRadius:10, padding:'14px 18px', color:'#fff', fontSize:15, fontFamily:'var(--font)', outline:'none', transition:'border-color 0.2s' }}
+                  onFocus={e=>e.target.style.borderColor='rgba(79,195,247,0.6)'}
+                  onBlur={e=>e.target.style.borderColor=errors[field]?'#ff6b6b':'rgba(255,255,255,0.15)'}/>
+                {errors[field]&&<div style={{color:'#ff6b6b',fontSize:12,marginTop:4,textAlign:'left'}}>{errors[field]}</div>}
+              </div>
+            ))}
+            <div>
+              <textarea placeholder={ct('msgPh')} value={form.message}
+                onChange={e=>{setForm({...form,message:e.target.value});setErrors({...errors,message:null});}} rows={4}
+                style={{ width:'100%', background:'rgba(255,255,255,0.07)', border:errors.message?'1px solid #ff6b6b':'1px solid rgba(255,255,255,0.15)',
+                  borderRadius:10, padding:'14px 18px', color:'#fff', fontSize:15, fontFamily:'var(--font)', outline:'none', resize:'vertical', transition:'border-color 0.2s' }}
+                onFocus={e=>e.target.style.borderColor='rgba(79,195,247,0.6)'}
+                onBlur={e=>e.target.style.borderColor=errors.message?'#ff6b6b':'rgba(255,255,255,0.15)'}/>
+              {errors.message&&<div style={{color:'#ff6b6b',fontSize:12,marginTop:4,textAlign:'left'}}>{errors.message}</div>}
+            </div>
+            <BookBtn onClick={submit} size="lg"/>
+          </div>
+        )}
+
+        <div style={{ marginTop:32, color:'rgba(255,255,255,0.4)', fontSize:13 }}>
+          Tunisie, sousse · yahia@webnovaai.com · +905348635316
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ── FOOTER ── */
+function Footer() {
+  const lang = useLang();
+  const w = useWindowWidth(); const isMobile = w < 768;
+  const scroll = id => document.getElementById(id)?.scrollIntoView({behavior:'smooth'});
+  return (
+    <footer style={{ background:'var(--navy2)', padding: isMobile ? '40px 20px 24px' : '56px 48px 32px', borderTop:'1px solid rgba(255,255,255,0.06)' }}>
+      <div style={{ maxWidth:1100, margin:'0 auto' }}>
+        <div style={{ display:'grid', gridTemplateColumns: isMobile ? '1fr' : '2fr 1fr 1fr 1fr', gap: isMobile ? 32 : 48, marginBottom:48 }}>
+          <div>
+            <div style={{ display:'flex', alignItems:'center', gap:10, marginBottom:16 }}>
+              <Logo size={32}/><div><div style={{ fontWeight:800, fontSize:17, color:'#fff' }}>WebNovaAI</div><div style={{ fontSize:9, color:'rgba(255,255,255,0.4)', letterSpacing:'0.12em' }}>SEO · GEO · INTELLIGENCE</div></div>
+            </div>
+            <p style={{ color:'rgba(255,255,255,0.45)', fontSize:13, lineHeight:1.8, maxWidth:280 }}>
+              {lang==='fr'?'Fondée en 07-2023, notre agence continue d\'évoluer et de grandir grâce à nos partenaires et clients.':lang==='ar'?'تأسست في 07-2023، لا تزال وكالتنا تتطور وتنمو بفضل شركائنا وعملائنا.':'Founded in 07-2023, our agency is still evolving and growing thanks to our partners and clients.'}
+            </p>
+            <div style={{ display:'flex', gap:14, marginTop:20 }}>
+              {['f','t','g','ig','in'].map(s=>(
+                <div key={s} style={{ width:30, height:30, borderRadius:'50%', background:'rgba(255,255,255,0.08)', display:'flex', alignItems:'center', justifyContent:'center', cursor:'pointer', fontSize:12, color:'rgba(255,255,255,0.5)', transition:'all 0.2s' }}
+                  onMouseEnter={e=>{e.currentTarget.style.background='rgba(255,255,255,0.15)'; e.currentTarget.style.color='#fff';}}
+                  onMouseLeave={e=>{e.currentTarget.style.background='rgba(255,255,255,0.08)'; e.currentTarget.style.color='rgba(255,255,255,0.5)';}}>
+                  {s}
+                </div>
+              ))}
+            </div>
+          </div>
+          {[
+            [lang==='fr'?'Entreprise':lang==='ar'?'الشركة':'Company',['Home',(lang==='fr'?'À propos':lang==='ar'?'من نحن':'About'),(lang==='fr'?'Services':lang==='ar'?'الخدمات':'Services'),(lang==='fr'?'Contact':lang==='ar'?'اتصل بنا':'Contact')]],
+            [lang==='fr'?'Activité':lang==='ar'?'الأعمال':'Business',['Project',(lang==='fr'?'Notre Équipe':lang==='ar'?'فريقنا':'Our Team'),(lang==='fr'?'Faits':lang==='ar'?'حقائق':'Facts'),(lang==='fr'?'Clients':lang==='ar'?'العملاء':'Customers')]],
+            [lang==='fr'?'Nous Contacter':lang==='ar'?'تواصل معنا':'Get In Touch',['Tunisie, sousse','yahia@webnovaai.com','+21626922899']],
+          ].map(([heading,links])=>(
+            <div key={heading}>
+              <div style={{ fontWeight:700, fontSize:15, color:'#fff', marginBottom:18 }}>{heading}</div>
+              {links.map(l=>(
+                <div key={l} style={{ color:'rgba(255,255,255,0.45)', fontSize:13, marginBottom:10, cursor:'pointer', transition:'color 0.2s' }}
+                  onMouseEnter={e=>e.target.style.color='rgba(255,255,255,0.8)'}
+                  onMouseLeave={e=>e.target.style.color='rgba(255,255,255,0.45)'}>{l}</div>
+              ))}
+            </div>
+          ))}
+        </div>
+        <div style={{ borderTop:'1px solid rgba(255,255,255,0.06)', paddingTop:24, display:'flex', justifyContent:'space-between', alignItems:'center' }}>
+          <div style={{ color:'rgba(255,255,255,0.3)', fontSize:12 }}>{lang==='fr'?'© 2026 WebNovaAI. Tous droits réservés.':lang==='ar'?'© 2026 WebNovaAI. جميع الحقوق محفوظة.':'© 2026 WebNovaAI. All rights reserved.'}</div>
+          <div style={{ color:'rgba(255,255,255,0.3)', fontSize:12 }}>{lang==='fr'?'Confidentialité · Conditions':lang==='ar'?'الخصوصية · الشروط':'Privacy · Terms'}</div>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+function SectionLabel({ children }) {
+  return (
+    <div style={{ display:'inline-flex', alignItems:'center', gap:8, fontSize:11, letterSpacing:'0.12em', textTransform:'uppercase', color:'var(--indigo)', fontWeight:700, marginBottom:16 }}>
+      <span style={{ width:20, height:2, background:'var(--indigo)', display:'inline-block', borderRadius:1 }}/>
+      {children}
+    </div>
+  );
+}
+
+/* ── APP ── */
+function App() {
+  const [tweaks, setTweak] = useTweaks(TWEAK_DEFAULTS);
+  return (
+    <>
+      <Nav/>
+      <Hero tweaks={tweaks}/>
+      <About/>
+      <Services/>
+      <SEOEngine/>
+      <HowItWorks/>
+      <Portfolio tweaks={tweaks}/>
+      <Customers tweaks={tweaks}/>
+      <Contact/>
+      <Footer/>
+
+      <TweaksPanel title="Tweaks">
+        <TweakText label="Hero Title" value={tweaks.heroTitle} onChange={v=>setTweak('heroTitle',v)}/>
+        <TweakToggle label="Show Portfolio" value={tweaks.showPortfolio} onChange={v=>setTweak('showPortfolio',v)}/>
+        <TweakToggle label="Show Customers" value={tweaks.showCustomers} onChange={v=>setTweak('showCustomers',v)}/>
+      </TweaksPanel>
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+<div id="root"></div>
+
+<!-- ── Mobile Floating Language Button (mobile only) ── -->
+<style>
+  @media (min-width: 769px) { #wn-mob-lang { display: none !important; } }
+  #wn-mob-lang {
+    position: fixed;
+    bottom: 24px;
+    right: 20px;
+    z-index: 99999;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0;
+    font-family: 'Inter', sans-serif;
+  }
+  #wn-mob-lang .wn-mob-dropdown {
+    background: #fff;
+    border: 1px solid #e5e7f5;
+    border-radius: 14px;
+    box-shadow: 0 8px 32px rgba(37,40,96,0.22);
+    overflow: hidden;
+    min-width: 158px;
+    margin-bottom: 10px;
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+    pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+  }
+  #wn-mob-lang .wn-mob-dropdown.wn-open {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: all;
+  }
+  #wn-mob-lang .wn-mob-opt {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 16px;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 500;
+    color: #1A1F5E;
+    transition: background 0.13s;
+  }
+  #wn-mob-lang .wn-mob-opt:active { background: #EEF0FF; }
+  #wn-mob-lang .wn-mob-opt.wn-cur { font-weight: 700; color: #5B5FC7; background: #EEF0FF; }
+  #wn-mob-lang .wn-mob-opt .wn-chk { margin-left: auto; color: #5B5FC7; font-size: 13px; }
+  #wn-mob-lang .wn-mob-btn {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: #252860;
+    border: none;
+    box-shadow: 0 4px 20px rgba(37,40,96,0.40);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    gap: 1px;
+    transition: background 0.2s, transform 0.15s;
+  }
+  #wn-mob-lang .wn-mob-btn:active { background: #5B5FC7; transform: scale(0.94); }
+  #wn-mob-lang .wn-mob-flag { font-size: 20px; line-height: 1; }
+  #wn-mob-lang .wn-mob-lbl { font-size: 9px; font-weight: 700; color: rgba(255,255,255,0.75); letter-spacing: 0.08em; }
+</style>
+
+<div id="wn-mob-lang">
+  <div class="wn-mob-dropdown" id="wnMobDrop">
+    <div class="wn-mob-opt" data-lang="en">🇬🇧 <span>English</span><span class="wn-chk">✓</span></div>
+    <div class="wn-mob-opt" data-lang="fr">🇫🇷 <span>Français</span><span class="wn-chk">✓</span></div>
+    <div class="wn-mob-opt" data-lang="ar">🇸🇦 <span>العربية</span><span class="wn-chk">✓</span></div>
+  </div>
+  <button class="wn-mob-btn" id="wnMobBtn" aria-label="Select language">
+    <span class="wn-mob-flag" id="wnMobFlag">🌐</span>
+    <span class="wn-mob-lbl" id="wnMobLbl">EN</span>
+  </button>
+</div>
+
+
+
+<script>
+(function(){
+  var LANGS = {
+    en: { flag:'🇬🇧', label:'EN', dir:'ltr' },
+    fr: { flag:'🇫🇷', label:'FR', dir:'ltr' },
+    ar: { flag:'🇸🇦', label:'AR', dir:'rtl' }
+  };
+  var btn  = document.getElementById('wnMobBtn');
+  var drop = document.getElementById('wnMobDrop');
+  var flag = document.getElementById('wnMobFlag');
+  var lbl  = document.getElementById('wnMobLbl');
+  var wrap = document.getElementById('wn-mob-lang');
+  if (!btn) return;
+  var opts = drop ? drop.querySelectorAll('.wn-mob-opt') : [];
+  var isOpen = false;
+
+      function applyLang(code) {
+    var l = LANGS[code] || LANGS.en;
+    document.documentElement.lang = code;
+    document.documentElement.dir  = l.dir;
+    if (flag) flag.textContent = l.flag;
+    if (lbl)  lbl.textContent  = l.label;
+    if (wrap) {
+      wrap.style.right = l.dir === 'rtl' ? 'auto' : '20px';
+      wrap.style.left  = l.dir === 'rtl' ? '20px' : 'auto';
+    }
+    opts.forEach(function(o) { o.classList.toggle('wn-cur', o.dataset.lang === code); });
+    try { localStorage.setItem('wn-lang', code); } catch(e) {}
+    window.__wn_lang = code;
+    window.dispatchEvent(new CustomEvent('wn-lang', { detail: code }));
+  }
+
+  btn.addEventListener('click', function(e) {
+    e.stopPropagation();
+    isOpen = !isOpen;
+    if (drop) drop.classList.toggle('wn-open', isOpen);
+  });
+
+  opts.forEach(function(o) {
+    o.addEventListener('click', function(e) {
+      e.stopPropagation();
+      try { localStorage.setItem('wn-lang', o.dataset.lang); } catch(e) {}
+      window.location.reload();
+    });
+  });
+
+  document.addEventListener('click', function() {
+    if (isOpen) { isOpen = false; if (drop) drop.classList.remove('wn-open'); }
+  });
+
+  var saved = 'en';
+  try { saved = localStorage.getItem('wn-lang') || 'en'; } catch(e) {}
+  applyLang(saved);
+})();
+</script>
+
+<!-- ── /Mobile Floating Language Button ── -->
+
+</body>
+</html>

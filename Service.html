@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Service – WebNovaAI</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Arabic:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<style>
+
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{--navy:#252860;--navy2:#1c1f4e;--indigo:#5B5FC7;--cyan:#4FC3F7;--lavender:#EEF0FF;--white:#fff;--offwhite:#F7F8FF;--dark-text:#1A1F5E;--muted:#6b7280;--border:#e5e7f5;--font:'Inter',sans-serif}
+  html{scroll-behavior:smooth}
+  html[lang='ar'] body{font-family:'Noto Sans Arabic','Inter',sans-serif;}
+  body{font-family:var(--font);background:var(--offwhite);color:var(--dark-text);overflow-x:hidden}
+  ::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:var(--lavender)}::-webkit-scrollbar-thumb{background:var(--indigo);border-radius:2px}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.5)}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+/* ── i18n engine ── */
+function useLang() {
+  const [lang, setLang] = useState(() => {
+    try { return window.__wn_lang || localStorage.getItem('wn-lang') || 'en'; } catch(e) { return 'en'; }
+  });
+  useEffect(() => {
+    const h = e => setLang(e.detail);
+    window.addEventListener('wn-lang', h);
+    return () => window.removeEventListener('wn-lang', h);
+  }, []);
+  return lang;
+}
+function __changeLang(code) {
+  try { localStorage.setItem('wn-lang', code); } catch(e) {}
+  window.location.reload();
+}
+/* ── /i18n engine ── */
+
+
+
+
+
+
+function useWindowWidth() {
+  const [w, setW] = useState(window.innerWidth);
+  useEffect(() => { const fn = () => setW(window.innerWidth); window.addEventListener('resize', fn); return () => window.removeEventListener('resize', fn); }, []);
+  return w;
+}
+
+/* ─── SERVICE DATA ─── */
+function getServiceData(lang) {
+  const t = (obj) => (obj && typeof obj === 'object' && 'en' in obj) ? (obj[lang] || obj.en) : obj;
+  const raw = {
+  'digital-marketing': {
+    icon:'📣', color:'#5B5FC7',
+    cat:{en:'Marketing',fr:'Marketing',ar:'التسويق'},
+    title:{en:'Digital Marketing',fr:'Marketing Digital',ar:'التسويق الرقمي'},
+    tagline:{en:'Full-funnel campaigns that grow your brand, audience and revenue.',fr:'Des campagnes full-funnel qui développent votre marque, audience et revenus.',ar:'حملات شاملة تنمي علامتك التجارية وجمهورك وإيراداتك.'},
+    description:{en:'We design and execute integrated digital marketing strategies tailored to your business goals. From brand awareness to lead generation and customer retention, we combine paid media, content, email, social and analytics into one cohesive growth engine — powered by AI and real-time data.',fr:'Nous concevons et exécutons des stratégies de marketing digital intégrées adaptées à vos objectifs. De la notoriété de marque à la génération de leads, nous combinons paid media, contenu, email, social et analytics en un moteur de croissance — piloté par l\'IA.',ar:'نصمم وننفذ استراتيجيات تسويق رقمي متكاملة. من الوعي بالعلامة التجارية إلى توليد العملاء، نجمع الوسائط المدفوعة والمحتوى والبريد الإلكتروني والتحليلات في محرك نمو واحد مدعوم بالذكاء الاصطناعي.'},
+    benefits:{en:['Unified strategy across all digital channels','AI-driven audience targeting and segmentation','Weekly performance reports with actionable insights','Faster time-to-market with pre-built campaign frameworks','3× average ROAS improvement within 90 days'],fr:['Stratégie unifiée sur tous les canaux digitaux','Ciblage et segmentation d\'audience pilotés par IA','Rapports de performance hebdomadaires avec insights actionnables','Mise sur le marché plus rapide avec des frameworks de campagne préconçus','Amélioration moyenne du ROAS de 3× en 90 jours'],ar:['استراتيجية موحدة عبر جميع القنوات الرقمية','استهداف الجمهور بالذكاء الاصطناعي','تقارير أداء أسبوعية قابلة للتنفيذ','طرح أسرع في السوق بأطر حملات جاهزة','تحسين ROAS بمقدار 3× خلال 90 يوماً']},
+    roi:{en:'Businesses investing in integrated digital marketing see an average revenue increase of 20–30% within the first year (HubSpot, 2024).',fr:'Les entreprises investissant dans le marketing digital intégré voient une augmentation moyenne des revenus de 20–30% dans la première année (HubSpot, 2024).',ar:'تشهد الشركات التي تستثمر في التسويق الرقمي المتكامل زيادة متوسطة في الإيرادات بنسبة 20-30% في السنة الأولى (HubSpot، 2024).'},
+    local:{currency:'TND',price:'990',period:'/mo',features:{en:['2 active campaigns (Google + Meta)','Monthly content calendar (8 posts)','Monthly analytics report','Email support','Local audience targeting'],fr:['2 campagnes actives (Google + Meta)','Calendrier de contenu mensuel (8 posts)','Rapport analytique mensuel','Support email','Ciblage audience locale'],ar:['حملتان نشطتان (Google + Meta)','تقويم محتوى شهري (8 منشورات)','تقرير تحليلي شهري','دعم بالبريد الإلكتروني','استهداف الجمهور المحلي']}},
+    intl:{currency:'€',price:'490',period:'/mo',features:{en:['4 active campaigns (Google, Meta, LinkedIn, TikTok)','Bi-weekly content calendar (16 posts)','Weekly analytics dashboard','Priority support (24h SLA)','Multi-country targeting','A/B testing suite'],fr:['4 campagnes actives (Google, Meta, LinkedIn, TikTok)','Calendrier de contenu bimensuel (16 posts)','Tableau de bord analytique hebdomadaire','Support prioritaire (SLA 24h)','Ciblage multi-pays','Suite de tests A/B'],ar:['4 حملات نشطة (Google، Meta، LinkedIn، TikTok)','تقويم محتوى نصف شهري (16 منشوراً)','لوحة تحليلات أسبوعية','دعم ذو أولوية (SLA 24 ساعة)','استهداف متعدد الدول','مجموعة اختبارات A/B']}},
+  },
+  'growth-hacking': {
+    icon:'🚀', color:'#8b5cf6',
+    cat:{en:'Marketing',fr:'Marketing',ar:'التسويق'},
+    title:{en:'Growth Marketing',fr:'Marketing de Croissance',ar:'تسويق النمو'},
+    tagline:{en:'B2B lead generation, multi-channel distribution and commercial performance — at scale.',fr:'Génération de leads B2B, distribution multicanale et performance commerciale — à grande échelle.',ar:'توليد عملاء B2B، توزيع متعدد القنوات وأداء تجاري — على نطاق واسع.'},
+    description:{en:'Our Growth Marketing service covers the full acquisition funnel: from B2B lead generation via HubSpot, LinkedIn Sales Navigator and social selling, to multi-channel ad distribution, CRM qualification in Salesforce, and full process automation via n8n and AI agents.',fr:'Notre service de Marketing de Croissance couvre l\'entonnoir d\'acquisition complet : de la génération de leads B2B via HubSpot, LinkedIn Sales Navigator et la vente sociale, à la distribution multicanale, la qualification CRM dans Salesforce et l\'automatisation complète des processus via n8n et agents IA.',ar:'تغطي خدمة تسويق النمو لدينا مسار الاستحواذ الكامل: من توليد عملاء B2B عبر HubSpot وLinkedIn Sales Navigator إلى التوزيع متعدد القنوات وتأهيل CRM في Salesforce وأتمتة العمليات عبر n8n وعملاء الذكاء الاصطناعي.'},
+    benefits:{en:['B2B email campaigns, nurturing flows & HubSpot workflows','LinkedIn Sales Navigator prospecting & social selling','Multi-channel ad distribution across partner sites','Lead qualification & CRM tracking in Salesforce','Process automation: HubSpot, n8n & AI agents','KPI dashboards: leads, conversion rate, cost per lead, margin'],fr:['Campagnes email B2B, flows de nurturing & workflows HubSpot','Prospection LinkedIn Sales Navigator & vente sociale','Distribution publicitaire multicanale sur sites partenaires','Qualification des leads & suivi CRM dans Salesforce','Automatisation des processus : HubSpot, n8n & agents IA','Tableaux de bord KPI : leads, taux de conversion, coût par lead, marge'],ar:['حملات البريد الإلكتروني B2B وتدفقات التغذية وسير عمل HubSpot','التنقيب عبر LinkedIn Sales Navigator والبيع الاجتماعي','التوزيع الإعلاني متعدد القنوات','تأهيل العملاء وتتبع CRM في Salesforce','أتمتة العمليات: HubSpot وn8n وعملاء الذكاء الاصطناعي','لوحات KPI: العملاء والتحويل وتكلفة العميل والهامش']},
+    roi:{en:'Companies that adopt systematic growth experimentation grow 37% faster than peers (McKinsey, 2023). Automated lead gen reduces cost-per-lead by up to 60%.',fr:'Les entreprises qui adoptent l\'expérimentation systématique de croissance croissent 37% plus vite que leurs pairs (McKinsey, 2023). La génération automatisée de leads réduit le coût par lead jusqu\'à 60%.',ar:'تنمو الشركات التي تتبنى تجريب النمو المنهجي بنسبة 37% أسرع (McKinsey، 2023). يقلل توليد العملاء الآلي التكلفة بنسبة تصل إلى 60%.'},
+    local:{currency:'TND',price:'1,290',period:'/mo',features:{en:['HubSpot campaign setup & nurturing flows','LinkedIn Sales Navigator prospecting','Ad distribution on 3 partner channels','Monthly KPI dashboard','n8n automation setup'],fr:['Configuration des campagnes HubSpot & flows de nurturing','Prospection LinkedIn Sales Navigator','Distribution publicitaire sur 3 canaux partenaires','Tableau de bord KPI mensuel','Configuration d\'automatisation n8n'],ar:['إعداد حملات HubSpot وتدفقات التغذية','التنقيب عبر LinkedIn Sales Navigator','توزيع إعلانات على 3 قنوات شريكة','لوحة تحكم KPI شهرية','إعداد أتمتة n8n']}},
+    intl:{currency:'€',price:'690',period:'/mo',features:{en:['Full HubSpot + Salesforce integration','LinkedIn & social selling automation','Multi-channel ad distribution & optimisation','n8n workflow automation & AI agents','Weekly growth sprints & A/B tests','Dedicated growth analyst','KPI dashboard: leads, CPL, conversion, margin'],fr:['Intégration complète HubSpot + Salesforce','Automatisation LinkedIn & vente sociale','Distribution & optimisation publicitaire multicanale','Automatisation de workflow n8n & agents IA','Sprints de croissance hebdomadaires & tests A/B','Analyste de croissance dédié','Tableau de bord KPI : leads, CPL, conversion, marge'],ar:['تكامل كامل HubSpot + Salesforce','أتمتة LinkedIn والبيع الاجتماعي','توزيع وتحسين إعلانات متعدد القنوات','أتمتة سير عمل n8n وعملاء الذكاء الاصطناعي','سباقات نمو أسبوعية واختبارات A/B','محلل نمو مخصص','لوحة KPI: العملاء وCPL والتحويل والهامش']}},
+  },
+  'seo': {
+    icon:'🔍', color:'#4FC3F7',
+    cat:{en:'SEO',fr:'SEO',ar:'SEO'},
+    title:{en:'SEO – Natural Search',fr:'SEO – Référencement Naturel',ar:'SEO – البحث الطبيعي'},
+    tagline:{en:'Rank higher. Drive sustainable, compounding organic traffic.',fr:'Mieux se positionner. Générer un trafic organique durable et cumulatif.',ar:'احتل مرتبة أعلى. حقق زيارات عضوية مستدامة ومتراكمة.'},
+    description:{en:'We deliver comprehensive SEO covering technical audits, on-page optimisation, content strategy, link building and performance tracking. Our approach ensures your website ranks for the right keywords, attracts qualified visitors and converts them — all without paying per click.',fr:'Nous assurons un SEO complet couvrant les audits techniques, l\'optimisation on-page, la stratégie de contenu, le link building et le suivi de performance. Notre approche garantit que votre site se positionne sur les bons mots-clés, attire des visiteurs qualifiés et les convertit — sans payer par clic.',ar:'نقدم SEO شاملاً يغطي التدقيقات التقنية وتحسين الصفحات الداخلية واستراتيجية المحتوى وبناء الروابط وتتبع الأداء. يضمن نهجنا أن يتصدر موقعك للكلمات المفتاحية الصحيحة ويجذب زواراً مؤهلين دون دفع مقابل كل نقرة.'},
+    benefits:{en:['Full technical SEO audit and fix implementation','Keyword research and content gap analysis','High-authority backlink acquisition','Monthly rank tracking and traffic reporting','SEO close rate: 14.6% vs 1.7% for outbound (HubSpot)'],fr:['Audit SEO technique complet et implémentation des corrections','Recherche de mots-clés et analyse des écarts de contenu','Acquisition de backlinks de haute autorité','Suivi mensuel du positionnement et des trafics','Taux de conversion SEO : 14,6% vs 1,7% pour l\'outbound (HubSpot)'],ar:['تدقيق SEO تقني كامل وتنفيذ الإصلاحات','بحث الكلمات المفتاحية وتحليل فجوات المحتوى','الحصول على روابط خلفية عالية الموثوقية','تتبع شهري للترتيب وتقارير الزيارات','معدل تحويل SEO: 14.6% مقابل 1.7% للتسويق الصادر']},
+    roi:{en:'Organic search drives 53% of all trackable website traffic. SEO delivers an average 22:1 ROI (BrightEdge / SmartInsights).',fr:'La recherche organique génère 53% de tout le trafic web traçable. Le SEO offre un ROI moyen de 22:1 (BrightEdge / SmartInsights).',ar:'تولد نتائج البحث العضوي 53% من جميع الزيارات. يحقق SEO عائداً متوسطاً بنسبة 22:1 (BrightEdge / SmartInsights).'},
+    local:{currency:'TND',price:'750',period:'/mo',features:{en:['Technical audit & fixes','10 target keywords','On-page optimisation (5 pages/mo)','Monthly rank report','Basic link building'],fr:['Audit technique & corrections','10 mots-clés cibles','Optimisation on-page (5 pages/mois)','Rapport mensuel de positionnement','Link building basique'],ar:['تدقيق تقني وإصلاحات','10 كلمات مفتاحية مستهدفة','تحسين الصفحات الداخلية (5 صفحات/شهر)','تقرير ترتيب شهري','بناء روابط أساسي']}},
+    intl:{currency:'€',price:'390',period:'/mo',features:{en:['Full technical audit & ongoing fixes','30+ target keywords','On-page optimisation (15 pages/mo)','Weekly rank tracking','Authority link building (5 links/mo)','Competitor gap analysis','Core Web Vitals monitoring'],fr:['Audit technique complet & corrections continues','30+ mots-clés cibles','Optimisation on-page (15 pages/mois)','Suivi hebdomadaire du positionnement','Link building d\'autorité (5 liens/mois)','Analyse des écarts concurrentiels','Monitoring des Core Web Vitals'],ar:['تدقيق تقني كامل وإصلاحات مستمرة','30+ كلمة مفتاحية مستهدفة','تحسين الصفحات الداخلية (15 صفحة/شهر)','تتبع أسبوعي للترتيب','بناء روابط موثوقة (5 روابط/شهر)','تحليل الفجوات التنافسية','مراقبة Core Web Vitals']}},
+  },
+  'seo-local': {
+    icon:'📍', color:'#10b981',
+    cat:{en:'SEO',fr:'SEO',ar:'SEO'},
+    title:{en:'Local SEO',fr:'SEO Local',ar:'SEO المحلي'},
+    tagline:{en:'Own your city. Be found by customers right around the corner.',fr:'Dominez votre ville. Soyez trouvé par les clients près de chez vous.',ar:'سيطر على مدينتك. كن مرئياً للعملاء القريبين منك.'},
+    description:{en:'Local SEO ensures your business appears in "near me" searches, Google Maps, and local pack results. We optimise your Google Business Profile, build local citations, generate reviews and create geo-targeted content so you capture the highest-intent local customers before your competitors do.',fr:'Le SEO Local garantit que votre entreprise apparaît dans les recherches "près de moi", Google Maps et les résultats locaux. Nous optimisons votre profil Google Business, construisons des citations locales, générons des avis et créons du contenu géo-ciblé.',ar:'يضمن SEO المحلي ظهور عملك في عمليات البحث "بالقرب مني" وخرائط Google. نحسّن ملف Google Business ونبني استشهادات محلية ونولد تقييمات ونُنشئ محتوى مستهدفاً جغرافياً.'},
+    benefits:{en:['Google Business Profile optimisation and management','Local citation building across 50+ directories','Review generation and reputation management','Geo-targeted landing pages for each location','46% of all Google searches are local (Google)'],fr:['Optimisation et gestion du profil Google Business','Construction de citations locales sur 50+ annuaires','Génération d\'avis et gestion de la réputation','Pages de destination géo-ciblées pour chaque localisation','46% de toutes les recherches Google sont locales (Google)'],ar:['تحسين وإدارة ملف Google Business','بناء استشهادات محلية عبر 50+ دليل','توليد التقييمات وإدارة السمعة','صفحات هبوط مستهدفة جغرافياً','46% من عمليات البحث على Google محلية']},
+    roi:{en:'Local SEO generates an average ROI of 700% for small businesses within 12 months (DWI, 2025).',fr:'Le SEO local génère un ROI moyen de 700% pour les PME en 12 mois (DWI, 2025).',ar:'يولد SEO المحلي عائداً متوسطاً بنسبة 700% للشركات الصغيرة خلال 12 شهراً (DWI، 2025).'},
+    local:{currency:'TND',price:'490',period:'/mo',features:{en:['Google Business Profile setup & optimisation','Citations on 20 local directories','Monthly review strategy','1 geo-targeted landing page','Monthly local rank report'],fr:['Mise en place & optimisation du profil Google Business','Citations sur 20 annuaires locaux','Stratégie d\'avis mensuelle','1 page de destination géo-ciblée','Rapport mensuel de positionnement local'],ar:['إعداد وتحسين ملف Google Business','استشهادات في 20 دليلاً محلياً','استراتيجية تقييمات شهرية','صفحة هبوط مستهدفة جغرافياً','تقرير ترتيب محلي شهري']}},
+    intl:{currency:'€',price:'290',period:'/mo',features:{en:['Multi-location GBP management','Citations on 50+ directories','Automated review generation','3 geo-targeted landing pages/mo','Local schema markup','Weekly local rank tracking','Competitor local audit'],fr:['Gestion GBP multi-localisation','Citations sur 50+ annuaires','Génération automatisée d\'avis','3 pages géo-ciblées/mois','Schema markup local','Suivi hebdomadaire du positionnement local','Audit concurrentiel local'],ar:['إدارة GBP متعدد المواقع','استشهادات في 50+ دليل','توليد تقييمات آلي','3 صفحات مستهدفة جغرافياً/شهر','Schema markup محلي','تتبع أسبوعي للترتيب المحلي','تدقيق تنافسي محلي']}},
+  },
+  'geo': {
+    icon:'🤖', color:'#4FC3F7',
+    cat:{en:'SEO',fr:'SEO',ar:'SEO'},
+    title:{en:'GEO – AI Referencing',fr:'GEO – Référencement IA',ar:'GEO – المراجع بالذكاء الاصطناعي'},
+    tagline:{en:'Get cited by ChatGPT, Perplexity, Gemini and Google AI Overviews.',fr:'Soyez cité par ChatGPT, Perplexity, Gemini et Google AI Overviews.',ar:'احصل على استشهادات من ChatGPT وPerplexity وGemini وGoogle AI Overviews.'},
+    description:{en:'Generative Engine Optimisation (GEO) is the next frontier of search. As AI-powered assistants answer billions of queries daily, your content must be structured for AI citation — not just Google ranking. We optimise your content architecture, schema, E-E-A-T signals and authority to ensure your brand appears inside AI-generated answers.',fr:'La Generative Engine Optimisation (GEO) est la prochaine frontière de la recherche. Alors que les assistants IA répondent à des milliards de requêtes quotidiennement, votre contenu doit être structuré pour la citation IA. Nous optimisons votre architecture de contenu, schema, signaux E-E-A-T et autorité.',ar:'تحسين محرك التوليد (GEO) هو الحدود التالية للبحث. مع إجابة المساعدين المدعومين بالذكاء الاصطناعي على مليارات الاستفسارات يومياً، يجب هيكلة محتواك للاستشهاد بالذكاء الاصطناعي. نحسّن بنية محتواك والـ schema وإشارات E-E-A-T.'},
+    benefits:{en:['Content restructured for AI citation (Princeton GEO framework)','Schema markup for structured data signals','E-E-A-T authority building across platforms','Monitoring of AI citation frequency (ChatGPT, Perplexity, Gemini)','GEO boosts AI visibility by up to 40% (ACM SIGKDD 2024)'],fr:['Contenu restructuré pour la citation IA (framework GEO de Princeton)','Schema markup pour les signaux de données structurées','Construction d\'autorité E-E-A-T sur toutes les plateformes','Monitoring de la fréquence de citation IA (ChatGPT, Perplexity, Gemini)','GEO améliore la visibilité IA jusqu\'à 40% (ACM SIGKDD 2024)'],ar:['محتوى مُعاد هيكلته للاستشهاد بالذكاء الاصطناعي (إطار GEO من Princeton)','Schema markup لإشارات البيانات المنظمة','بناء سلطة E-E-A-T عبر المنصات','مراقبة تكرار الاستشهاد بالذكاء الاصطناعي','يعزز GEO الرؤية بنسبة تصل إلى 40% (ACM SIGKDD 2024)']},
+    roi:{en:'AI search traffic converts 4.4× better than traditional organic (ConvertMate GEO Benchmark 2026).',fr:'Le trafic de recherche IA convertit 4,4× mieux que l\'organique traditionnel (ConvertMate GEO Benchmark 2026).',ar:'يحوّل زيارات البحث بالذكاء الاصطناعي بمعدل 4.4× أفضل من البحث العضوي التقليدي (ConvertMate GEO Benchmark 2026).'},
+    local:{currency:'TND',price:'890',period:'/mo',features:{en:['GEO content audit','Schema markup implementation','E-E-A-T content strategy (4 articles/mo)','AI citation monitoring (2 platforms)','Monthly GEO report'],fr:['Audit de contenu GEO','Implémentation du schema markup','Stratégie de contenu E-E-A-T (4 articles/mois)','Monitoring des citations IA (2 plateformes)','Rapport GEO mensuel'],ar:['تدقيق محتوى GEO','تطبيق schema markup','استراتيجية محتوى E-E-A-T (4 مقالات/شهر)','مراقبة استشهادات الذكاء الاصطناعي (منصتان)','تقرير GEO شهري']}},
+    intl:{currency:'€',price:'490',period:'/mo',features:{en:['Full GEO architecture audit','Advanced schema + structured data','E-E-A-T authority content (8 articles/mo)','AI citation monitoring (5 platforms)','Competitor GEO benchmarking','Weekly AI visibility report','Brand entity optimisation'],fr:['Audit d\'architecture GEO complet','Schema avancé + données structurées','Contenu d\'autorité E-E-A-T (8 articles/mois)','Monitoring des citations IA (5 plateformes)','Benchmarking GEO concurrentiel','Rapport de visibilité IA hebdomadaire','Optimisation des entités de marque'],ar:['تدقيق بنية GEO الكامل','schema متقدم + بيانات منظمة','محتوى سلطة E-E-A-T (8 مقالات/شهر)','مراقبة استشهادات الذكاء الاصطناعي (5 منصات)','معيار GEO التنافسي','تقرير رؤية الذكاء الاصطناعي الأسبوعي','تحسين كيان العلامة التجارية']}},
+  },
+  'ecommerce-seo': {
+    icon:'🛍️', color:'#06b6d4',
+    cat:{en:'E-commerce',fr:'E-commerce',ar:'التجارة الإلكترونية'},
+    title:{en:'eCommerce & SEO',fr:'eCommerce & SEO',ar:'التجارة الإلكترونية وSEO'},
+    tagline:{en:'WooCommerce stores built to sell — with organic SEO baked in from day one.',fr:'Boutiques WooCommerce conçues pour vendre — avec SEO organique intégré dès le premier jour.',ar:'متاجر WooCommerce مبنية للبيع — مع SEO عضوي مدمج من اليوم الأول.'},
+    description:{en:'We combine full WooCommerce store development with a deep e-commerce SEO strategy. From product and category page architecture to AI-powered recommendations, local payment gateways, rich schema markup and faceted navigation handling — we also take care of product descriptions, titles and web merchandising to maximise both organic visibility and on-site conversion.',fr:'Nous combinons le développement complet de boutiques WooCommerce avec une stratégie SEO e-commerce approfondie. De l\'architecture des pages produits aux recommandations IA, passerelles de paiement locales, schema markup riche et gestion de la navigation à facettes — nous prenons également en charge les descriptions produits et le merchandising web.',ar:'نجمع تطوير متاجر WooCommerce الكامل مع استراتيجية SEO عميقة للتجارة الإلكترونية. من بنية صفحات المنتجات إلى التوصيات المدعومة بالذكاء الاصطناعي وبوابات الدفع المحلية والـ schema markup الغني ومعالجة التنقل بالواجهات المتعددة.'},
+    benefits:{en:['WooCommerce design with SEO-optimised product & category pages','Product & category copywriting — descriptions, titles, meta tags','Web merchandising: product sorting, cross-sells, upsells & featured collections','Product schema markup (prices, reviews, availability)','AI-powered product recommendation engine','Abandoned cart recovery automation','Faceted navigation & crawl budget optimisation','Local payment gateways (Flouci, D17) + international options','Ongoing SEO: keyword strategy, link building, rank tracking'],fr:['WooCommerce avec pages produits & catégories optimisées SEO','Rédaction produits & catégories — descriptions, titres, meta tags','Merchandising web : tri produits, cross-sells, upsells & collections','Schema markup produit (prix, avis, disponibilité)','Moteur de recommandations produits IA','Automatisation de récupération de panier abandonné','Optimisation de la navigation à facettes & du crawl budget','Passerelles de paiement locales (Flouci, D17) + options internationales','SEO continu : stratégie de mots-clés, link building, suivi de positionnement'],ar:['WooCommerce مع صفحات منتجات وفئات محسّنة لـSEO','كتابة نصوص المنتجات والفئات — الأوصاف والعناوين والـ meta tags','ميركيندايزينغ الويب: ترتيب المنتجات والبيع المتقاطع والمجموعات','Schema markup للمنتج (الأسعار والتقييمات والتوفر)','محرك توصيات المنتجات بالذكاء الاصطناعي','أتمتة استرداد سلة التسوق المهجورة','تحسين التنقل بالواجهات المتعددة وميزانية الزحف','بوابات دفع محلية (Flouci، D17) + خيارات دولية','SEO مستمر: الكلمات المفتاحية وبناء الروابط والترتيب']},
+    roi:{en:'Well-optimised WooCommerce stores see an average 317% SEO ROI and 35% higher conversion rates within 12 months.',fr:'Les boutiques WooCommerce bien optimisées voient un ROI SEO moyen de 317% et un taux de conversion 35% plus élevé en 12 mois.',ar:'تشهد متاجر WooCommerce المحسّنة جيداً عائد SEO متوسطاً بنسبة 317% ومعدل تحويل أعلى بنسبة 35% خلال 12 شهراً.'},
+    local:{currency:'TND',price:'2,990',period:'project',features:{en:['Up to 50 products','WooCommerce + custom theme','Product descriptions & web merchandising','On-page SEO setup','Product schema markup','Local payment gateway (Flouci / D17)','Monthly rank report','Order management training'],fr:['Jusqu\'à 50 produits','WooCommerce + thème personnalisé','Descriptions produits & merchandising web','Configuration SEO on-page','Schema markup produit','Passerelle de paiement locale (Flouci / D17)','Rapport mensuel de positionnement','Formation à la gestion des commandes'],ar:['حتى 50 منتجاً','WooCommerce + قالب مخصص','أوصاف المنتجات وميركيندايزينغ الويب','إعداد SEO الصفحات الداخلية','Schema markup للمنتج','بوابة دفع محلية (Flouci / D17)','تقرير ترتيب شهري','تدريب على إدارة الطلبات']}},
+    intl:{currency:'€',price:'1,990',period:'project',features:{en:['Unlimited products','Custom WooCommerce design','Product descriptions & web merchandising','Full SEO architecture + link building','AI product recommendations','Abandoned cart automation','Multi-currency + international gateways','Rich schema + structured data','3-month post-launch support'],fr:['Produits illimités','Design WooCommerce personnalisé','Descriptions produits & merchandising web','Architecture SEO complète + link building','Recommandations produits IA','Automatisation du panier abandonné','Multi-devise + passerelles internationales','Schema riche + données structurées','3 mois de support post-lancement'],ar:['منتجات غير محدودة','تصميم WooCommerce مخصص','أوصاف المنتجات وميركيندايزينغ الويب','بنية SEO كاملة + بناء روابط','توصيات منتجات بالذكاء الاصطناعي','أتمتة سلة التسوق المهجورة','عملات متعددة + بوابات دولية','Schema غني + بيانات منظمة','3 أشهر دعم ما بعد الإطلاق']}},
+  },
+  'sea': {
+    icon:'💰', color:'#f59e0b',
+    cat:{en:'Advertising',fr:'Publicité',ar:'الإعلانات'},
+    title:{en:'SEA – Google Ads',fr:'SEA – Google Ads',ar:'SEA – إعلانات Google'},
+    tagline:{en:'Precise paid search campaigns with real-time ROI optimisation.',fr:'Campagnes de recherche payante précises avec optimisation du ROI en temps réel.',ar:'حملات بحث مدفوعة دقيقة مع تحسين العائد على الاستثمار في الوقت الفعلي.'},
+    description:{en:'We manage Google Search, Shopping, Display and Performance Max campaigns with a focus on maximum ROAS. From keyword research and ad copywriting to bid strategies, negative keyword management and landing page alignment, every element is optimised to reduce cost-per-acquisition and grow revenue.',fr:'Nous gérons des campagnes Google Search, Shopping, Display et Performance Max avec un focus sur le ROAS maximum. De la recherche de mots-clés à la rédaction d\'annonces, en passant par les stratégies d\'enchères et la gestion des mots-clés négatifs.',ar:'ندير حملات Google Search وShopping وDisplay وPerformance Max مع التركيز على أقصى ROAS. من بحث الكلمات المفتاحية وكتابة الإعلانات إلى استراتيجيات العروض وإدارة الكلمات السلبية ومواءمة صفحات الهبوط.'},
+    benefits:{en:['Keyword research, match types and negative lists','AI-powered Smart Bidding with manual oversight','A/B tested ad copy and extensions','Landing page conversion optimisation','Average 200% ROAS improvement'],fr:['Recherche de mots-clés, types de correspondance et listes négatives','Smart Bidding IA avec surveillance manuelle','Annonces et extensions testées en A/B','Optimisation de la conversion des landing pages','Amélioration moyenne du ROAS de 200%'],ar:['بحث الكلمات المفتاحية وأنواع المطابقة والقوائم السلبية','Smart Bidding بالذكاء الاصطناعي مع إشراف يدوي','إعلانات وامتدادات مختبرة بـ A/B','تحسين تحويل صفحات الهبوط','تحسين متوسط ROAS بنسبة 200%']},
+    roi:{en:'Well-optimised Google Ads campaigns deliver an average 200% return on ad spend (Google Economic Impact Report).',fr:'Les campagnes Google Ads bien optimisées délivrent un retour sur investissement publicitaire moyen de 200% (Google Economic Impact Report).',ar:'تحقق حملات Google Ads المحسّنة جيداً متوسط عائد على الإنفاق الإعلاني بنسبة 200% (Google Economic Impact Report).'},
+    local:{currency:'TND',price:'590',period:'/mo + ad spend',features:{en:['Up to 3 campaigns','Keyword research & setup','Monthly ad copy refresh','Monthly ROAS report','Basic remarketing'],fr:['Jusqu\'à 3 campagnes','Recherche de mots-clés & configuration','Refresh mensuel des annonces','Rapport ROAS mensuel','Remarketing basique'],ar:['حتى 3 حملات','بحث الكلمات المفتاحية والإعداد','تجديد إعلانات شهري','تقرير ROAS شهري','ريماركتينغ أساسي']}},
+    intl:{currency:'€',price:'390',period:'/mo + ad spend',features:{en:['Unlimited campaigns','Advanced Smart Bidding','Weekly A/B copy testing','Shopping & Performance Max','Dynamic remarketing','Weekly ROAS & CPA report','Competitor ad intelligence'],fr:['Campagnes illimitées','Smart Bidding avancé','Tests A/B hebdomadaires des annonces','Shopping & Performance Max','Remarketing dynamique','Rapport hebdomadaire ROAS & CPA','Intelligence publicitaire concurrentielle'],ar:['حملات غير محدودة','Smart Bidding متقدم','اختبارات A/B أسبوعية للإعلانات','Shopping & Performance Max','ريماركتينغ ديناميكي','تقرير ROAS وCPA أسبوعي','استخبارات إعلانية تنافسية']}},
+  },
+  'social-media': {
+    icon:'📱', color:'#ec4899',
+    cat:{en:'Social',fr:'Social',ar:'التواصل الاجتماعي'},
+    title:{en:'Community Management (SMO)',fr:'Community Management (SMO)',ar:'إدارة المجتمع (SMO)'},
+    tagline:{en:'Build an engaged community that becomes your best sales channel.',fr:'Construisez une communauté engagée qui devient votre meilleur canal de vente.',ar:'ابنِ مجتمعاً متفاعلاً يصبح أفضل قناة مبيعاتك.'},
+    description:{en:'We create and manage your brand presence across Instagram, Facebook, LinkedIn, TikTok and Twitter/X. Our team produces editorial calendars, Reels, Stories, carousels, and community engagement in up to 3 languages. We also partner with local influencers to amplify reach for the Tunisian market.',fr:'Nous créons et gérons votre présence de marque sur Instagram, Facebook, LinkedIn, TikTok et Twitter/X. Notre équipe produit des calendriers éditoriaux, Reels, Stories, carrousels, et engagement communautaire en jusqu\'à 3 langues. Nous collaborons également avec des influenceurs locaux.',ar:'ننشئ ونرعى حضور علامتك التجارية عبر Instagram وFacebook وLinkedIn وTikTok وTwitter/X. يقوم فريقنا بإنتاج التقاويم التحريرية والـ Reels والـ Stories والكاروسيلات والتفاعل المجتمعي بما يصل إلى 3 لغات.'},
+    benefits:{en:['Monthly editorial calendar tailored to your audience','Reels, Stories and carousel production','Community moderation and engagement (daily)','Influencer identification and coordination','3-language content capability (Arabic, French, English)'],fr:['Calendrier éditorial mensuel adapté à votre audience','Production de Reels, Stories et carrousels','Modération et engagement communautaire (quotidien)','Identification et coordination d\'influenceurs','Capacité de contenu en 3 langues (arabe, français, anglais)'],ar:['تقويم تحريري شهري مخصص لجمهورك','إنتاج Reels وStories وكاروسيلات','إدارة وتفاعل المجتمع (يومياً)','تحديد المؤثرين والتنسيق معهم','قدرة المحتوى بـ 3 لغات (عربية وفرنسية وإنجليزية)']},
+    roi:{en:'Brands with active social media management see 78% more leads per year than those without (HubSpot, 2024).',fr:'Les marques avec une gestion active des réseaux sociaux génèrent 78% de leads en plus par an que celles sans (HubSpot, 2024).',ar:'تولد العلامات التجارية ذات الإدارة النشطة لوسائل التواصل الاجتماعي 78% عملاء محتملين أكثر سنوياً (HubSpot، 2024).'},
+    local:{currency:'TND',price:'690',period:'/mo',features:{en:['2 platforms managed','12 posts/month','Community moderation','Monthly performance report','1 language'],fr:['2 plateformes gérées','12 posts/mois','Modération communautaire','Rapport de performance mensuel','1 langue'],ar:['منصتان مُدارتان','12 منشوراً/شهر','إدارة المجتمع','تقرير أداء شهري','لغة واحدة']}},
+    intl:{currency:'€',price:'390',period:'/mo',features:{en:['4 platforms managed','24 posts/month + Stories','Video Reels (2/month)','Daily community moderation','3 languages','Influencer coordination','Weekly analytics report'],fr:['4 plateformes gérées','24 posts/mois + Stories','Reels vidéo (2/mois)','Modération communautaire quotidienne','3 langues','Coordination d\'influenceurs','Rapport analytique hebdomadaire'],ar:['4 منصات مُدارة','24 منشوراً/شهر + Stories','Reels فيديو (2/شهر)','إدارة المجتمع اليومية','3 لغات','تنسيق المؤثرين','تقرير تحليلي أسبوعي']}},
+  },
+  'web-creation': {
+    icon:'🌐', color:'#10b981',
+    cat:{en:'Development',fr:'Développement',ar:'التطوير'},
+    title:{en:'Website Creation',fr:'Création de Site Web',ar:'إنشاء الموقع الإلكتروني'},
+    tagline:{en:'Fast, beautiful WordPress websites built to convert — PageSpeed 90+, guaranteed.',fr:'Sites WordPress rapides et beaux, conçus pour convertir — PageSpeed 90+, garanti.',ar:'مواقع WordPress سريعة وجميلة مصممة للتحويل — PageSpeed 90+، مضمون.'},
+    description:{en:'We design and develop WordPress websites that combine stunning visuals with technical excellence. Every site is built mobile-first, optimised for Core Web Vitals, integrated with SEO and analytics, and delivered with full training and documentation. Ongoing webmastering is included.',fr:'Nous concevons et développons des sites WordPress qui allient visuels époustouflants et excellence technique. Chaque site est construit mobile-first, optimisé pour les Core Web Vitals, intégré avec SEO et analytics, et livré avec formation complète. Le webmastering continu est inclus.',ar:'نصمم ونطور مواقع WordPress تجمع بين المرئيات المذهلة والتميز التقني. كل موقع مبني بمبدأ الجوال أولاً، محسّن لـ Core Web Vitals، مدمج مع SEO والتحليلات، ومسلّم مع تدريب كامل.'},
+    benefits:{en:['Custom WordPress design (no templates)','PageSpeed score above 90 guaranteed','SEO-ready architecture from day one','Analytics, tag management and pixel setup','1-month post-launch support included'],fr:['Design WordPress personnalisé (pas de templates)','Score PageSpeed au-dessus de 90 garanti','Architecture SEO-ready dès le premier jour','Analytics, tag management et setup des pixels','1 mois de support post-lancement inclus'],ar:['تصميم WordPress مخصص (لا قوالب جاهزة)','نتيجة PageSpeed فوق 90 مضمونة','بنية جاهزة للـ SEO من اليوم الأول','إعداد التحليلات وإدارة الوسوم والبيكسلات','شهر واحد من دعم ما بعد الإطلاق']},
+    roi:{en:'A fast, well-designed website generates 2× more leads than a slow one. PageSpeed 90+ sites convert 32% better (Google, 2023).',fr:'Un site web rapide et bien conçu génère 2× plus de leads qu\'un site lent. Les sites PageSpeed 90+ convertissent 32% mieux (Google, 2023).',ar:'يولد الموقع السريع والمصمم جيداً ضعف العملاء المحتملين مقارنة بالموقع البطيء. تحوّل مواقع PageSpeed 90+ بنسبة 32% أفضل (Google، 2023).'},
+    local:{currency:'TND',price:'2,490',period:'one-time',features:{en:['Up to 7 pages','Custom design + mobile responsive','WordPress + Elementor','Basic SEO setup','1-month support','Google Analytics setup'],fr:['Jusqu\'à 7 pages','Design personnalisé + responsive mobile','WordPress + Elementor','Configuration SEO basique','1 mois de support','Google Analytics setup'],ar:['حتى 7 صفحات','تصميم مخصص + متجاوب مع الجوال','WordPress + Elementor','إعداد SEO أساسي','شهر دعم','إعداد Google Analytics']}},
+    intl:{currency:'€',price:'1,490',period:'one-time',features:{en:['Unlimited pages','Bespoke design system','WordPress + Advanced Custom Fields','Full on-page SEO','3-month support + webmastering','GA4 + Tag Manager + Pixel','Multi-language (WPML)'],fr:['Pages illimitées','Système de design sur mesure','WordPress + Advanced Custom Fields','SEO on-page complet','3 mois de support + webmastering','GA4 + Tag Manager + Pixel','Multi-langue (WPML)'],ar:['صفحات غير محدودة','نظام تصميم مخصص','WordPress + Advanced Custom Fields','SEO كامل للصفحات الداخلية','3 أشهر دعم + إدارة الموقع','GA4 + Tag Manager + Pixel','متعدد اللغات (WPML)']}},
+  },
+  'video-marketing': {
+    icon:'🎬', color:'#f97316',
+    cat:{en:'Marketing',fr:'Marketing',ar:'التسويق'},
+    title:{en:'Video Marketing',fr:'Marketing Vidéo',ar:'التسويق بالفيديو'},
+    tagline:{en:'Video content that captivates, converts and goes viral.',fr:'Contenu vidéo qui captive, convertit et devient viral.',ar:'محتوى فيديو يسحر ويحوّل وينتشر.'},
+    description:{en:'Video is the highest-engagement content format. We handle strategy, scripting, production guidance, editing and multi-platform distribution — from short-form Reels and TikToks to long-form YouTube content and branded explainer videos. Every video is optimised for watch time, shares and conversion.',fr:'La vidéo est le format de contenu à plus fort engagement. Nous gérons la stratégie, le script, le guidage de production, le montage et la distribution multiplateforme — des Reels courts aux contenus YouTube long format et vidéos explicatives de marque.',ar:'الفيديو هو أكثر تنسيقات المحتوى تفاعلاً. نتولى الاستراتيجية والنص والتوجيه الإنتاجي والمونتاج والتوزيع متعدد المنصات — من Reels وTikToks القصيرة إلى محتوى YouTube الطويل وفيديوهات العلامة التجارية.'},
+    benefits:{en:['Video content strategy aligned to funnel stage','Script writing and storyboarding','Short-form (Reels/TikTok) and long-form (YouTube) production','Video SEO and thumbnail optimisation','Video generates significantly more shares than text and image content combined'],fr:['Stratégie de contenu vidéo alignée sur l\'étape du funnel','Rédaction de scripts et storyboarding','Production court format (Reels/TikTok) et long format (YouTube)','SEO vidéo et optimisation des miniatures','La vidéo génère significativement plus de partages que le texte et les images combinés'],ar:['استراتيجية محتوى فيديو متوافقة مع مرحلة القمع','كتابة النصوص والتصور المرئي','إنتاج قصير الشكل (Reels/TikTok) وطويل الشكل (YouTube)','SEO الفيديو وتحسين الصور المصغرة','يولد الفيديو مشاركات أكثر بكثير من النص والصور مجتمعين']},
+    roi:{en:'Video marketers see 49% faster revenue growth and 66% more qualified leads per year (Wyzowl, 2024).',fr:'Les marketers vidéo constatent une croissance des revenus 49% plus rapide et 66% de leads qualifiés supplémentaires par an (Wyzowl, 2024).',ar:'يشهد مسوقو الفيديو نمواً في الإيرادات أسرع بنسبة 49% و66% عملاء محتملين مؤهلين أكثر سنوياً (Wyzowl، 2024).'},
+    local:{currency:'TND',price:'890',period:'/mo',features:{en:['2 short-form videos/month','Script + basic editing','Multi-platform distribution','Monthly performance report','Basic thumbnail design'],fr:['2 vidéos courtes/mois','Script + montage basique','Distribution multiplateforme','Rapport de performance mensuel','Design de miniature basique'],ar:['فيديوان قصيران/شهر','نص + مونتاج أساسي','توزيع متعدد المنصات','تقرير أداء شهري','تصميم صورة مصغرة أساسي']}},
+    intl:{currency:'€',price:'590',period:'/mo',features:{en:['6 short-form + 2 long-form videos/month','Full script, storyboard & editing','YouTube SEO optimisation','Thumbnail A/B testing','Weekly analytics report','Ad-ready video variants'],fr:['6 vidéos courtes + 2 longues/mois','Script, storyboard & montage complets','Optimisation YouTube SEO','Tests A/B de miniatures','Rapport analytique hebdomadaire','Variantes vidéo prêtes pour les publicités'],ar:['6 فيديوهات قصيرة + 2 طويلة/شهر','نص وتصور مرئي ومونتاج كاملان','تحسين YouTube SEO','اختبارات A/B للصور المصغرة','تقرير تحليلي أسبوعي','نسخ فيديو جاهزة للإعلانات']}},
+  },
+  'email-marketing': {
+    icon:'✉️', color:'#5B5FC7',
+    cat:{en:'Marketing',fr:'Marketing',ar:'التسويق'},
+    title:{en:'Email Marketing',fr:'Email Marketing',ar:'التسويق بالبريد الإلكتروني'},
+    tagline:{en:'Automated email sequences that nurture leads and drive repeat revenue.',fr:'Séquences email automatisées qui nurturent les leads et génèrent des revenus récurrents.',ar:'تسلسلات بريد إلكتروني آلية تُغذي العملاء المحتملين وتولد إيرادات متكررة.'},
+    description:{en:'Email delivers the highest ROI of any digital marketing channel — $36 for every $1 spent. We design, write and automate your email flows: welcome sequences, abandoned cart, re-engagement, newsletters and promotional campaigns. Every email is A/B tested and optimised for open rate and click-through.',fr:'L\'email offre le ROI le plus élevé de tous les canaux de marketing digital — 36 $ pour chaque dollar dépensé. Nous concevons, rédigeons et automatisons vos flows email : séquences de bienvenue, panier abandonné, réengagement, newsletters et campagnes promotionnelles.',ar:'يحقق البريد الإلكتروني أعلى عائد على الاستثمار — 36 دولاراً لكل دولار ينفق. نصمم ونكتب ونؤتمت تدفقات البريد الإلكتروني: تسلسلات الترحيب وسلة التسوق المهجورة وإعادة التفاعل والنشرات الإخبارية.'},
+    benefits:{en:['Welcome, nurture and re-engagement automation','Segmented lists for personalised messaging','A/B tested subject lines and CTAs','Monthly newsletter design and copywriting','Email marketing delivers $36 ROI per $1 spent (Litmus, 2023)'],fr:['Automatisation de bienvenue, nurturing et réengagement','Listes segmentées pour des messages personnalisés','Lignes d\'objet et CTAs testés en A/B','Design et rédaction de newsletter mensuelle','L\'email marketing délivre 36 $ de ROI par dollar dépensé (Litmus, 2023)'],ar:['أتمتة الترحيب والتغذية وإعادة التفاعل','قوائم مجزأة للرسائل الشخصية','اختبار A/B لأسطر الموضوع وCTAs','تصميم وكتابة النشرة الإخبارية الشهرية','التسويق بالبريد الإلكتروني يحقق عائداً بـ 36 دولاراً لكل دولار (Litmus، 2023)']},
+    roi:{en:'Email marketing has a 4,200% average ROI ($42 for every $1 spent — Campaign Monitor, 2024).',fr:'L\'email marketing a un ROI moyen de 4 200% (42 $ pour chaque dollar dépensé — Campaign Monitor, 2024).',ar:'يحقق التسويق بالبريد الإلكتروني متوسط عائد بنسبة 4200% (42 دولاراً لكل دولار — Campaign Monitor، 2024).'},
+    local:{currency:'TND',price:'490',period:'/mo',features:{en:['Up to 3 automated sequences','Monthly newsletter (1/month)','List segmentation (up to 3 segments)','Monthly performance report','Mailchimp / Brevo setup'],fr:['Jusqu\'à 3 séquences automatisées','Newsletter mensuelle (1/mois)','Segmentation de liste (jusqu\'à 3 segments)','Rapport de performance mensuel','Configuration Mailchimp / Brevo'],ar:['حتى 3 تسلسلات آلية','نشرة إخبارية شهرية (1/شهر)','تجزئة القائمة (حتى 3 شرائح)','تقرير أداء شهري','إعداد Mailchimp / Brevo']}},
+    intl:{currency:'€',price:'290',period:'/mo',features:{en:['Unlimited automated sequences','Weekly newsletter','Advanced segmentation + personalisation','A/B testing on all campaigns','CRM integration (HubSpot / Klaviyo)','Deliverability monitoring','Weekly open & revenue report'],fr:['Séquences automatisées illimitées','Newsletter hebdomadaire','Segmentation avancée + personnalisation','Tests A/B sur toutes les campagnes','Intégration CRM (HubSpot / Klaviyo)','Monitoring de la délivrabilité','Rapport hebdomadaire d\'ouverture & revenus'],ar:['تسلسلات آلية غير محدودة','نشرة إخبارية أسبوعية','تجزئة متقدمة + تخصيص','اختبارات A/B على جميع الحملات','تكامل CRM (HubSpot / Klaviyo)','مراقبة قابلية التسليم','تقرير أسبوعي للفتح والإيرادات']}},
+  },
+  'seo-audit': {
+    icon:'📋', color:'#4FC3F7',
+    cat:{en:'SEO',fr:'SEO',ar:'SEO'},
+    title:{en:'SEO Audit',fr:'Audit SEO',ar:'تدقيق SEO'},
+    tagline:{en:'A comprehensive audit that tells you exactly what to fix and in what order.',fr:'Un audit complet qui vous dit exactement quoi corriger et dans quel ordre.',ar:'تدقيق شامل يخبرك بالضبط بما يجب إصلاحه وبأي ترتيب.'},
+    description:{en:'Our SEO audit covers 150+ technical checks, content quality analysis, backlink profile review and competitor gap analysis. You receive a prioritised action roadmap, an executive summary and a score baseline so you can measure progress. Delivered within 5 business days.',fr:'Notre audit SEO couvre 150+ vérifications techniques, analyse de la qualité du contenu, revue du profil de backlinks et analyse des écarts concurrentiels. Vous recevez une feuille de route d\'actions priorisée et un résumé exécutif. Livré en 5 jours ouvrables.',ar:'يغطي تدقيق SEO لدينا أكثر من 150 فحصاً تقنياً وتحليل جودة المحتوى ومراجعة ملف الروابط الخلفية وتحليل الفجوات التنافسية. تتلقى خارطة طريق مُرتّبة وملخصاً تنفيذياً. يُسلّم خلال 5 أيام عمل.'},
+    benefits:{en:['150+ point technical audit (crawl, indexation, speed, schema)','Content quality and keyword gap analysis','Backlink profile toxicity and opportunity audit','Competitor benchmarking (top 3 competitors)','Delivered with prioritised action roadmap in 5 days'],fr:['Audit technique en 150+ points (crawl, indexation, vitesse, schema)','Analyse de la qualité du contenu et des écarts de mots-clés','Audit de toxicité du profil de backlinks','Benchmarking concurrentiel (3 concurrents principaux)','Livré avec feuille de route d\'actions priorisée en 5 jours'],ar:['تدقيق تقني بأكثر من 150 نقطة (الزحف والفهرسة والسرعة والـ schema)','تحليل جودة المحتوى وفجوات الكلمات المفتاحية','تدقيق سمية ملف الروابط الخلفية والفرص','معيار تنافسي (أفضل 3 منافسين)','يُسلّم مع خارطة طريق إجراءات مُرتّبة في 5 أيام']},
+    roi:{en:'Businesses that act on SEO audits see an average 35% increase in organic traffic within 3 months.',fr:'Les entreprises qui agissent sur les audits SEO voient une augmentation moyenne de 35% du trafic organique en 3 mois.',ar:'تشهد الشركات التي تتصرف بناءً على تدقيقات SEO زيادة متوسطة بنسبة 35% في الزيارات العضوية خلال 3 أشهر.'},
+    local:{currency:'TND',price:'890',period:'one-time',features:{en:['Full technical audit (150+ checks)','Content audit (up to 20 pages)','Backlink profile review','1 competitor analysis','PDF report + prioritised roadmap'],fr:['Audit technique complet (150+ vérifications)','Audit de contenu (jusqu\'à 20 pages)','Revue du profil de backlinks','1 analyse concurrentielle','Rapport PDF + feuille de route priorisée'],ar:['تدقيق تقني كامل (150+ فحص)','تدقيق محتوى (حتى 20 صفحة)','مراجعة ملف الروابط الخلفية','تحليل منافس واحد','تقرير PDF + خارطة طريق مُرتّبة']}},
+    intl:{currency:'€',price:'490',period:'one-time',features:{en:['Full technical audit (150+ checks)','Content audit (unlimited pages)','Backlink profile + detox recommendations','3 competitor deep-dive analyses','Executive summary + detailed roadmap','Video walkthrough (30 min)','30-day follow-up check'],fr:['Audit technique complet (150+ vérifications)','Audit de contenu (pages illimitées)','Profil de backlinks + recommandations de désaveu','3 analyses concurrentielles approfondies','Résumé exécutif + feuille de route détaillée','Vidéo de présentation (30 min)','Vérification de suivi 30 jours'],ar:['تدقيق تقني كامل (150+ فحص)','تدقيق محتوى (صفحات غير محدودة)','ملف الروابط + توصيات الإلغاء','3 تحليلات منافسين معمّقة','ملخص تنفيذي + خارطة طريق مفصّلة','فيديو شرح (30 دقيقة)','فحص متابعة بعد 30 يوماً']}},
+  },
+  'mobile-app': {
+    icon:'📲', color:'#8b5cf6',
+    cat:{en:'Development',fr:'Développement',ar:'التطوير'},
+    title:{en:'Mobile Application',fr:'Application Mobile',ar:'تطبيق الجوال'},
+    tagline:{en:'iOS and Android apps built for performance, UX and scalability.',fr:'Applications iOS et Android conçues pour la performance, l\'UX et la scalabilité.',ar:'تطبيقات iOS وAndroid مبنية للأداء وتجربة المستخدم وقابلية التوسع.'},
+    description:{en:'We design and develop native and cross-platform mobile applications using React Native and Flutter. From ideation and wireframing to development, testing, App Store submission and post-launch support — we deliver apps that users love and businesses rely on.',fr:'Nous concevons et développons des applications mobiles natives et cross-platform en React Native et Flutter. De l\'idéation et wireframing au développement, test, soumission à l\'App Store et support post-lancement.',ar:'نصمم ونطور تطبيقات جوال أصلية ومتعددة المنصات باستخدام React Native وFlutter. من التصور والنماذج الأولية إلى التطوير والاختبار والتقديم في App Store والدعم بعد الإطلاق.'},
+    benefits:{en:['Cross-platform development (iOS + Android from one codebase)','Custom UX/UI design with Figma prototyping','API integration and backend connectivity','App Store and Google Play submission','Post-launch monitoring and bug fix support'],fr:['Développement cross-platform (iOS + Android depuis une seule base de code)','Design UX/UI personnalisé avec prototypage Figma','Intégration API et connectivité backend','Soumission App Store et Google Play','Support post-lancement et correction de bugs'],ar:['تطوير متعدد المنصات (iOS + Android من قاعدة كود واحدة)','تصميم UX/UI مخصص مع نمذجة Figma','تكامل API وتوصيل الخادم الخلفي','التقديم في App Store وGoogle Play','دعم ما بعد الإطلاق وإصلاح الأخطاء']},
+    roi:{en:'Mobile apps increase customer engagement by 88% compared to mobile websites (Criteo, 2023).',fr:'Les applications mobiles augmentent l\'engagement client de 88% par rapport aux sites mobiles (Criteo, 2023).',ar:'تزيد تطبيقات الجوال تفاعل العملاء بنسبة 88% مقارنة بالمواقع المحمولة (Criteo، 2023).'},
+    local:{currency:'TND',price:'4,990',period:'project',features:{en:['Up to 5 screens','React Native / Flutter','Basic API integration','App Store submission','1-month post-launch support'],fr:['Jusqu\'à 5 écrans','React Native / Flutter','Intégration API basique','Soumission App Store','1 mois de support post-lancement'],ar:['حتى 5 شاشات','React Native / Flutter','تكامل API أساسي','التقديم في App Store','شهر دعم ما بعد الإطلاق']}},
+    intl:{currency:'€',price:'3,490',period:'project',features:{en:['Unlimited screens','React Native / Flutter + custom animations','Full backend + API integration','App Store + Google Play submission','Analytics integration (Firebase)','3-month support + 2 update cycles','ASO setup included'],fr:['Écrans illimités','React Native / Flutter + animations personnalisées','Backend complet + intégration API','Soumission App Store + Google Play','Intégration analytics (Firebase)','3 mois de support + 2 cycles de mise à jour','Configuration ASO incluse'],ar:['شاشات غير محدودة','React Native / Flutter + رسوم متحركة مخصصة','خلفية كاملة + تكامل API','التقديم في App Store + Google Play','تكامل تحليلات (Firebase)','3 أشهر دعم + دورتا تحديث','إعداد ASO مدرج']}},
+  },
+  'aso': {
+    icon:'⭐', color:'#8b5cf6',
+    cat:{en:'Mobile',fr:'Mobile',ar:'الجوال'},
+    title:{en:'ASO – App Store Optimisation',fr:'ASO – Optimisation App Store',ar:'ASO – تحسين App Store'},
+    tagline:{en:'Rank higher in app stores and grow downloads organically.',fr:'Mieux se classer dans les app stores et augmenter les téléchargements organiquement.',ar:'احتل مرتبة أعلى في متاجر التطبيقات وزِد التنزيلات عضوياً.'},
+    description:{en:'App Store Optimisation (ASO) is SEO for mobile apps. We optimise your app title, subtitle, keywords, screenshots, preview video, description and ratings strategy to maximise visibility and conversion inside the App Store (iOS) and Google Play. We also monitor competitors and track keyword rankings weekly.',fr:'L\'App Store Optimisation (ASO) est le SEO pour les applications mobiles. Nous optimisons le titre, le sous-titre, les mots-clés, les captures d\'écran, la vidéo de présentation, la description et la stratégie de notation de votre application.',ar:'تحسين App Store (ASO) هو SEO لتطبيقات الجوال. نحسّن عنوان تطبيقك والعنوان الفرعي والكلمات المفتاحية ولقطات الشاشة وفيديو المعاينة والوصف واستراتيجية التقييمات لتعظيم الرؤية والتحويل.'},
+    benefits:{en:['Keyword research for App Store and Google Play','Title, subtitle and description copywriting','Screenshot and preview video design recommendations','Review generation and rating improvement strategy','ASO can increase organic downloads by 26% (Sensor Tower)'],fr:['Recherche de mots-clés pour App Store et Google Play','Rédaction du titre, sous-titre et description','Recommandations de design des captures d\'écran et vidéo','Stratégie de génération d\'avis et amélioration de la notation','L\'ASO peut augmenter les téléchargements organiques de 26% (Sensor Tower)'],ar:['بحث الكلمات المفتاحية لـ App Store وGoogle Play','كتابة العنوان والعنوان الفرعي والوصف','توصيات تصميم لقطات الشاشة وفيديو المعاينة','استراتيجية توليد التقييمات وتحسين التصنيف','يمكن لـ ASO زيادة التنزيلات العضوية بنسبة 26% (Sensor Tower)']},
+    roi:{en:'Apps with optimised ASO achieve 26% more downloads and 14% higher conversion-to-install rates on average.',fr:'Les applications avec ASO optimisé obtiennent 26% de téléchargements supplémentaires et 14% de meilleurs taux de conversion à l\'installation.',ar:'تحصل التطبيقات ذات ASO المحسّن على 26% تنزيلات أكثر ومعدل تحويل للتثبيت أعلى بنسبة 14% في المتوسط.'},
+    local:{currency:'TND',price:'490',period:'/mo',features:{en:['Keyword research (50 keywords)','Title + description optimisation','Screenshot recommendations','Monthly keyword rank report','Review strategy'],fr:['Recherche de mots-clés (50 mots-clés)','Optimisation du titre + description','Recommandations de captures d\'écran','Rapport mensuel de classement de mots-clés','Stratégie d\'avis'],ar:['بحث كلمات مفتاحية (50 كلمة)','تحسين العنوان + الوصف','توصيات لقطات الشاشة','تقرير ترتيب الكلمات المفتاحية الشهري','استراتيجية التقييمات']}},
+    intl:{currency:'€',price:'290',period:'/mo',features:{en:['Keyword research (200+ keywords)','Full metadata optimisation','Screenshot + preview video redesign','Competitor ASO benchmarking','Weekly rank tracking','Multi-language localisation (3 markets)'],fr:['Recherche de mots-clés (200+ mots-clés)','Optimisation complète des métadonnées','Refonte captures d\'écran + vidéo de présentation','Benchmarking ASO concurrentiel','Suivi hebdomadaire du classement','Localisation multi-langue (3 marchés)'],ar:['بحث كلمات مفتاحية (200+ كلمة)','تحسين شامل للبيانات الوصفية','إعادة تصميم لقطات الشاشة + فيديو المعاينة','معيار ASO التنافسي','تتبع أسبوعي للترتيب','توطين متعدد اللغات (3 أسواق)']}},
+  },
+  'design': {
+    icon:'✏️', color:'#f97316',
+    cat:{en:'Design',fr:'Design',ar:'التصميم'},
+    title:{en:'Design',fr:'Design',ar:'التصميم'},
+    tagline:{en:'Interfaces that convert and visuals that captivate.',fr:'Interfaces qui convertissent et visuels qui captivent.',ar:'واجهات تحوّل ومرئيات تسحر.'},
+    description:{en:'We design mobile-first user experiences enriched by generative AI design tools for a premium, fast result that stays consistent with your brand guidelines. Our deliverables include wireframes, mockups, UI kits, brand books and full asset libraries for all your digital channels.',fr:'Nous concevons des expériences utilisateurs mobile-first enrichies par des outils de design IA génératifs pour un résultat premium, rapide et cohérent avec vos directives de marque. Nos livrables comprennent wireframes, maquettes, kits UI, brand books et bibliothèques d\'assets.',ar:'نصمم تجارب مستخدم بمبدأ الجوال أولاً مُعزّزة بأدوات التصميم بالذكاء الاصطناعي التوليدي. تشمل مخرجاتنا النماذج الأولية والتصميمات التفصيلية وأدوات UI وكتب العلامة التجارية ومكتبات الأصول.'},
+    benefits:{en:['AI-assisted design for faster iteration','Mobile-first UX with accessibility compliance','Brand-consistent design system and component library','Figma deliverables with developer handoff','Reduces development time by 40% with clear specs'],fr:['Design assisté par IA pour une itération plus rapide','UX mobile-first avec conformité d\'accessibilité','Système de design et bibliothèque de composants cohérents avec la marque','Livrables Figma avec handoff développeur','Réduit le temps de développement de 40% avec des specs claires'],ar:['تصميم بمساعدة الذكاء الاصطناعي لتكرار أسرع','UX بمبدأ الجوال أولاً مع الامتثال لإمكانية الوصول','نظام تصميم ومكتبة مكونات متسقة مع العلامة التجارية','مخرجات Figma مع تسليم للمطور','يقلل وقت التطوير بنسبة 40% مع مواصفات واضحة']},
+    roi:{en:'Well-designed UX delivers a 228% ROI by reducing support costs and increasing conversions (Forrester Research).',fr:'Un UX bien conçu délivre un ROI de 228% en réduisant les coûts de support et en augmentant les conversions (Forrester Research).',ar:'يحقق UX المصمم جيداً عائداً بنسبة 228% من خلال تقليل تكاليف الدعم وزيادة التحويلات (Forrester Research).'},
+    local:{currency:'TND',price:'1,490',period:'project',features:{en:['Up to 5 screens / pages','Wireframes + hi-fi mockups','Figma source files','Mobile responsive','1 revision round'],fr:['Jusqu\'à 5 écrans / pages','Wireframes + maquettes hi-fi','Fichiers source Figma','Responsive mobile','1 round de révision'],ar:['حتى 5 شاشات / صفحات','نماذج أولية + تصميمات hi-fi','ملفات مصدر Figma','متجاوب مع الجوال','جولة مراجعة واحدة']}},
+    intl:{currency:'€',price:'990',period:'project',features:{en:['Unlimited screens / pages','Full design system + component library','Figma + developer handoff specs','Interactive prototype','Accessibility audit','3 revision rounds','Brand book included'],fr:['Écrans / pages illimités','Système de design complet + bibliothèque de composants','Figma + specs handoff développeur','Prototype interactif','Audit d\'accessibilité','3 rounds de révision','Brand book inclus'],ar:['شاشات / صفحات غير محدودة','نظام تصميم كامل + مكتبة مكونات','Figma + مواصفات تسليم للمطور','نموذج أولي تفاعلي','تدقيق إمكانية الوصول','3 جولات مراجعة','كتاب العلامة التجارية مدرج']}},
+  },
+  'development': {
+    icon:'💻', color:'#10b981',
+    cat:{en:'Development',fr:'Développement',ar:'التطوير'},
+    title:{en:'Development',fr:'Développement',ar:'التطوير'},
+    tagline:{en:'WordPress & custom builds — with or without WordPress, powered by AI tools.',fr:'Builds WordPress & custom — avec ou sans WordPress, propulsés par des outils IA.',ar:'إنشاءات WordPress ومخصصة — مع أو بدون WordPress، مدعومة بأدوات الذكاء الاصطناعي.'},
+    description:{en:'Your website is your most valuable digital asset. We build with or without WordPress depending on your needs — from headless React/Next.js applications to classic CMS setups. Every project leverages AI coding tools (Claude, GitHub Copilot, Cursor) to accelerate development, reduce bugs and deliver faster. PageSpeed score above 90, guaranteed.',fr:'Votre site web est votre actif digital le plus précieux. Nous construisons avec ou sans WordPress selon vos besoins — des applications React/Next.js headless aux configurations CMS classiques. Chaque projet exploite des outils de codage IA pour accélérer le développement. Score PageSpeed au-dessus de 90, garanti.',ar:'موقعك الإلكتروني هو أصلك الرقمي الأكثر قيمة. نبني مع أو بدون WordPress حسب احتياجاتك — من تطبيقات React/Next.js بدون رأس إلى إعدادات CMS الكلاسيكية. كل مشروع يستفيد من أدوات الترميز بالذكاء الاصطناعي. PageSpeed 90+ مضمون.'},
+    benefits:{en:['WordPress or custom React/Next.js — we choose the right stack','AI-assisted development with Claude, Copilot & Cursor','PageSpeed 90+ guaranteed on delivery','Full Google Tag Manager and analytics setup','Monthly security scans and updates included','Support via WhatsApp + email with 24h response'],fr:['WordPress ou React/Next.js personnalisé — nous choisissons la bonne stack','Développement assisté par IA avec Claude, Copilot & Cursor','PageSpeed 90+ garanti à la livraison','Configuration complète Google Tag Manager et analytics','Scans de sécurité et mises à jour mensuels inclus','Support via WhatsApp + email avec réponse en 24h'],ar:['WordPress أو React/Next.js مخصص — نختار المكدس المناسب','تطوير بمساعدة الذكاء الاصطناعي مع Claude وCopilot وCursor','PageSpeed 90+ مضمون عند التسليم','إعداد كامل لـ Google Tag Manager والتحليلات','فحوصات أمنية وتحديثات شهرية مدرجة','دعم عبر واتساب + بريد إلكتروني بوقت استجابة 24 ساعة']},
+    roi:{en:'Sites with PageSpeed 90+ convert 32% more and rank higher in Google (Google Core Web Vitals Study, 2023).',fr:'Les sites avec PageSpeed 90+ convertissent 32% de plus et se classent mieux sur Google (Google Core Web Vitals Study, 2023).',ar:'تحوّل المواقع ذات PageSpeed 90+ بنسبة 32% أكثر وتتصدر Google (Google Core Web Vitals Study، 2023).'},
+    local:{currency:'TND',price:'1,990',period:'project',features:{en:['WordPress or custom build (up to 6 pages)','AI-assisted development','Responsive design','Basic SEO setup','Google Analytics','1-month support'],fr:['WordPress ou build personnalisé (jusqu\'à 6 pages)','Développement assisté par IA','Design responsive','Configuration SEO basique','Google Analytics','1 mois de support'],ar:['WordPress أو بناء مخصص (حتى 6 صفحات)','تطوير بمساعدة الذكاء الاصطناعي','تصميم متجاوب','إعداد SEO أساسي','Google Analytics','شهر دعم']}},
+    intl:{currency:'€',price:'1,290',period:'project',features:{en:['WordPress or headless React/Next.js','AI-assisted development (Claude, Copilot)','Advanced custom fields + full SEO architecture','GA4 + GTM + all pixels','Security hardening + backup automation','3-month webmastering','PageSpeed 90+ guarantee'],fr:['WordPress ou React/Next.js headless','Développement assisté par IA (Claude, Copilot)','Champs personnalisés avancés + architecture SEO complète','GA4 + GTM + tous les pixels','Durcissement sécurité + automatisation des sauvegardes','3 mois de webmastering','Garantie PageSpeed 90+'],ar:['WordPress أو React/Next.js بدون رأس','تطوير بمساعدة الذكاء الاصطناعي (Claude، Copilot)','حقول مخصصة متقدمة + بنية SEO كاملة','GA4 + GTM + جميع البيكسلات','تصليب الأمان + أتمتة النسخ الاحتياطي','3 أشهر إدارة الموقع','ضمان PageSpeed 90+']}},
+  },
+  'help-support': {
+    icon:'🛠️', color:'#6b7280',
+    cat:{en:'Support',fr:'Support',ar:'الدعم'},
+    title:{en:'Help & Support',fr:'Aide & Support',ar:'المساعدة والدعم'},
+    tagline:{en:'Your WordPress site, maintained, secured and always online.',fr:'Votre site WordPress, maintenu, sécurisé et toujours en ligne.',ar:'موقع WordPress الخاص بك، مُصان وآمن ومتاح دائماً.'},
+    description:{en:'WordPress and plugin updates, automated backups, security monitoring, bug fixes and technical improvements as needed. A long-term relationship where we act as your dedicated technical partner — so you can focus on growing your business while we keep your digital infrastructure running perfectly.',fr:'Mises à jour WordPress et plugins, sauvegardes automatisées, surveillance de la sécurité, corrections de bugs et améliorations techniques selon les besoins. Une relation long terme où nous agissons en tant que votre partenaire technique dédié.',ar:'تحديثات WordPress والإضافات والنسخ الاحتياطية الآلية ومراقبة الأمان وإصلاح الأخطاء والتحسينات التقنية حسب الحاجة. علاقة طويلة الأمد نعمل فيها كشريكك التقني المخصص.'},
+    benefits:{en:['Weekly WordPress core, theme and plugin updates','Daily automated backups with 30-day retention','24/7 uptime monitoring with instant alerts','Security scanning and malware removal','Unlimited bug fixes and minor technical changes'],fr:['Mises à jour hebdomadaires WordPress core, thème et plugins','Sauvegardes automatisées quotidiennes avec rétention 30 jours','Monitoring de disponibilité 24/7 avec alertes instantanées','Scan de sécurité et suppression des malwares','Corrections de bugs et modifications techniques mineures illimitées'],ar:['تحديثات أسبوعية لـ WordPress والقوالب والإضافات','نسخ احتياطية يومية آلية مع احتفاظ لمدة 30 يوماً','مراقبة التوفر على مدار الساعة مع تنبيهات فورية','فحص الأمان وإزالة البرامج الضارة','إصلاحات أخطاء وتعديلات تقنية طفيفة غير محدودة']},
+    roi:{en:'Website downtime costs businesses an average of $5,600 per minute. Proactive maintenance prevents 93% of critical failures.',fr:'Les interruptions de site web coûtent aux entreprises en moyenne 5 600 $ par minute. La maintenance proactive prévient 93% des pannes critiques.',ar:'تكلف انقطاعات المواقع الشركات في المتوسط 5,600 دولار في الدقيقة. تمنع الصيانة الاستباقية 93% من الإخفاقات الحرجة.'},
+    local:{currency:'TND',price:'290',period:'/mo',features:{en:['Weekly updates','Weekly backup','Uptime monitoring','Security scan','Email support (48h response)'],fr:['Mises à jour hebdomadaires','Sauvegarde hebdomadaire','Monitoring de disponibilité','Scan de sécurité','Support email (réponse 48h)'],ar:['تحديثات أسبوعية','نسخ احتياطي أسبوعي','مراقبة التوفر','فحص الأمان','دعم بالبريد الإلكتروني (استجابة 48 ساعة)']}},
+    intl:{currency:'€',price:'149',period:'/mo',features:{en:['Daily updates','Daily automated backup','24/7 uptime monitoring + alerts','Security scan + malware removal','Unlimited bug fixes','Priority support (4h SLA)','Monthly site health report'],fr:['Mises à jour quotidiennes','Sauvegarde automatisée quotidienne','Monitoring de disponibilité 24/7 + alertes','Scan sécurité + suppression malwares','Corrections de bugs illimitées','Support prioritaire (SLA 4h)','Rapport mensuel de santé du site'],ar:['تحديثات يومية','نسخ احتياطي يومي آلي','مراقبة التوفر 24/7 + تنبيهات','فحص أمان + إزالة برامج ضارة','إصلاحات أخطاء غير محدودة','دعم ذو أولوية (SLA 4 ساعات)','تقرير صحة موقع شهري']}},
+  },
+  };
+  const result = {};
+  for (const [id, svc] of Object.entries(raw)) {
+    result[id] = {
+      icon: svc.icon, color: svc.color,
+      cat: t(svc.cat), title: t(svc.title), tagline: t(svc.tagline),
+      description: t(svc.description), benefits: t(svc.benefits), roi: t(svc.roi),
+      local: { currency:svc.local.currency, price:svc.local.price, period:svc.local.period, features: t(svc.local.features) },
+      intl:  { currency:svc.intl.currency,  price:svc.intl.price,  period:svc.intl.period,  features: t(svc.intl.features) },
+    };
+  }
+  return result;
+}
+
+/* ─── SHARED COMPONENTS ─── */
+function Logo({ size=36 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 48 48" fill="none">
+      <polygon points="24,4 42,14 42,34 24,44 6,34 6,14" stroke="#fff" strokeWidth="2" fill="none" opacity="0.9"/>
+      <circle cx="24" cy="24" r="4" fill="#fff"/>
+      <circle cx="24" cy="4" r="3" fill="#fff" opacity="0.8"/>
+      <circle cx="42" cy="14" r="3" fill="#fff" opacity="0.8"/>
+      <circle cx="42" cy="34" r="3" fill="#fff" opacity="0.8"/>
+      <circle cx="24" cy="44" r="3" fill="#fff" opacity="0.8"/>
+      <circle cx="6" cy="34" r="3" fill="#fff" opacity="0.8"/>
+      <circle cx="6" cy="14" r="3" fill="#fff" opacity="0.8"/>
+      <line x1="24" y1="24" x2="24" y2="7" stroke="#fff" strokeWidth="1.2" opacity="0.5"/>
+      <line x1="24" y1="24" x2="39" y2="16" stroke="#fff" strokeWidth="1.2" opacity="0.5"/>
+      <line x1="24" y1="24" x2="39" y2="32" stroke="#fff" strokeWidth="1.2" opacity="0.5"/>
+      <line x1="24" y1="24" x2="24" y2="41" stroke="#fff" strokeWidth="1.2" opacity="0.5"/>
+      <line x1="24" y1="24" x2="9" y2="32" stroke="#fff" strokeWidth="1.2" opacity="0.5"/>
+      <line x1="24" y1="24" x2="9" y2="16" stroke="#fff" strokeWidth="1.2" opacity="0.5"/>
+    </svg>
+  );
+}
+
+function NetworkCanvas({ opacity=0.45 }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const canvas = ref.current; if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    let raf, W, H, nodes;
+    function resize() { W=canvas.width=canvas.offsetWidth; H=canvas.height=canvas.offsetHeight; init(); }
+    function init() { nodes=Array.from({length:38},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.38,vy:(Math.random()-.5)*.38,r:Math.random()*2+1,pulse:Math.random()*Math.PI*2})); }
+    function draw() {
+      ctx.clearRect(0,0,W,H);
+      for(let i=0;i<nodes.length;i++) for(let j=i+1;j<nodes.length;j++){const dx=nodes[i].x-nodes[j].x,dy=nodes[i].y-nodes[j].y,d=Math.sqrt(dx*dx+dy*dy);if(d<130){ctx.strokeStyle=`rgba(255,255,255,${(1-d/130)*.22})`;ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(nodes[i].x,nodes[i].y);ctx.lineTo(nodes[j].x,nodes[j].y);ctx.stroke();}}
+      nodes.forEach(n=>{n.pulse+=.02;ctx.fillStyle=`rgba(255,255,255,${.35+Math.sin(n.pulse)*.2})`;ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,Math.PI*2);ctx.fill();n.x+=n.vx;n.y+=n.vy;if(n.x<0||n.x>W)n.vx*=-1;if(n.y<0||n.y>H)n.vy*=-1;});
+      raf=requestAnimationFrame(draw);
+    }
+    resize();draw();window.addEventListener('resize',resize);
+    return()=>{cancelAnimationFrame(raf);window.removeEventListener('resize',resize);};
+  },[]);
+  return <canvas ref={ref} style={{position:'absolute',inset:0,width:'100%',height:'100%',opacity}}/>;
+}
+
+function LangSwitcher() {
+  const [open, setOpen] = useState(false);
+  const lang = useLang();
+  const ref = React.useRef(null);
+  const LANGS = [
+    { code:'en', flag:'🇬🇧', label:'EN', name:'English' },
+    { code:'fr', flag:'🇫🇷', label:'FR', name:'Français' },
+    { code:'ar', flag:'🇸🇦', label:'AR', name:'العربية' },
+  ];
+  const cur = LANGS.find(l => l.code === lang) || LANGS[0];
+
+  useEffect(() => {
+    function onOutside(e) {
+      if (ref.current && !ref.current.contains(e.target)) setOpen(false);
+    }
+    document.addEventListener('mousedown', onOutside);
+    return () => document.removeEventListener('mousedown', onOutside);
+  }, []);
+
+  return (
+    <div ref={ref} style={{position:'relative'}}>
+      <button onClick={e => { e.stopPropagation(); setOpen(o => !o); }}
+        style={{display:'flex',alignItems:'center',gap:6,background:'rgba(255,255,255,0.13)',color:'#fff',border:'1px solid rgba(255,255,255,0.22)',borderRadius:open?'8px 8px 0 0':'8px',padding:'7px 14px',cursor:'pointer',fontSize:13,fontWeight:600,fontFamily:'inherit',transition:'background 0.2s',whiteSpace:'nowrap'}}
+        onMouseEnter={e => e.currentTarget.style.background='rgba(255,255,255,0.22)'}
+        onMouseLeave={e => e.currentTarget.style.background='rgba(255,255,255,0.13)'}>
+        <span style={{fontSize:15}}>{cur.flag}</span>
+        <span>{cur.label}</span>
+        <svg width="10" height="10" viewBox="0 0 10 10" fill="none"
+          style={{transition:'transform 0.2s',transform:open?'rotate(180deg)':'none',opacity:0.8,marginLeft:2}}>
+          <path d="M1.5 3.5l3.5 3.5 3.5-3.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
+        </svg>
+      </button>
+      {open && (
+        <div style={{position:'absolute',top:'100%',right:0,background:'#fff',border:'1px solid #e5e7f5',borderRadius:'0 0 12px 12px',boxShadow:'0 8px 32px rgba(37,40,96,0.18)',overflow:'hidden',minWidth:165,zIndex:9999}}>
+          {LANGS.map(l => (
+            <div key={l.code}
+              onClick={() => { __changeLang(l.code); setOpen(false); }}
+              style={{display:'flex',alignItems:'center',gap:10,padding:'12px 16px',cursor:'pointer',fontSize:14,fontWeight:lang===l.code?700:500,color:lang===l.code?'#5B5FC7':'#1A1F5E',background:lang===l.code?'#EEF0FF':'transparent',transition:'background 0.13s'}}
+              onMouseEnter={e => e.currentTarget.style.background='#EEF0FF'}
+              onMouseLeave={e => e.currentTarget.style.background=lang===l.code?'#EEF0FF':'transparent'}>
+              <span style={{fontSize:18}}>{l.flag}</span>
+              <span style={{flex:1}}>{l.name}</span>
+              {lang===l.code && <span style={{color:'#5B5FC7',fontSize:13}}>✓</span>}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+
+
+
+function Nav() {
+  const lang = useLang();
+  const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const w = useWindowWidth(); const isMobile = w < 768;
+  const NAV_T = {
+    en: { home:'Home', about:'About', services:'Services', contact:'Contact', seo:'SEO Dashboard', blog:'Blog', book:'BOOK MEETING' },
+    fr: { home:'Accueil', about:'À propos', services:'Services', contact:'Contact', seo:'Tableau SEO', blog:'Blog', book:'PRENDRE RDV' },
+    ar: { home:'الرئيسية', about:'من نحن', services:'الخدمات', contact:'اتصل بنا', seo:'لوحة SEO', blog:'المدونة', book:'احجز اجتماعاً' },
+  };
+  const nt = NAV_T[lang] || NAV_T.en;
+  const LINKS = [
+    { key:'home',    label:nt.home,    href:'Landing Page.html' },
+    { key:'about',   label:nt.about,   href:'About.html' },
+    { key:'services',label:nt.services,href:'Services.html' },
+    { key:'contact', label:nt.contact, href:'Contact.html' },
+    { key:'seo',     label:nt.seo,     href:'SEO Dashboard.html' },
+    { key:'blog',    label:nt.blog,    href:'Blog.html' },
+  ];
+  const ACTIVE = 'services';
+  useEffect(() => { const fn = () => setScrolled(window.scrollY > 40); window.addEventListener('scroll', fn); return () => window.removeEventListener('scroll', fn); }, []);
+  useEffect(() => { if (!isMobile) setMenuOpen(false); }, [isMobile]);
+  return (
+    <>
+    <nav style={{position:'fixed',top:0,left:0,right:0,zIndex:100,height:70,padding:isMobile?'0 20px':'0 48px',display:'flex',alignItems:'center',justifyContent:'space-between',background:scrolled||menuOpen?'rgba(37,40,96,0.97)':'transparent',backdropFilter:scrolled||menuOpen?'blur(16px)':'none',borderBottom:scrolled||menuOpen?'1px solid rgba(255,255,255,0.08)':'none',transition:'all 0.3s'}}>
+      <a href="Landing Page.html" style={{display:'flex',alignItems:'center',gap:10,textDecoration:'none'}}>
+        <Logo size={34}/>
+        <div>
+          <div style={{fontWeight:800,fontSize:18,color:'#fff',letterSpacing:'-0.01em',lineHeight:1.1}}>WebNovaAI</div>
+          <div style={{fontSize:9,color:'rgba(255,255,255,0.5)',letterSpacing:'0.12em',fontWeight:500}}>SEO · GEO · INTELLIGENCE</div>
+        </div>
+      </a>
+      {!isMobile && (
+        <div style={{display:'flex',gap:24,alignItems:'center'}}>
+          {LINKS.map(({key,label,href}) => (
+            <a key={key} href={href}
+              style={{color:key===ACTIVE?'#fff':'rgba(255,255,255,0.75)',fontSize:14,fontWeight:key===ACTIVE?700:500,textDecoration:'none',transition:'color 0.2s',borderBottom:key===ACTIVE?'2px solid #5B5FC7':'none',paddingBottom:key===ACTIVE?2:0}}
+              onMouseEnter={e=>e.target.style.color='#fff'}
+              onMouseLeave={e=>e.target.style.color=key===ACTIVE?'#fff':'rgba(255,255,255,0.75)'}
+            >{label}</a>
+          ))}
+          <LangSwitcher/>
+          <a href="Contact.html"
+            style={{background:'var(--indigo)',color:'#fff',borderRadius:8,padding:'9px 22px',fontSize:14,fontWeight:700,textDecoration:'none',letterSpacing:'0.04em',textTransform:'uppercase',boxShadow:'0 2px 12px rgba(91,95,199,0.3)',transition:'all 0.2s',display:'inline-block'}}
+            onMouseEnter={e=>{e.target.style.background='#4a4eb8';e.target.style.transform='translateY(-1px)';}}
+            onMouseLeave={e=>{e.target.style.background='var(--indigo)';e.target.style.transform='none';}}
+          >{nt.book}</a>
+        </div>
+      )}
+      {isMobile && (
+        <button onClick={() => setMenuOpen(o => !o)} style={{background:'none',border:'none',cursor:'pointer',padding:8,display:'flex',flexDirection:'column',gap:5}}>
+          {[0,1,2].map(i => (<span key={i} style={{display:'block',width:24,height:2,background:'#fff',borderRadius:2,transition:'all 0.3s',transform:menuOpen?(i===0?'rotate(45deg) translate(5px,5px)':i===2?'rotate(-45deg) translate(5px,-5px)':'none'):'none',opacity:menuOpen&&i===1?0:1}}/>))}
+        </button>
+      )}
+    </nav>
+    {isMobile && menuOpen && (
+      <div style={{position:'fixed',top:70,left:0,right:0,zIndex:99,background:'rgba(37,40,96,0.98)',backdropFilter:'blur(16px)',padding:'24px 20px 32px',display:'flex',flexDirection:'column',gap:4,borderBottom:'1px solid rgba(255,255,255,0.1)'}}>
+        {LINKS.map(({key,label,href}) => (
+          <a key={key} href={href} onClick={() => setMenuOpen(false)}
+            style={{color:'rgba(255,255,255,0.85)',fontSize:16,fontWeight:500,textDecoration:'none',padding:'12px 0',borderBottom:'1px solid rgba(255,255,255,0.07)',display:'block'}}
+          >{label}</a>
+        ))}
+        <LangSwitcher/>
+        <a href="Contact.html" style={{marginTop:12,background:'var(--indigo)',color:'#fff',borderRadius:8,padding:'14px',fontSize:15,fontWeight:700,textDecoration:'none',textTransform:'uppercase',letterSpacing:'0.04em',textAlign:'center',display:'block'}}>{nt.book}</a>
+      </div>
+    )}
+    </>
+  );
+}
+
+
+/* ─── PACKAGE CARD ─── */
+function PackageCard({ pkg, type, color, featured }) {
+  const [h,setH]=useState(false);
+  const lang = useLang();
+  const pkgT = {
+    en:{ popular:'Most Popular', local:'🇹🇳 Local Package', intl:'🌍 International Package',
+         localDesc:'Tailored for the Tunisian market. Contact us for a personalised quote.',
+         intlDesc:'For businesses targeting regional and global audiences. Custom quote available.',
+         book:'Book a Meeting →' },
+    fr:{ popular:'Le Plus Populaire', local:'🇹🇳 Forfait Local', intl:'🌍 Forfait International',
+         localDesc:'Adapté au marché tunisien. Contactez-nous pour un devis personnalisé.',
+         intlDesc:'Pour les entreprises ciblant des audiences régionales et mondiales. Devis sur mesure disponible.',
+         book:'Réserver une Réunion →' },
+    ar:{ popular:'الأكثر شعبية', local:'🇹🇳 الباقة المحلية', intl:'🌍 الباقة الدولية',
+         localDesc:'مصمم للسوق التونسي. تواصل معنا للحصول على عرض سعر مخصص.',
+         intlDesc:'للشركات التي تستهدف الجماهير الإقليمية والعالمية. عرض سعر مخصص متاح.',
+         book:'احجز اجتماعاً →' },
+  };
+  const pt = pkgT[lang] || pkgT.en;
+  return (
+    <div onMouseEnter={()=>setH(true)} onMouseLeave={()=>setH(false)}
+      style={{background:'#fff',borderRadius:20,padding:'36px 32px',border:featured?`2px solid ${color}`:`1.5px solid var(--border)`,boxShadow:featured?`0 16px 60px ${color}20`:h?'0 12px 40px rgba(0,0,0,0.1)':'0 4px 20px rgba(0,0,0,0.05)',transform:h&&!featured?'translateY(-4px)':featured?'scale(1.02)':'none',transition:'all 0.25s',position:'relative',overflow:'hidden'}}>
+      {featured && <div style={{position:'absolute',top:16,right:16,background:`linear-gradient(90deg,${color},#5B5FC7)`,borderRadius:100,padding:'3px 14px',fontSize:11,fontWeight:700,color:'#fff',letterSpacing:'0.06em',textTransform:'uppercase'}}>{pt.popular}</div>}
+      <div style={{fontSize:12,letterSpacing:'0.1em',textTransform:'uppercase',color,fontWeight:700,marginBottom:8}}>{type === 'local' ? pt.local : pt.intl}</div>
+      <p style={{color:'var(--muted)',fontSize:14,marginBottom:24,lineHeight:1.6}}>
+        {type==='local' ? pt.localDesc : pt.intlDesc}
+      </p>
+      <div style={{borderTop:'1px solid var(--border)',paddingTop:24,marginBottom:28}}>
+        {pkg.features.map((f,i)=>(
+          <div key={i} style={{display:'flex',gap:10,marginBottom:10,alignItems:'flex-start',fontSize:14}}>
+            <span style={{color,fontSize:12,flexShrink:0,marginTop:2,fontWeight:700}}>✓</span>
+            <span style={{color:'var(--muted)',lineHeight:1.5}}>{f}</span>
+          </div>
+        ))}
+      </div>
+      <a href="Contact.html" style={{display:'block',textAlign:'center',background:featured?`linear-gradient(135deg,${color},#5B5FC7)`:'transparent',border:featured?'none':`1.5px solid ${color}`,color:featured?'#fff':color,borderRadius:10,padding:'13px',fontSize:14,fontWeight:700,textDecoration:'none',transition:'all 0.2s',textTransform:'uppercase',letterSpacing:'0.06em'}}
+        onMouseEnter={e=>{if(!featured)e.target.style.background=color+'15';}}
+        onMouseLeave={e=>{if(!featured)e.target.style.background='transparent';}}>
+        {pt.book}
+      </a>
+    </div>
+  );
+}
+
+/* ─── MAIN PAGE ─── */
+function App() {
+  const lang = useLang();
+  const SERVICES = getServiceData(lang);
+  const id = new URLSearchParams(window.location.search).get('id') || 'seo';
+  const svc = SERVICES[id] || SERVICES['seo'];
+  const color = svc.color;
+  const w = useWindowWidth(); const isMobile = w < 768;
+
+  useEffect(() => { document.title = `${svc.title} – WebNovaAI`; }, [svc]);
+
+  const allServices = Object.entries(SERVICES).map(([k,v])=>({id:k,...v}));
+  const related = allServices.filter(s=>s.id!==id && s.cat===svc.cat).slice(0,3);
+  if(related.length<3) related.push(...allServices.filter(s=>s.id!==id && s.cat!==svc.cat).slice(0,3-related.length));
+
+  const appT = {
+    en:{
+      allServices:'All Services', whatWeDo:'What We Do', keyBenefits:'Key Benefits',
+      roi:'📈 ROI & Profitability', whyInvest:'Why invest in',
+      everyMonth:"Every month without this service is revenue left on the table. Our clients see measurable results within 60–90 days, with ROI that compounds over time.",
+      book:'Book a Meeting →', choosePackage:'Choose Your Package',
+      packageSub:'Local and international packages available. Every offer is customisable — contact us for a tailored quote.',
+      customPkg:'💬 Need a custom package?', customLink:'Contact us for a tailored quote →',
+      howDeliver:'How We Deliver Results',
+      process:[['🔍','Audit & Discovery','We analyse your current state and define the strategy.'],['⚙️','Setup & Launch','We configure, build and launch all deliverables.'],['📊','Optimise & Scale','We test, iterate and scale what works.'],['📈','Report & Grow','You receive clear reports with actionable next steps.']],
+      alsoNeed:'You Might Also Need', readyTo:'Ready to get started with',
+      consultation:"Book a free 30-minute consultation. No commitment. We'll audit your current situation and show you exactly how we can help.",
+      bookFree:'Book a Free Meeting', browseAll:'Browse All Services ←',
+      footerLinks:[['Services','Services.html'],['About','About.html'],['Contact','Contact.html']],
+      copyright:'© 2026 webnovaai | Powered by webnovaai',
+    },
+    fr:{
+      allServices:'Tous les Services', whatWeDo:'Ce Que Nous Faisons', keyBenefits:'Avantages Clés',
+      roi:'📈 ROI & Rentabilité', whyInvest:'Pourquoi investir dans',
+      everyMonth:"Chaque mois sans ce service, c'est du chiffre d'affaires perdu. Nos clients voient des résultats mesurables en 60–90 jours, avec un ROI qui se cumule dans le temps.",
+      book:'Réserver une Réunion →', choosePackage:'Choisissez Votre Forfait',
+      packageSub:'Forfaits locaux et internationaux disponibles. Chaque offre est personnalisable — contactez-nous pour un devis sur mesure.',
+      customPkg:'💬 Besoin d\'un forfait personnalisé ?', customLink:'Contactez-nous pour un devis sur mesure →',
+      howDeliver:'Comment Nous Livrons les Résultats',
+      process:[['🔍','Audit & Découverte','Nous analysons votre état actuel et définissons la stratégie.'],['⚙️','Mise en Place & Lancement','Nous configurons, construisons et lançons tous les livrables.'],['📊','Optimiser & Développer','Nous testons, itérons et développons ce qui fonctionne.'],['📈','Rapport & Croissance','Vous recevez des rapports clairs avec des prochaines étapes actionnables.']],
+      alsoNeed:'Vous Pourriez Aussi Avoir Besoin', readyTo:'Prêt à commencer avec',
+      consultation:'Réservez une consultation gratuite de 30 minutes. Sans engagement. Nous auditerons votre situation actuelle et vous montrerons exactement comment nous pouvons vous aider.',
+      bookFree:'Réserver une Réunion Gratuite', browseAll:'Voir Tous les Services ←',
+      footerLinks:[['Services','Services.html'],['À propos','About.html'],['Contact','Contact.html']],
+      copyright:'© 2026 webnovaai | Propulsé par webnovaai',
+    },
+    ar:{
+      allServices:'جميع الخدمات', whatWeDo:'ما نقدمه', keyBenefits:'المزايا الرئيسية',
+      roi:'📈 العائد على الاستثمار والربحية', whyInvest:'لماذا الاستثمار في',
+      everyMonth:'كل شهر بدون هذه الخدمة هو إيرادات ضائعة. يرى عملاؤنا نتائج قابلة للقياس خلال 60-90 يوماً، مع عائد على الاستثمار يتراكم بمرور الوقت.',
+      book:'احجز اجتماعاً →', choosePackage:'اختر باقتك',
+      packageSub:'باقات محلية ودولية متاحة. كل عرض قابل للتخصيص — تواصل معنا للحصول على عرض سعر مخصص.',
+      customPkg:'💬 هل تحتاج باقة مخصصة؟', customLink:'تواصل معنا للحصول على عرض سعر مخصص →',
+      howDeliver:'كيف نحقق النتائج',
+      process:[['🔍','التدقيق والاكتشاف','نحلل وضعك الحالي ونضع الاستراتيجية.'],['⚙️','الإعداد والإطلاق','نقوم بتهيئة وبناء وإطلاق جميع المنجزات.'],['📊','التحسين والتوسع','نختبر ونكرر ونوسع ما يعمل.'],['📈','التقارير والنمو','تتلقى تقارير واضحة مع خطوات قابلة للتنفيذ.']],
+      alsoNeed:'قد تحتاج أيضاً', readyTo:'هل أنت مستعد للبدء مع',
+      consultation:'احجز استشارة مجانية لمدة 30 دقيقة. بدون التزام. سنراجع وضعك الحالي ونوضح لك بالضبط كيف يمكننا المساعدة.',
+      bookFree:'احجز اجتماعاً مجانياً', browseAll:'تصفح جميع الخدمات ←',
+      footerLinks:[['الخدمات','Services.html'],['من نحن','About.html'],['اتصل بنا','Contact.html']],
+      copyright:'© 2026 webnovaai | مدعوم بواسطة webnovaai',
+    },
+  };
+  const at = appT[lang] || appT.en;
+
+  return (
+    <>
+      <Nav/>
+
+      {/* HERO */}
+      <section style={{position:'relative',minHeight:380,background:'linear-gradient(135deg,#252860 0%,#3a3d8c 60%,#252860 100%)',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',overflow:'hidden',padding: isMobile ? '90px 20px 50px' : '90px 48px 60px'}}>
+        <div style={{position:'absolute',inset:0,background:`radial-gradient(ellipse at 60% 40%, ${color}20 0%, transparent 60%)`}}/>
+        <NetworkCanvas opacity={0.5}/>
+        <div style={{position:'relative',zIndex:2,textAlign:'center',maxWidth:700}}>
+          <div style={{display:'flex',alignItems:'center',gap:8,justifyContent:'center',marginBottom:16,flexWrap:'wrap'}}>
+            <a href="Services.html" style={{color:'rgba(255,255,255,0.5)',fontSize:13,textDecoration:'none'}} onMouseEnter={e=>e.target.style.color='#fff'} onMouseLeave={e=>e.target.style.color='rgba(255,255,255,0.5)'}>{at.allServices}</a>
+            <span style={{color:'rgba(255,255,255,0.3)'}}>›</span>
+            <span style={{color:'#fff',fontSize:13,fontWeight:600}}>{svc.title}</span>
+          </div>
+          <div style={{fontSize:48,marginBottom:16}}>{svc.icon}</div>
+          <div style={{display:'inline-block',fontSize:11,letterSpacing:'0.1em',textTransform:'uppercase',color,fontWeight:700,background:`${color}20`,borderRadius:20,padding:'4px 14px',marginBottom:16}}>{svc.cat}</div>
+          <h1 style={{fontWeight:900,fontSize:'clamp(32px,5vw,58px)',color:'#fff',letterSpacing:'-0.03em',marginBottom:14,lineHeight:1.08}}>{svc.title}</h1>
+          <p style={{fontSize:17,color:'rgba(255,255,255,0.8)',lineHeight:1.7}}>{svc.tagline}</p>
+        </div>
+      </section>
+
+      <div style={{maxWidth:1100,margin:'0 auto',padding: isMobile ? '40px 20px' : '64px 48px'}}>
+
+        {/* OVERVIEW */}
+        <div style={{display:'grid',gridTemplateColumns: isMobile ? '1fr' : '3fr 2fr',gap: isMobile ? 32 : 48,marginBottom:64,alignItems:'start'}}>
+          <div>
+            <h2 style={{fontWeight:800,fontSize:26,marginBottom:16,letterSpacing:'-0.02em',color:'var(--dark-text)'}}>{at.whatWeDo}</h2>
+            <p style={{color:'var(--muted)',fontSize:16,lineHeight:1.9,marginBottom:28}}>{svc.description}</p>
+            <h3 style={{fontWeight:700,fontSize:16,marginBottom:14,color:'var(--dark-text)'}}>{at.keyBenefits}</h3>
+            {svc.benefits.map((b,i)=>(
+              <div key={i} style={{display:'flex',gap:12,marginBottom:12,alignItems:'flex-start'}}>
+                <div style={{width:24,height:24,borderRadius:6,background:color+'20',border:`1px solid ${color}40`,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
+                  <svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6l3 3 5-5" stroke={color} strokeWidth="1.8" fill="none" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                </div>
+                <span style={{fontSize:14,color:'var(--muted)',lineHeight:1.6}}>{b}</span>
+              </div>
+            ))}
+          </div>
+
+          {/* ROI Highlight */}
+          <div style={{background:`linear-gradient(135deg,${color}12,${color}04)`,borderRadius:20,padding:32,border:`1px solid ${color}30`,position: isMobile ? 'static' : 'sticky',top:90}}>
+            <div style={{fontSize:12,letterSpacing:'0.1em',textTransform:'uppercase',color,fontWeight:700,marginBottom:16}}>{at.roi}</div>
+            <p style={{fontSize:15,color:'var(--dark-text)',lineHeight:1.8,marginBottom:24}}>{svc.roi}</p>
+            <div style={{background:'#fff',borderRadius:12,padding:20,border:'1px solid var(--border)',marginBottom:20}}>
+              <div style={{fontWeight:700,fontSize:13,color:'var(--dark-text)',marginBottom:8}}>{at.whyInvest} {svc.title}?</div>
+              <div style={{fontSize:13,color:'var(--muted)',lineHeight:1.7}}>{at.everyMonth}</div>
+            </div>
+            <a href="Contact.html" style={{display:'block',textAlign:'center',background:`linear-gradient(135deg,${color},#5B5FC7)`,color:'#fff',borderRadius:10,padding:'12px',fontSize:14,fontWeight:700,textDecoration:'none',textTransform:'uppercase',letterSpacing:'0.06em',boxShadow:`0 4px 20px ${color}40`}}>{at.book}</a>
+          </div>
+        </div>
+
+        {/* PACKAGES */}
+        <div style={{marginBottom:64}}>
+          <div style={{textAlign:'center',marginBottom:40}}>
+            <h2 style={{fontWeight:800,fontSize:32,letterSpacing:'-0.02em',marginBottom:10,color:'var(--dark-text)'}}>{at.choosePackage}</h2>
+            <p style={{color:'var(--muted)',fontSize:16,maxWidth:500,margin:'0 auto'}}>{at.packageSub}</p>
+          </div>
+          <div style={{display:'grid',gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr',gap:24}}>
+            <PackageCard pkg={svc.local} type="local" color={color} featured={false}/>
+            <PackageCard pkg={svc.intl} type="international" color={color} featured={true}/>
+          </div>
+          <div style={{textAlign:'center',marginTop:20,color:'var(--muted)',fontSize:13}}>
+            {at.customPkg} <a href="Contact.html" style={{color:'var(--indigo)',fontWeight:600,textDecoration:'none'}}>{at.customLink}</a>
+          </div>
+        </div>
+
+        {/* PROCESS */}
+        <div style={{background:'var(--lavender)',borderRadius:24,padding: isMobile ? '32px 20px' : '48px',marginBottom:64}}>
+          <h2 style={{fontWeight:800,fontSize:26,letterSpacing:'-0.02em',marginBottom:32,color:'var(--dark-text)',textAlign:'center'}}>{at.howDeliver}</h2>
+          <div style={{display:'grid',gridTemplateColumns: isMobile ? '1fr 1fr' : 'repeat(4,1fr)',gap:24}}>
+            {at.process.map(([icon,title,desc],i)=>(
+              <div key={i} style={{textAlign:'center'}}>
+                <div style={{width:56,height:56,borderRadius:16,background:'#fff',border:`1px solid ${color}30`,display:'flex',alignItems:'center',justifyContent:'center',fontSize:26,margin:'0 auto 14px',boxShadow:`0 4px 16px ${color}15`}}>{icon}</div>
+                <div style={{fontWeight:700,fontSize:14,color:'var(--dark-text)',marginBottom:6}}>{title}</div>
+                <div style={{fontSize:13,color:'var(--muted)',lineHeight:1.6}}>{desc}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* RELATED SERVICES */}
+        {related.length > 0 && (
+          <div style={{marginBottom:32}}>
+            <h2 style={{fontWeight:800,fontSize:24,letterSpacing:'-0.02em',marginBottom:24,color:'var(--dark-text)'}}>{at.alsoNeed}</h2>
+            <div style={{display:'grid',gridTemplateColumns: isMobile ? '1fr' : 'repeat(3,1fr)',gap:16}}>
+              {related.map(r=>(
+                <a key={r.id} href={`Service.html?id=${r.id}`} style={{textDecoration:'none',background:'#fff',borderRadius:14,padding:'20px',border:'1.5px solid var(--border)',display:'flex',gap:14,alignItems:'flex-start',transition:'all 0.2s'}}
+                  onMouseEnter={e=>{e.currentTarget.style.borderColor=r.color+'60';e.currentTarget.style.transform='translateY(-3px)';e.currentTarget.style.boxShadow='0 8px 28px rgba(0,0,0,0.08)';}}
+                  onMouseLeave={e=>{e.currentTarget.style.borderColor='var(--border)';e.currentTarget.style.transform='none';e.currentTarget.style.boxShadow='none';}}>
+                  <span style={{fontSize:24,flexShrink:0}}>{r.icon}</span>
+                  <div>
+                    <div style={{fontWeight:700,fontSize:14,color:'var(--dark-text)',marginBottom:4}}>{r.title}</div>
+                    <div style={{fontSize:12,color:'var(--muted)',lineHeight:1.5}}>{(r.tagline||'').slice(0,70)}…</div>
+                  </div>
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* FINAL CTA */}
+        <div style={{background:'linear-gradient(135deg,#252860,#3a3d8c)',borderRadius:24,padding:'48px',textAlign:'center',position:'relative',overflow:'hidden'}}>
+          <NetworkCanvas opacity={0.2}/>
+          <div style={{position:'relative',zIndex:2}}>
+            <h3 style={{fontWeight:900,fontSize:28,color:'#fff',marginBottom:10,letterSpacing:'-0.02em'}}>{at.readyTo} {svc.title}?</h3>
+            <p style={{color:'rgba(255,255,255,0.7)',fontSize:15,maxWidth:460,margin:'0 auto 28px',lineHeight:1.7}}>{at.consultation}</p>
+            <div style={{display:'flex',gap:14,justifyContent:'center',flexWrap:'wrap'}}>
+              <a href="Contact.html" style={{background:'var(--indigo)',color:'#fff',borderRadius:10,padding:'13px 32px',fontSize:14,fontWeight:700,textDecoration:'none',textTransform:'uppercase',letterSpacing:'0.06em',boxShadow:'0 4px 20px rgba(91,95,199,0.5)',transition:'all 0.2s',display:'inline-block'}} onMouseEnter={e=>{e.target.style.background='#4a4eb8';}} onMouseLeave={e=>{e.target.style.background='var(--indigo)';}}>{ at.bookFree}</a>
+              <a href="Services.html" style={{background:'rgba(255,255,255,0.1)',border:'1px solid rgba(255,255,255,0.3)',color:'#fff',borderRadius:10,padding:'13px 24px',fontSize:14,fontWeight:600,textDecoration:'none',transition:'all 0.2s',display:'inline-block',textTransform:'uppercase',letterSpacing:'0.04em'}} onMouseEnter={e=>e.target.style.background='rgba(255,255,255,0.2)'} onMouseLeave={e=>e.target.style.background='rgba(255,255,255,0.1)'}>{at.browseAll}</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* FOOTER */}
+      <footer style={{background:'var(--navy2)',padding: isMobile ? '32px 20px 24px' : '40px 48px 28px',borderTop:'1px solid rgba(255,255,255,0.06)'}}>
+        <div style={{maxWidth:1100,margin:'0 auto',display:'flex',flexDirection: isMobile ? 'column' : 'row',justifyContent:'space-between',alignItems: isMobile ? 'flex-start' : 'center',flexWrap:'wrap',gap:16}}>
+          <div style={{display:'flex',alignItems:'center',gap:10}}><Logo size={28}/><div style={{fontWeight:700,fontSize:16,color:'#fff'}}>WebNovaAI</div></div>
+          <div style={{color:'rgba(255,255,255,0.3)',fontSize:12}}>{at.copyright}</div>
+          <div style={{display:'flex',gap:20}}>
+            {at.footerLinks.map(([l,h])=>(
+              <a key={l} href={h} style={{color:'rgba(255,255,255,0.45)',fontSize:13,textDecoration:'none',transition:'color 0.2s'}} onMouseEnter={e=>e.target.style.color='rgba(255,255,255,0.85)'} onMouseLeave={e=>e.target.style.color='rgba(255,255,255,0.45)'}>{l}</a>
+            ))}
+          </div>
+        </div>
+      </footer>
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+
+<!-- ── Mobile Floating Language Button (mobile only) ── -->
+<style>
+  @media (min-width: 769px) { #wn-mob-lang { display: none !important; } }
+  #wn-mob-lang {
+    position: fixed;
+    bottom: 24px;
+    right: 20px;
+    z-index: 99999;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0;
+    font-family: 'Inter', sans-serif;
+  }
+  #wn-mob-lang .wn-mob-dropdown {
+    background: #fff;
+    border: 1px solid #e5e7f5;
+    border-radius: 14px;
+    box-shadow: 0 8px 32px rgba(37,40,96,0.22);
+    overflow: hidden;
+    min-width: 158px;
+    margin-bottom: 10px;
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+    pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+  }
+  #wn-mob-lang .wn-mob-dropdown.wn-open {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: all;
+  }
+  #wn-mob-lang .wn-mob-opt {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 16px;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 500;
+    color: #1A1F5E;
+    transition: background 0.13s;
+  }
+  #wn-mob-lang .wn-mob-opt:active { background: #EEF0FF; }
+  #wn-mob-lang .wn-mob-opt.wn-cur { font-weight: 700; color: #5B5FC7; background: #EEF0FF; }
+  #wn-mob-lang .wn-mob-opt .wn-chk { margin-left: auto; color: #5B5FC7; font-size: 13px; }
+  #wn-mob-lang .wn-mob-btn {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: #252860;
+    border: none;
+    box-shadow: 0 4px 20px rgba(37,40,96,0.40);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    gap: 1px;
+    transition: background 0.2s, transform 0.15s;
+  }
+  #wn-mob-lang .wn-mob-btn:active { background: #5B5FC7; transform: scale(0.94); }
+  #wn-mob-lang .wn-mob-flag { font-size: 20px; line-height: 1; }
+  #wn-mob-lang .wn-mob-lbl { font-size: 9px; font-weight: 700; color: rgba(255,255,255,0.75); letter-spacing: 0.08em; }
+</style>
+
+<div id="wn-mob-lang">
+  <div class="wn-mob-dropdown" id="wnMobDrop">
+    <div class="wn-mob-opt" data-lang="en">🇬🇧 <span>English</span><span class="wn-chk">✓</span></div>
+    <div class="wn-mob-opt" data-lang="fr">🇫🇷 <span>Français</span><span class="wn-chk">✓</span></div>
+    <div class="wn-mob-opt" data-lang="ar">🇸🇦 <span>العربية</span><span class="wn-chk">✓</span></div>
+  </div>
+  <button class="wn-mob-btn" id="wnMobBtn" aria-label="Select language">
+    <span class="wn-mob-flag" id="wnMobFlag">🌐</span>
+    <span class="wn-mob-lbl" id="wnMobLbl">EN</span>
+  </button>
+</div>
+
+
+
+<script>
+(function(){
+  var LANGS = {
+    en: { flag:'🇬🇧', label:'EN', dir:'ltr' },
+    fr: { flag:'🇫🇷', label:'FR', dir:'ltr' },
+    ar: { flag:'🇸🇦', label:'AR', dir:'rtl' }
+  };
+  var btn  = document.getElementById('wnMobBtn');
+  var drop = document.getElementById('wnMobDrop');
+  var flag = document.getElementById('wnMobFlag');
+  var lbl  = document.getElementById('wnMobLbl');
+  var wrap = document.getElementById('wn-mob-lang');
+  if (!btn) return;
+  var opts = drop ? drop.querySelectorAll('.wn-mob-opt') : [];
+  var isOpen = false;
+
+      function applyLang(code) {
+    var l = LANGS[code] || LANGS.en;
+    document.documentElement.lang = code;
+    document.documentElement.dir  = l.dir;
+    if (flag) flag.textContent = l.flag;
+    if (lbl)  lbl.textContent  = l.label;
+    if (wrap) {
+      wrap.style.right = l.dir === 'rtl' ? 'auto' : '20px';
+      wrap.style.left  = l.dir === 'rtl' ? '20px' : 'auto';
+    }
+    opts.forEach(function(o) { o.classList.toggle('wn-cur', o.dataset.lang === code); });
+    try { localStorage.setItem('wn-lang', code); } catch(e) {}
+    window.__wn_lang = code;
+    window.dispatchEvent(new CustomEvent('wn-lang', { detail: code }));
+  }
+
+  btn.addEventListener('click', function(e) {
+    e.stopPropagation();
+    isOpen = !isOpen;
+    if (drop) drop.classList.toggle('wn-open', isOpen);
+  });
+
+  opts.forEach(function(o) {
+    o.addEventListener('click', function(e) {
+      e.stopPropagation();
+      try { localStorage.setItem('wn-lang', o.dataset.lang); } catch(e) {}
+      window.location.reload();
+    });
+  });
+
+  document.addEventListener('click', function() {
+    if (isOpen) { isOpen = false; if (drop) drop.classList.remove('wn-open'); }
+  });
+
+  var saved = 'en';
+  try { saved = localStorage.getItem('wn-lang') || 'en'; } catch(e) {}
+  applyLang(saved);
+})();
+</script>
+
+<!-- ── /Mobile Floating Language Button ── -->
+
+</body>
+</html>

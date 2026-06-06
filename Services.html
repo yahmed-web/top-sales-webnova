@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Services – WebNovaAI</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Arabic:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<style>
+
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{--navy:#252860;--navy2:#1c1f4e;--indigo:#5B5FC7;--cyan:#4FC3F7;--lavender:#EEF0FF;--white:#fff;--offwhite:#F7F8FF;--dark-text:#1A1F5E;--muted:#6b7280;--border:#e5e7f5;--font:'Inter',sans-serif}
+  html{scroll-behavior:smooth}
+  html[lang='ar'] body{font-family:'Noto Sans Arabic','Inter',sans-serif;}
+  body{font-family:var(--font);background:var(--offwhite);color:var(--dark-text);overflow-x:hidden}
+  ::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:var(--lavender)}::-webkit-scrollbar-thumb{background:var(--indigo);border-radius:2px}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.5)}}
+</style>
+<style>@media(max-width:768px){.srv-grid{grid-template-columns:1fr!important}.srv-filters{flex-wrap:wrap!important}}</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+/* ── i18n engine ── */
+function useLang() {
+  const [lang, setLang] = useState(() => {
+    try { return window.__wn_lang || localStorage.getItem('wn-lang') || 'en'; } catch(e) { return 'en'; }
+  });
+  useEffect(() => {
+    const h = e => setLang(e.detail);
+    window.addEventListener('wn-lang', h);
+    return () => window.removeEventListener('wn-lang', h);
+  }, []);
+  return lang;
+}
+function __changeLang(code) {
+  try { localStorage.setItem('wn-lang', code); } catch(e) {}
+  window.location.reload();
+}
+/* ── /i18n engine ── */
+
+
+
+
+
+
+function useWindowWidth() {
+  const [w, setW] = useState(window.innerWidth);
+  useEffect(() => { const fn = () => setW(window.innerWidth); window.addEventListener('resize', fn); return () => window.removeEventListener('resize', fn); }, []);
+  return w;
+}
+
+const CAT_COLORS = { Marketing:'#5B5FC7', SEO:'#4FC3F7', Advertising:'#f59e0b', Social:'#ec4899', Development:'#10b981', Mobile:'#8b5cf6', Design:'#f97316', 'E-commerce':'#06b6d4', Support:'#6b7280' };
+
+function getServices(lang) {
+  const S = {
+    en: [
+      { id:'digital-marketing', icon:'📣', cat:'Marketing', title:'Digital Marketing', short:'Full-funnel digital campaigns powered by data and AI to grow your brand and revenue.' },
+      { id:'growth-hacking', icon:'🚀', cat:'Marketing', title:'Growth Marketing', short:'Rapid experimentation across channels to find the fastest path to user and revenue growth.' },
+      { id:'seo', icon:'🔍', cat:'SEO', title:'SEO – Natural Search', short:'Technical, on-page and off-page SEO to rank higher and drive sustainable organic traffic.' },
+      { id:'seo-local', icon:'📍', cat:'SEO', title:'Local SEO', short:'Dominate local search results and Google Maps to capture high-intent nearby customers.' },
+      { id:'geo', icon:'🤖', cat:'SEO', title:'GEO – AI Referencing', short:'Optimise your content to appear in ChatGPT, Perplexity, Gemini and Google AI Overviews.' },
+      { id:'ecommerce-seo', icon:'🛍️', cat:'E-commerce', title:'eCommerce & SEO', short:'WooCommerce stores built to sell — full SEO, AI recommendations, schema markup and seamless checkout.' },
+      { id:'sea', icon:'💰', cat:'Advertising', title:'SEA – Google Ads', short:'High-ROI paid search campaigns with precise targeting, A/B creatives and real-time optimisation.' },
+      { id:'social-media', icon:'📱', cat:'Social', title:'Community Management (SMO)', short:'Monthly editorial calendars, Reels, Stories, carousels and community engagement in 3 languages.' },
+      { id:'web-creation', icon:'🌐', cat:'Development', title:'Website Creation', short:'WordPress and custom websites built for speed, SEO and conversion — PageSpeed above 90, guaranteed.' },
+      { id:'video-marketing', icon:'🎬', cat:'Marketing', title:'Video Marketing', short:'Short-form and long-form video strategy, production, and distribution that drives engagement and sales.' },
+      { id:'email-marketing', icon:'✉️', cat:'Marketing', title:'Email Marketing', short:'Automated email sequences, newsletters and lifecycle campaigns that nurture and convert.' },
+      { id:'seo-audit', icon:'📋', cat:'SEO', title:'SEO Audit', short:'Comprehensive technical, content and backlink audit with a clear prioritised action roadmap.' },
+      { id:'mobile-app', icon:'📲', cat:'Development', title:'Mobile Application', short:'iOS and Android app development with intuitive UX and seamless backend integration.' },
+      { id:'aso', icon:'⭐', cat:'Mobile', title:'ASO – App Store Optimisation', short:'Rank higher in the App Store and Google Play with keyword, visual and review optimisation.' },
+      { id:'design', icon:'✏️', cat:'Design', title:'Design', short:'AI-powered UI/UX design, wireframes, mockups and brand books that convert and captivate.' },
+      { id:'development', icon:'💻', cat:'Development', title:'Development', short:'WordPress, React and custom builds with ongoing webmastering, speed and security included.' },
+      { id:'help-support', icon:'🛠️', cat:'Support', title:'Help & Support', short:'WordPress updates, automated backups, security monitoring, bug fixes and technical improvements.' },
+    ],
+    fr: [
+      { id:'digital-marketing', icon:'📣', cat:'Marketing', title:'Marketing Digital', short:"Campagnes digitales full-funnel alimentées par les données et l'IA pour développer votre marque et vos revenus." },
+      { id:'growth-hacking', icon:'🚀', cat:'Marketing', title:'Growth Marketing', short:'Expérimentation rapide sur tous les canaux pour trouver le chemin le plus rapide vers la croissance des utilisateurs et des revenus.' },
+      { id:'seo', icon:'🔍', cat:'SEO', title:'SEO – Référencement Naturel', short:'SEO technique, on-page et off-page pour mieux se classer et générer du trafic organique durable.' },
+      { id:'seo-local', icon:'📍', cat:'SEO', title:'SEO Local', short:'Dominez les résultats de recherche locaux et Google Maps pour capter les clients proches à forte intention.' },
+      { id:'geo', icon:'🤖', cat:'SEO', title:'GEO – Référencement IA', short:'Optimisez votre contenu pour apparaître dans ChatGPT, Perplexity, Gemini et Google AI Overviews.' },
+      { id:'ecommerce-seo', icon:'🛍️', cat:'E-commerce', title:'eCommerce & SEO', short:'Boutiques WooCommerce conçues pour vendre — SEO complet, recommandations IA et checkout fluide.' },
+      { id:'sea', icon:'💰', cat:'Publicité', title:'SEA – Google Ads', short:'Campagnes de publicité payante à fort ROI avec ciblage précis, créatifs A/B et optimisation en temps réel.' },
+      { id:'social-media', icon:'📱', cat:'Social', title:'Community Management (SMO)', short:'Calendriers éditoriaux mensuels, Reels, Stories, carrousels et engagement communautaire en 3 langues.' },
+      { id:'web-creation', icon:'🌐', cat:'Développement', title:'Création de Site Web', short:'Sites WordPress et sur mesure pour la vitesse, le SEO et la conversion — PageSpeed supérieur à 90, garanti.' },
+      { id:'video-marketing', icon:'🎬', cat:'Marketing', title:'Marketing Vidéo', short:'Stratégie vidéo courte et longue durée, production et distribution qui stimulent engagement et ventes.' },
+      { id:'email-marketing', icon:'✉️', cat:'Marketing', title:'Email Marketing', short:'Séquences automatisées, newsletters et campagnes lifecycle qui nurturent et convertissent.' },
+      { id:'seo-audit', icon:'📋', cat:'SEO', title:'Audit SEO', short:"Audit technique, contenu et backlinks complet avec une feuille de route d'actions prioritaires claire." },
+      { id:'mobile-app', icon:'📲', cat:'Développement', title:'Application Mobile', short:'Développement iOS et Android avec UX intuitive et intégration backend transparente.' },
+      { id:'aso', icon:'⭐', cat:'Mobile', title:'ASO – Optimisation App Store', short:"Mieux classé dans l'App Store et Google Play grâce à l'optimisation des mots-clés, visuels et avis." },
+      { id:'design', icon:'✏️', cat:'Design', title:'Design', short:"Design UI/UX alimenté par l'IA, wireframes, maquettes et brand books qui convertissent et captivent." },
+      { id:'development', icon:'💻', cat:'Développement', title:'Développement', short:'WordPress, React et développements sur mesure avec webmastering, vitesse et sécurité inclus.' },
+      { id:'help-support', icon:'🛠️', cat:'Support', title:'Aide & Support', short:'Mises à jour WordPress, sauvegardes automatisées, surveillance sécurité, corrections de bugs et améliorations.' },
+    ],
+    ar: [
+      { id:'digital-marketing', icon:'📣', cat:'تسويق', title:'التسويق الرقمي', short:'حملات رقمية شاملة مدعومة بالبيانات والذكاء الاصطناعي لتنمية علامتك التجارية وإيراداتك.' },
+      { id:'growth-hacking', icon:'🚀', cat:'تسويق', title:'تسويق النمو', short:'تجارب سريعة عبر جميع القنوات لإيجاد أسرع طريق نحو نمو المستخدمين والإيرادات.' },
+      { id:'seo', icon:'🔍', cat:'SEO', title:'SEO – البحث الطبيعي', short:'SEO تقني وداخلي وخارجي للتصنيف الأعلى وتوليد حركة مرور عضوية مستدامة.' },
+      { id:'seo-local', icon:'📍', cat:'SEO', title:'SEO المحلي', short:'هيمن على نتائج البحث المحلية وخرائط جوجل لاستقطاب العملاء القريبين ذوي النية العالية.' },
+      { id:'geo', icon:'🤖', cat:'SEO', title:'GEO – الإشارة بالذكاء الاصطناعي', short:'حسّن محتواك للظهور في ChatGPT وPerplexity وGemini وGoogle AI Overviews.' },
+      { id:'ecommerce-seo', icon:'🛍️', cat:'تجارة إلكترونية', title:'التجارة الإلكترونية وSEO', short:'متاجر WooCommerce مصممة للبيع — SEO كامل وتوصيات ذكاء اصطناعي وتسوية سلسة.' },
+      { id:'sea', icon:'💰', cat:'إعلانات', title:'SEA – إعلانات جوجل', short:'حملات بحث مدفوعة عالية العائد مع استهداف دقيق ومبدعين A/B وتحسين في الوقت الفعلي.' },
+      { id:'social-media', icon:'📱', cat:'اجتماعي', title:'إدارة المجتمع (SMO)', short:'تقويمات تحريرية شهرية وReels وStories وكاروسيل وتفاعل مجتمعي بـ 3 لغات.' },
+      { id:'web-creation', icon:'🌐', cat:'تطوير', title:'إنشاء موقع ويب', short:'مواقع WordPress ومخصصة مبنية للسرعة والـSEO والتحويل — PageSpeed فوق 90، مضمون.' },
+      { id:'video-marketing', icon:'🎬', cat:'تسويق', title:'تسويق الفيديو', short:'استراتيجية فيديو قصير وطويل وإنتاج وتوزيع يحفز التفاعل والمبيعات.' },
+      { id:'email-marketing', icon:'✉️', cat:'تسويق', title:'التسويق بالبريد الإلكتروني', short:'تسلسلات بريد إلكتروني آلية ونشرات إخبارية وحملات دورة حياة تغذي وتحوّل.' },
+      { id:'seo-audit', icon:'📋', cat:'SEO', title:'تدقيق SEO', short:'تدقيق تقني وللمحتوى والروابط الخلفية شامل مع خارطة طريق أولويات واضحة.' },
+      { id:'mobile-app', icon:'📲', cat:'تطوير', title:'تطبيق الجوال', short:'تطوير تطبيقات iOS وAndroid بتجربة مستخدم بديهية وتكامل خلفي سلس.' },
+      { id:'aso', icon:'⭐', cat:'موبايل', title:'ASO – تحسين متجر التطبيقات', short:'ترتيب أعلى في App Store وGoogle Play بتحسين الكلمات المفتاحية والمرئيات والمراجعات.' },
+      { id:'design', icon:'✏️', cat:'تصميم', title:'التصميم', short:'تصميم UI/UX مدعوم بالذكاء الاصطناعي وwireframes وmockups وكتيبات العلامة التجارية.' },
+      { id:'development', icon:'💻', cat:'تطوير', title:'التطوير', short:'WordPress وReact وتطويرات مخصصة مع webmastering وسرعة وأمان.' },
+      { id:'help-support', icon:'🛠️', cat:'دعم', title:'المساعدة والدعم', short:'تحديثات WordPress ونسخ احتياطية آلية ومراقبة أمنية وإصلاح أخطاء وتحسينات تقنية.' },
+    ],
+  };
+  return S[lang] || S.en;
+}
+
+function getCats(lang) {
+  const C = {
+    en:  { All:'All', Marketing:'Marketing', SEO:'SEO', Advertising:'Advertising', Social:'Social', Development:'Development', Mobile:'Mobile', Design:'Design', 'E-commerce':'E-commerce', Support:'Support' },
+    fr:  { All:'Tout', Marketing:'Marketing', SEO:'SEO', Advertising:'Publicité', Social:'Social', Development:'Développement', Mobile:'Mobile', Design:'Design', 'E-commerce':'E-commerce', Support:'Support' },
+    ar:  { All:'الكل', Marketing:'تسويق', SEO:'SEO', Advertising:'إعلانات', Social:'اجتماعي', Development:'تطوير', Mobile:'موبايل', Design:'تصميم', 'E-commerce':'تجارة إلكترونية', Support:'دعم' },
+  };
+  return C[lang] || C.en;
+}
+
+function Logo({ size=36 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 48 48" fill="none">
+      <polygon points="24,4 42,14 42,34 24,44 6,34 6,14" stroke="#fff" strokeWidth="2" fill="none" opacity="0.9"/>
+      <circle cx="24" cy="24" r="4" fill="#fff"/>
+      <circle cx="24" cy="4" r="3" fill="#fff" opacity="0.8"/>
+      <circle cx="42" cy="14" r="3" fill="#fff" opacity="0.8"/>
+      <circle cx="42" cy="34" r="3" fill="#fff" opacity="0.8"/>
+      <circle cx="24" cy="44" r="3" fill="#fff" opacity="0.8"/>
+      <circle cx="6" cy="34" r="3" fill="#fff" opacity="0.8"/>
+      <circle cx="6" cy="14" r="3" fill="#fff" opacity="0.8"/>
+      <line x1="24" y1="24" x2="24" y2="7" stroke="#fff" strokeWidth="1.2" opacity="0.5"/>
+      <line x1="24" y1="24" x2="39" y2="16" stroke="#fff" strokeWidth="1.2" opacity="0.5"/>
+      <line x1="24" y1="24" x2="39" y2="32" stroke="#fff" strokeWidth="1.2" opacity="0.5"/>
+      <line x1="24" y1="24" x2="24" y2="41" stroke="#fff" strokeWidth="1.2" opacity="0.5"/>
+      <line x1="24" y1="24" x2="9" y2="32" stroke="#fff" strokeWidth="1.2" opacity="0.5"/>
+      <line x1="24" y1="24" x2="9" y2="16" stroke="#fff" strokeWidth="1.2" opacity="0.5"/>
+    </svg>
+  );
+}
+
+function NetworkCanvas() {
+  const ref = useRef(null);
+  useEffect(() => {
+    const canvas = ref.current; if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    let raf, W, H, nodes;
+    function resize() { W=canvas.width=canvas.offsetWidth; H=canvas.height=canvas.offsetHeight; init(); }
+    function init() { nodes=Array.from({length:38},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.38,vy:(Math.random()-.5)*.38,r:Math.random()*2+1,pulse:Math.random()*Math.PI*2})); }
+    function draw() {
+      ctx.clearRect(0,0,W,H);
+      for(let i=0;i<nodes.length;i++) for(let j=i+1;j<nodes.length;j++){const dx=nodes[i].x-nodes[j].x,dy=nodes[i].y-nodes[j].y,d=Math.sqrt(dx*dx+dy*dy);if(d<130){ctx.strokeStyle=`rgba(255,255,255,${(1-d/130)*.22})`;ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(nodes[i].x,nodes[i].y);ctx.lineTo(nodes[j].x,nodes[j].y);ctx.stroke();}}
+      nodes.forEach(n=>{n.pulse+=.02;ctx.fillStyle=`rgba(255,255,255,${.35+Math.sin(n.pulse)*.2})`;ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,Math.PI*2);ctx.fill();n.x+=n.vx;n.y+=n.vy;if(n.x<0||n.x>W)n.vx*=-1;if(n.y<0||n.y>H)n.vy*=-1;});
+      raf=requestAnimationFrame(draw);
+    }
+    resize();draw();window.addEventListener('resize',resize);
+    return()=>{cancelAnimationFrame(raf);window.removeEventListener('resize',resize);};
+  },[]);
+  return <canvas ref={ref} style={{position:'absolute',inset:0,width:'100%',height:'100%',opacity:.45}}/>;
+}
+
+function LangSwitcher() {
+  const [open, setOpen] = useState(false);
+  const lang = useLang();
+  const ref = React.useRef(null);
+  const LANGS = [
+    { code:'en', flag:'🇬🇧', label:'EN', name:'English' },
+    { code:'fr', flag:'🇫🇷', label:'FR', name:'Français' },
+    { code:'ar', flag:'🇸🇦', label:'AR', name:'العربية' },
+  ];
+  const cur = LANGS.find(l => l.code === lang) || LANGS[0];
+
+  useEffect(() => {
+    function onOutside(e) {
+      if (ref.current && !ref.current.contains(e.target)) setOpen(false);
+    }
+    document.addEventListener('mousedown', onOutside);
+    return () => document.removeEventListener('mousedown', onOutside);
+  }, []);
+
+  return (
+    <div ref={ref} style={{position:'relative'}}>
+      <button onClick={e => { e.stopPropagation(); setOpen(o => !o); }}
+        style={{display:'flex',alignItems:'center',gap:6,background:'rgba(255,255,255,0.13)',color:'#fff',border:'1px solid rgba(255,255,255,0.22)',borderRadius:open?'8px 8px 0 0':'8px',padding:'7px 14px',cursor:'pointer',fontSize:13,fontWeight:600,fontFamily:'inherit',transition:'background 0.2s',whiteSpace:'nowrap'}}
+        onMouseEnter={e => e.currentTarget.style.background='rgba(255,255,255,0.22)'}
+        onMouseLeave={e => e.currentTarget.style.background='rgba(255,255,255,0.13)'}>
+        <span style={{fontSize:15}}>{cur.flag}</span>
+        <span>{cur.label}</span>
+        <svg width="10" height="10" viewBox="0 0 10 10" fill="none"
+          style={{transition:'transform 0.2s',transform:open?'rotate(180deg)':'none',opacity:0.8,marginLeft:2}}>
+          <path d="M1.5 3.5l3.5 3.5 3.5-3.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
+        </svg>
+      </button>
+      {open && (
+        <div style={{position:'absolute',top:'100%',right:0,background:'#fff',border:'1px solid #e5e7f5',borderRadius:'0 0 12px 12px',boxShadow:'0 8px 32px rgba(37,40,96,0.18)',overflow:'hidden',minWidth:165,zIndex:9999}}>
+          {LANGS.map(l => (
+            <div key={l.code}
+              onClick={() => { __changeLang(l.code); setOpen(false); }}
+              style={{display:'flex',alignItems:'center',gap:10,padding:'12px 16px',cursor:'pointer',fontSize:14,fontWeight:lang===l.code?700:500,color:lang===l.code?'#5B5FC7':'#1A1F5E',background:lang===l.code?'#EEF0FF':'transparent',transition:'background 0.13s'}}
+              onMouseEnter={e => e.currentTarget.style.background='#EEF0FF'}
+              onMouseLeave={e => e.currentTarget.style.background=lang===l.code?'#EEF0FF':'transparent'}>
+              <span style={{fontSize:18}}>{l.flag}</span>
+              <span style={{flex:1}}>{l.name}</span>
+              {lang===l.code && <span style={{color:'#5B5FC7',fontSize:13}}>✓</span>}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+
+
+
+function Nav() {
+  const lang = useLang();
+  const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const w = useWindowWidth(); const isMobile = w < 768;
+  const NAV_T = {
+    en: { home:'Home', about:'About', services:'Services', contact:'Contact', seo:'SEO Dashboard', blog:'Blog', book:'BOOK MEETING' },
+    fr: { home:'Accueil', about:'À propos', services:'Services', contact:'Contact', seo:'Tableau SEO', blog:'Blog', book:'PRENDRE RDV' },
+    ar: { home:'الرئيسية', about:'من نحن', services:'الخدمات', contact:'اتصل بنا', seo:'لوحة SEO', blog:'المدونة', book:'احجز اجتماعاً' },
+  };
+  const nt = NAV_T[lang] || NAV_T.en;
+  const LINKS = [
+    { key:'home',    label:nt.home,    href:'Landing Page.html' },
+    { key:'about',   label:nt.about,   href:'About.html' },
+    { key:'services',label:nt.services,href:'Services.html' },
+    { key:'contact', label:nt.contact, href:'Contact.html' },
+    { key:'seo',     label:nt.seo,     href:'SEO Dashboard.html' },
+    { key:'blog',    label:nt.blog,    href:'Blog.html' },
+  ];
+  const ACTIVE = 'services';
+  useEffect(() => { const fn = () => setScrolled(window.scrollY > 40); window.addEventListener('scroll', fn); return () => window.removeEventListener('scroll', fn); }, []);
+  useEffect(() => { if (!isMobile) setMenuOpen(false); }, [isMobile]);
+  return (
+    <>
+    <nav style={{position:'fixed',top:0,left:0,right:0,zIndex:100,height:70,padding:isMobile?'0 20px':'0 48px',display:'flex',alignItems:'center',justifyContent:'space-between',background:scrolled||menuOpen?'rgba(37,40,96,0.97)':'transparent',backdropFilter:scrolled||menuOpen?'blur(16px)':'none',borderBottom:scrolled||menuOpen?'1px solid rgba(255,255,255,0.08)':'none',transition:'all 0.3s'}}>
+      <a href="Landing Page.html" style={{display:'flex',alignItems:'center',gap:10,textDecoration:'none'}}>
+        <Logo size={34}/>
+        <div>
+          <div style={{fontWeight:800,fontSize:18,color:'#fff',letterSpacing:'-0.01em',lineHeight:1.1}}>WebNovaAI</div>
+          <div style={{fontSize:9,color:'rgba(255,255,255,0.5)',letterSpacing:'0.12em',fontWeight:500}}>SEO · GEO · INTELLIGENCE</div>
+        </div>
+      </a>
+      {!isMobile && (
+        <div style={{display:'flex',gap:24,alignItems:'center'}}>
+          {LINKS.map(({key,label,href}) => (
+            <a key={key} href={href}
+              style={{color:key===ACTIVE?'#fff':'rgba(255,255,255,0.75)',fontSize:14,fontWeight:key===ACTIVE?700:500,textDecoration:'none',transition:'color 0.2s',borderBottom:key===ACTIVE?'2px solid #5B5FC7':'none',paddingBottom:key===ACTIVE?2:0}}
+              onMouseEnter={e=>e.target.style.color='#fff'}
+              onMouseLeave={e=>e.target.style.color=key===ACTIVE?'#fff':'rgba(255,255,255,0.75)'}
+            >{label}</a>
+          ))}
+          <LangSwitcher/>
+          <a href="Contact.html"
+            style={{background:'var(--indigo)',color:'#fff',borderRadius:8,padding:'9px 22px',fontSize:14,fontWeight:700,textDecoration:'none',letterSpacing:'0.04em',textTransform:'uppercase',boxShadow:'0 2px 12px rgba(91,95,199,0.3)',transition:'all 0.2s',display:'inline-block'}}
+            onMouseEnter={e=>{e.target.style.background='#4a4eb8';e.target.style.transform='translateY(-1px)';}}
+            onMouseLeave={e=>{e.target.style.background='var(--indigo)';e.target.style.transform='none';}}
+          >{nt.book}</a>
+        </div>
+      )}
+      {isMobile && (
+        <button onClick={() => setMenuOpen(o => !o)} style={{background:'none',border:'none',cursor:'pointer',padding:8,display:'flex',flexDirection:'column',gap:5}}>
+          {[0,1,2].map(i => (<span key={i} style={{display:'block',width:24,height:2,background:'#fff',borderRadius:2,transition:'all 0.3s',transform:menuOpen?(i===0?'rotate(45deg) translate(5px,5px)':i===2?'rotate(-45deg) translate(5px,-5px)':'none'):'none',opacity:menuOpen&&i===1?0:1}}/>))}
+        </button>
+      )}
+    </nav>
+    {isMobile && menuOpen && (
+      <div style={{position:'fixed',top:70,left:0,right:0,zIndex:99,background:'rgba(37,40,96,0.98)',backdropFilter:'blur(16px)',padding:'24px 20px 32px',display:'flex',flexDirection:'column',gap:4,borderBottom:'1px solid rgba(255,255,255,0.1)'}}>
+        {LINKS.map(({key,label,href}) => (
+          <a key={key} href={href} onClick={() => setMenuOpen(false)}
+            style={{color:'rgba(255,255,255,0.85)',fontSize:16,fontWeight:500,textDecoration:'none',padding:'12px 0',borderBottom:'1px solid rgba(255,255,255,0.07)',display:'block'}}
+          >{label}</a>
+        ))}
+        <LangSwitcher/>
+        <a href="Contact.html" style={{marginTop:12,background:'var(--indigo)',color:'#fff',borderRadius:8,padding:'14px',fontSize:15,fontWeight:700,textDecoration:'none',textTransform:'uppercase',letterSpacing:'0.04em',textAlign:'center',display:'block'}}>{nt.book}</a>
+      </div>
+    )}
+    </>
+  );
+}
+
+
+function Hero() {
+  const lang = useLang();
+  const T = {
+    en: { badge:"17 Services · Local & International Packages", h1:"Our Services", sub:"Click any service to explore packages, pricing, benefits and ROI." },
+    fr: { badge:"17 Services · Forfaits Locaux et Internationaux", h1:"Nos Services", sub:"Cliquez sur un service pour explorer les forfaits, tarifs, avantages et ROI." },
+    ar: { badge:"17 خدمة · باقات محلية ودولية", h1:"خدماتنا", sub:"انقر على أي خدمة لاستكشاف الباقات والأسعار والفوائد." },
+  };
+  const t = k => (T[lang]||T.en)[k];
+  return (
+    <section style={{position:"relative",height:360,background:"linear-gradient(135deg,#252860 0%,#3a3d8c 60%,#252860 100%)",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",overflow:"hidden"}}>
+      <div style={{position:"absolute",inset:0,background:"url(https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1400&q=80) center/cover no-repeat",opacity:.12}}/>
+      <div style={{position:"absolute",inset:0,background:"linear-gradient(135deg,rgba(37,40,96,0.88),rgba(58,61,140,0.82))"}}/>
+      <NetworkCanvas/>
+      <div style={{position:"relative",zIndex:2,textAlign:"center",maxWidth:700,padding:"0 24px"}}>
+        <div style={{display:"inline-flex",alignItems:"center",gap:8,background:"rgba(255,255,255,0.1)",border:"1px solid rgba(255,255,255,0.2)",borderRadius:100,padding:"6px 16px",marginBottom:20,fontSize:13,color:"#fff",fontWeight:500}}>
+          <span style={{width:7,height:7,borderRadius:"50%",background:"#4FC3F7",boxShadow:"0 0 8px #4FC3F7",display:"inline-block",animation:"pulse 2s infinite"}}/>
+          {t("badge")}
+        </div>
+        <h1 style={{fontWeight:900,fontSize:"clamp(34px,5.5vw,60px)",color:"#fff",letterSpacing:"-0.03em",marginBottom:14,lineHeight:1.08}}>{t("h1")}</h1>
+        <p style={{fontSize:16,color:"rgba(255,255,255,0.75)",lineHeight:1.7}}>{t("sub")}</p>
+      </div>
+    </section>
+  );
+}
+
+function ServiceGrid() {
+  const lang = useLang();
+  const SERVICES = getServices(lang);
+  const EN_SERVICES = getServices('en');
+  const catMap = getCats(lang);
+  const allCatKeys = ['All', ...Array.from(new Set(EN_SERVICES.map(s => s.cat)))];
+  const [activeCat, setActiveCat] = useState('All');
+  const [search, setSearch] = useState('');
+  const w = useWindowWidth(); const isMobile = w < 768;
+
+  const filtered = SERVICES.filter((s, i) => {
+    const enCat = EN_SERVICES[i] ? EN_SERVICES[i].cat : s.cat;
+    return (activeCat === 'All' || enCat === activeCat) &&
+      (s.title.toLowerCase().includes(search.toLowerCase()) || s.short.toLowerCase().includes(search.toLowerCase()));
+  });
+
+  const placeholder = lang==='fr' ? 'Rechercher des services…' : lang==='ar' ? 'ابحث عن خدمات…' : 'Search services…';
+  const noResults = lang==='fr' ? 'Aucun service trouvé.' : lang==='ar' ? 'لم يتم العثور على خدمات.' : 'No services found.';
+
+  return (
+    <section style={{padding: isMobile ? '24px 20px' : '48px',maxWidth:1200,margin:'0 auto'}}>
+      <div style={{display:'flex',gap:16,alignItems:'center',marginBottom:36,flexWrap:'wrap'}}>
+        <div style={{flex:1,minWidth:220,display:'flex',alignItems:'center',gap:10,background:'#fff',borderRadius:12,padding:'0 16px',border:'1.5px solid var(--border)'}}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="8" stroke="#9ca3af" strokeWidth="1.5"/><path d="M21 21l-4.35-4.35" stroke="#9ca3af" strokeWidth="1.5" strokeLinecap="round"/></svg>
+          <input value={search} onChange={e=>setSearch(e.target.value)} placeholder={placeholder} style={{flex:1,border:'none',outline:'none',fontSize:14,fontFamily:'var(--font)',padding:'13px 0',color:'var(--dark-text)',background:'transparent'}}/>
+        </div>
+        <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
+          {allCatKeys.map(c=>(
+            <button key={c} onClick={()=>setActiveCat(c)} style={{background:activeCat===c?'var(--indigo)':'#fff',color:activeCat===c?'#fff':'var(--muted)',border:`1.5px solid ${activeCat===c?'var(--indigo)':'var(--border)'}`,borderRadius:20,padding:'6px 16px',fontSize:13,fontWeight:600,cursor:'pointer',fontFamily:'var(--font)',transition:'all 0.2s'}}>{catMap[c]||c}</button>
+          ))}
+        </div>
+      </div>
+      <div style={{display:'grid',gridTemplateColumns: isMobile ? '1fr' : 'repeat(3,1fr)',gap:20}}>
+        {filtered.map((svc,i)=>(
+          <ServiceCard key={svc.id} svc={svc} index={i}/>
+        ))}
+      </div>
+      {filtered.length===0 && <div style={{textAlign:'center',padding:'60px 0',color:'var(--muted)',fontSize:16}}>{noResults}</div>}
+    </section>
+  );
+}
+
+function ServiceCard({ svc, index }) {
+  const lang = useLang();
+  const [h,setH]=useState(false);
+  const color = CAT_COLORS[svc.cat] || 'var(--indigo)';
+  return (
+    <a href={`Service.html?id=${svc.id}`} style={{textDecoration:'none'}}
+      onMouseEnter={()=>setH(true)} onMouseLeave={()=>setH(false)}>
+      <div style={{background:'#fff',borderRadius:16,padding:'28px 24px',border:`1.5px solid ${h?color+'60':'var(--border)'}`,boxShadow:h?`0 12px 40px rgba(91,95,199,0.14)`:'0 2px 10px rgba(0,0,0,0.04)',transform:h?'translateY(-5px)':'none',transition:'all 0.25s',height:'100%',display:'flex',flexDirection:'column',animation:`fadeUp 0.4s ease both`,animationDelay:`${index*40}ms`}}>
+        <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',marginBottom:16}}>
+          <div style={{width:52,height:52,borderRadius:14,background:`${color}15`,border:`1px solid ${color}30`,display:'flex',alignItems:'center',justifyContent:'center',fontSize:24}}>{svc.icon}</div>
+          <div style={{fontSize:11,fontWeight:700,letterSpacing:'0.08em',textTransform:'uppercase',color,background:`${color}12`,borderRadius:20,padding:'4px 10px'}}>{svc.cat}</div>
+        </div>
+        <h3 style={{fontWeight:800,fontSize:17,color:'var(--dark-text)',marginBottom:8,letterSpacing:'-0.01em'}}>{svc.title}</h3>
+        <p style={{fontSize:13,color:'var(--muted)',lineHeight:1.7,flex:1}}>{svc.short}</p>
+        <div style={{marginTop:20,display:'flex',alignItems:'center',gap:6,fontSize:13,fontWeight:700,color,transition:'gap 0.2s'}}>
+          {lang==='fr'?'Voir les forfaits':lang==='ar'?'← عرض الباقات':'View packages'} <span style={{transform:h?'translateX(4px)':'none',transition:'transform 0.2s'}}>{lang==='ar'?'':' →'}</span>
+        </div>
+      </div>
+    </a>
+  );
+}
+
+function Footer() {
+  const lang = useLang();
+const w=useWindowWidth(); const isMobile=w<768;
+  return (
+    <footer style={{background:'var(--navy2)',padding: isMobile?'32px 20px 24px':'48px',borderTop:'1px solid rgba(255,255,255,0.06)',marginTop:32}}>
+      <div style={{maxWidth:1100,margin:'0 auto',display:'flex',flexDirection:isMobile?'column':'row',justifyContent:'space-between',alignItems:isMobile?'flex-start':'center',flexWrap:'wrap',gap:20}}>
+        <div style={{display:'flex',alignItems:'center',gap:10}}>
+          <Logo size={28}/>
+          <div style={{fontWeight:700,fontSize:16,color:'#fff'}}>WebNovaAI</div>
+        </div>
+        <div style={{color:'rgba(255,255,255,0.3)',fontSize:12}}>© 2026 webnovaai | Powered by webnovaai</div>
+        <div style={{display:'flex',gap:20}}>
+          {[['Home','Landing Page.html'],['About','About.html'],['Contact','Contact.html']].map(([l,h])=>(
+            <a key={l} href={h} style={{color:'rgba(255,255,255,0.45)',fontSize:13,textDecoration:'none',transition:'color 0.2s'}} onMouseEnter={e=>e.target.style.color='rgba(255,255,255,0.85)'} onMouseLeave={e=>e.target.style.color='rgba(255,255,255,0.45)'}>{l}</a>
+          ))}
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+function App() {
+  return <><Nav/><Hero/><ServiceGrid/><Footer/></>;
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+
+<!-- ── Mobile Floating Language Button (mobile only) ── -->
+<style>
+  @media (min-width: 769px) { #wn-mob-lang { display: none !important; } }
+  #wn-mob-lang {
+    position: fixed;
+    bottom: 24px;
+    right: 20px;
+    z-index: 99999;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0;
+    font-family: 'Inter', sans-serif;
+  }
+  #wn-mob-lang .wn-mob-dropdown {
+    background: #fff;
+    border: 1px solid #e5e7f5;
+    border-radius: 14px;
+    box-shadow: 0 8px 32px rgba(37,40,96,0.22);
+    overflow: hidden;
+    min-width: 158px;
+    margin-bottom: 10px;
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+    pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+  }
+  #wn-mob-lang .wn-mob-dropdown.wn-open {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: all;
+  }
+  #wn-mob-lang .wn-mob-opt {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 16px;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 500;
+    color: #1A1F5E;
+    transition: background 0.13s;
+  }
+  #wn-mob-lang .wn-mob-opt:active { background: #EEF0FF; }
+  #wn-mob-lang .wn-mob-opt.wn-cur { font-weight: 700; color: #5B5FC7; background: #EEF0FF; }
+  #wn-mob-lang .wn-mob-opt .wn-chk { margin-left: auto; color: #5B5FC7; font-size: 13px; }
+  #wn-mob-lang .wn-mob-btn {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: #252860;
+    border: none;
+    box-shadow: 0 4px 20px rgba(37,40,96,0.40);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    gap: 1px;
+    transition: background 0.2s, transform 0.15s;
+  }
+  #wn-mob-lang .wn-mob-btn:active { background: #5B5FC7; transform: scale(0.94); }
+  #wn-mob-lang .wn-mob-flag { font-size: 20px; line-height: 1; }
+  #wn-mob-lang .wn-mob-lbl { font-size: 9px; font-weight: 700; color: rgba(255,255,255,0.75); letter-spacing: 0.08em; }
+</style>
+
+<div id="wn-mob-lang">
+  <div class="wn-mob-dropdown" id="wnMobDrop">
+    <div class="wn-mob-opt" data-lang="en">🇬🇧 <span>English</span><span class="wn-chk">✓</span></div>
+    <div class="wn-mob-opt" data-lang="fr">🇫🇷 <span>Français</span><span class="wn-chk">✓</span></div>
+    <div class="wn-mob-opt" data-lang="ar">🇸🇦 <span>العربية</span><span class="wn-chk">✓</span></div>
+  </div>
+  <button class="wn-mob-btn" id="wnMobBtn" aria-label="Select language">
+    <span class="wn-mob-flag" id="wnMobFlag">🌐</span>
+    <span class="wn-mob-lbl" id="wnMobLbl">EN</span>
+  </button>
+</div>
+
+
+
+<script>
+(function(){
+  var LANGS = {
+    en: { flag:'🇬🇧', label:'EN', dir:'ltr' },
+    fr: { flag:'🇫🇷', label:'FR', dir:'ltr' },
+    ar: { flag:'🇸🇦', label:'AR', dir:'rtl' }
+  };
+  var btn  = document.getElementById('wnMobBtn');
+  var drop = document.getElementById('wnMobDrop');
+  var flag = document.getElementById('wnMobFlag');
+  var lbl  = document.getElementById('wnMobLbl');
+  var wrap = document.getElementById('wn-mob-lang');
+  if (!btn) return;
+  var opts = drop ? drop.querySelectorAll('.wn-mob-opt') : [];
+  var isOpen = false;
+
+      function applyLang(code) {
+    var l = LANGS[code] || LANGS.en;
+    document.documentElement.lang = code;
+    document.documentElement.dir  = l.dir;
+    if (flag) flag.textContent = l.flag;
+    if (lbl)  lbl.textContent  = l.label;
+    if (wrap) {
+      wrap.style.right = l.dir === 'rtl' ? 'auto' : '20px';
+      wrap.style.left  = l.dir === 'rtl' ? '20px' : 'auto';
+    }
+    opts.forEach(function(o) { o.classList.toggle('wn-cur', o.dataset.lang === code); });
+    try { localStorage.setItem('wn-lang', code); } catch(e) {}
+    window.__wn_lang = code;
+    window.dispatchEvent(new CustomEvent('wn-lang', { detail: code }));
+  }
+
+  btn.addEventListener('click', function(e) {
+    e.stopPropagation();
+    isOpen = !isOpen;
+    if (drop) drop.classList.toggle('wn-open', isOpen);
+  });
+
+  opts.forEach(function(o) {
+    o.addEventListener('click', function(e) {
+      e.stopPropagation();
+      try { localStorage.setItem('wn-lang', o.dataset.lang); } catch(e) {}
+      window.location.reload();
+    });
+  });
+
+  document.addEventListener('click', function() {
+    if (isOpen) { isOpen = false; if (drop) drop.classList.remove('wn-open'); }
+  });
+
+  var saved = 'en';
+  try { saved = localStorage.getItem('wn-lang') || 'en'; } catch(e) {}
+  applyLang(saved);
+})();
+</script>
+
+<!-- ── /Mobile Floating Language Button ── -->
+
+</body>
+</html>

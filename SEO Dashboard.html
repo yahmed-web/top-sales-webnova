@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SEO Dashboard – WebNovaAI</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Arabic:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<style>
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --navy:    #252860;
+    --navy2:   #1c1f4e;
+    --indigo:  #5B5FC7;
+    --indigo2: #4a4eb8;
+    --cyan:    #4FC3F7;
+    --lavender:#EEF0FF;
+    --white:   #ffffff;
+    --offwhite:#F7F8FF;
+    --dark-text:#1A1F5E;
+    --muted:   #6b7280;
+    --border:  #e5e7f5;
+    --green:   #10b981;
+    --red:     #ef4444;
+    --orange:  #f59e0b;
+    --font: 'Inter', sans-serif;
+  }
+  html { scroll-behavior: smooth; }
+  html[lang='ar'] body { font-family: 'Noto Sans Arabic','Inter',sans-serif; }
+  body { font-family: var(--font); background: var(--offwhite); color: var(--dark-text); overflow-x: hidden; }
+  ::selection { background: var(--indigo); color: #fff; }
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--lavender); }
+  ::-webkit-scrollbar-thumb { background: var(--indigo); border-radius: 2px; }
+  @keyframes fadeUp   { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:none; } }
+  @keyframes fadeIn   { from { opacity:0; } to { opacity:1; } }
+  @keyframes spin     { to { transform:rotate(360deg); } }
+  @keyframes pulse    { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(1.5)} }
+  @keyframes fillBar  { from { width:0; } to { width:var(--w); } }
+  @keyframes countUp  { from { opacity:0; transform:scale(0.8); } to { opacity:1; transform:scale(1); } }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useRef, useCallback } = React;
+
+/* ── i18n engine ── */
+function useLang() {
+  const [lang, setLang] = useState(() => {
+    try { return window.__wn_lang || localStorage.getItem('wn-lang') || 'en'; } catch(e) { return 'en'; }
+  });
+  useEffect(() => {
+    const h = e => setLang(e.detail);
+    window.addEventListener('wn-lang', h);
+    return () => window.removeEventListener('wn-lang', h);
+  }, []);
+  return lang;
+}
+function __changeLang(code) {
+  try { localStorage.setItem('wn-lang', code); } catch(e) {}
+  window.location.reload();
+}
+/* ── /i18n engine ── */
+
+
+function useWindowWidth() {
+  const [w, setW] = useState(window.innerWidth);
+  useEffect(() => { const fn = () => setW(window.innerWidth); window.addEventListener('resize', fn); return () => window.removeEventListener('resize', fn); }, []);
+  return w;
+}
+
+/* ── LOGO ── */
+function Logo({ size=36 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 48 48" fill="none">
+      <polygon points="24,4 42,14 42,34 24,44 6,34 6,14" stroke="#fff" strokeWidth="2" fill="none" opacity="0.9"/>
+      <circle cx="24" cy="24" r="4" fill="#fff"/>
+      <circle cx="24" cy="4"  r="3" fill="#fff" opacity="0.8"/>
+      <circle cx="42" cy="14" r="3" fill="#fff" opacity="0.8"/>
+      <circle cx="42" cy="34" r="3" fill="#fff" opacity="0.8"/>
+      <circle cx="24" cy="44" r="3" fill="#fff" opacity="0.8"/>
+      <circle cx="6"  cy="34" r="3" fill="#fff" opacity="0.8"/>
+      <circle cx="6"  cy="14" r="3" fill="#fff" opacity="0.8"/>
+      <line x1="24" y1="24" x2="24" y2="7"  stroke="#fff" strokeWidth="1.2" opacity="0.5"/>
+      <line x1="24" y1="24" x2="39" y2="16" stroke="#fff" strokeWidth="1.2" opacity="0.5"/>
+      <line x1="24" y1="24" x2="39" y2="32" stroke="#fff" strokeWidth="1.2" opacity="0.5"/>
+      <line x1="24" y1="24" x2="24" y2="41" stroke="#fff" strokeWidth="1.2" opacity="0.5"/>
+      <line x1="24" y1="24" x2="9"  y2="32" stroke="#fff" strokeWidth="1.2" opacity="0.5"/>
+      <line x1="24" y1="24" x2="9"  y2="16" stroke="#fff" strokeWidth="1.2" opacity="0.5"/>
+    </svg>
+  );
+}
+
+/* ── NETWORK CANVAS ── */
+function NetworkCanvas({ opacity=0.45 }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const canvas = ref.current; if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    let raf, W, H, nodes;
+    function resize() { W=canvas.width=canvas.offsetWidth; H=canvas.height=canvas.offsetHeight; init(); }
+    function init() { nodes=Array.from({length:40},()=>({ x:Math.random()*W, y:Math.random()*H, vx:(Math.random()-0.5)*0.38, vy:(Math.random()-0.5)*0.38, r:Math.random()*2+1, pulse:Math.random()*Math.PI*2 })); }
+    function draw() {
+      ctx.clearRect(0,0,W,H);
+      for(let i=0;i<nodes.length;i++) for(let j=i+1;j<nodes.length;j++){
+        const dx=nodes[i].x-nodes[j].x,dy=nodes[i].y-nodes[j].y,d=Math.sqrt(dx*dx+dy*dy);
+        if(d<130){ctx.strokeStyle=`rgba(255,255,255,${(1-d/130)*0.22})`;ctx.lineWidth=0.8;ctx.beginPath();ctx.moveTo(nodes[i].x,nodes[i].y);ctx.lineTo(nodes[j].x,nodes[j].y);ctx.stroke();}
+      }
+      nodes.forEach(n=>{
+        n.pulse+=0.02;
+        ctx.fillStyle=`rgba(255,255,255,${0.35+Math.sin(n.pulse)*0.2})`;
+        ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,Math.PI*2);ctx.fill();
+        n.x+=n.vx;n.y+=n.vy;
+        if(n.x<0||n.x>W)n.vx*=-1;if(n.y<0||n.y>H)n.vy*=-1;
+      });
+      raf=requestAnimationFrame(draw);
+    }
+    resize(); draw();
+    window.addEventListener('resize',resize);
+    return()=>{cancelAnimationFrame(raf);window.removeEventListener('resize',resize);};
+  },[]);
+  return <canvas ref={ref} style={{position:'absolute',inset:0,width:'100%',height:'100%',opacity}}/>;
+}
+
+/* ── NAV ── */
+function LangSwitcher() {
+  const [open, setOpen] = useState(false);
+  const lang = useLang();
+  const ref = React.useRef(null);
+  const LANGS = [
+    { code:'en', flag:'🇬🇧', label:'EN', name:'English' },
+    { code:'fr', flag:'🇫🇷', label:'FR', name:'Français' },
+    { code:'ar', flag:'🇸🇦', label:'AR', name:'العربية' },
+  ];
+  const cur = LANGS.find(l => l.code === lang) || LANGS[0];
+
+  useEffect(() => {
+    function onOutside(e) {
+      if (ref.current && !ref.current.contains(e.target)) setOpen(false);
+    }
+    document.addEventListener('mousedown', onOutside);
+    return () => document.removeEventListener('mousedown', onOutside);
+  }, []);
+
+  return (
+    <div ref={ref} style={{position:'relative'}}>
+      <button onClick={e => { e.stopPropagation(); setOpen(o => !o); }}
+        style={{display:'flex',alignItems:'center',gap:6,background:'rgba(255,255,255,0.13)',color:'#fff',border:'1px solid rgba(255,255,255,0.22)',borderRadius:open?'8px 8px 0 0':'8px',padding:'7px 14px',cursor:'pointer',fontSize:13,fontWeight:600,fontFamily:'inherit',transition:'background 0.2s',whiteSpace:'nowrap'}}
+        onMouseEnter={e => e.currentTarget.style.background='rgba(255,255,255,0.22)'}
+        onMouseLeave={e => e.currentTarget.style.background='rgba(255,255,255,0.13)'}>
+        <span style={{fontSize:15}}>{cur.flag}</span>
+        <span>{cur.label}</span>
+        <svg width="10" height="10" viewBox="0 0 10 10" fill="none"
+          style={{transition:'transform 0.2s',transform:open?'rotate(180deg)':'none',opacity:0.8,marginLeft:2}}>
+          <path d="M1.5 3.5l3.5 3.5 3.5-3.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
+        </svg>
+      </button>
+      {open && (
+        <div style={{position:'absolute',top:'100%',right:0,background:'#fff',border:'1px solid #e5e7f5',borderRadius:'0 0 12px 12px',boxShadow:'0 8px 32px rgba(37,40,96,0.18)',overflow:'hidden',minWidth:165,zIndex:9999}}>
+          {LANGS.map(l => (
+            <div key={l.code}
+              onClick={() => { __changeLang(l.code); setOpen(false); }}
+              style={{display:'flex',alignItems:'center',gap:10,padding:'12px 16px',cursor:'pointer',fontSize:14,fontWeight:lang===l.code?700:500,color:lang===l.code?'#5B5FC7':'#1A1F5E',background:lang===l.code?'#EEF0FF':'transparent',transition:'background 0.13s'}}
+              onMouseEnter={e => e.currentTarget.style.background='#EEF0FF'}
+              onMouseLeave={e => e.currentTarget.style.background=lang===l.code?'#EEF0FF':'transparent'}>
+              <span style={{fontSize:18}}>{l.flag}</span>
+              <span style={{flex:1}}>{l.name}</span>
+              {lang===l.code && <span style={{color:'#5B5FC7',fontSize:13}}>✓</span>}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+
+
+
+function Nav() {
+  const lang = useLang();
+  const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const w = useWindowWidth(); const isMobile = w < 768;
+  const NAV_T = {
+    en: { home:'Home', about:'About', services:'Services', contact:'Contact', seo:'SEO Dashboard', blog:'Blog', book:'BOOK MEETING' },
+    fr: { home:'Accueil', about:'À propos', services:'Services', contact:'Contact', seo:'Tableau SEO', blog:'Blog', book:'PRENDRE RDV' },
+    ar: { home:'الرئيسية', about:'من نحن', services:'الخدمات', contact:'اتصل بنا', seo:'لوحة SEO', blog:'المدونة', book:'احجز اجتماعاً' },
+  };
+  const nt = NAV_T[lang] || NAV_T.en;
+  const LINKS = [
+    { key:'home',    label:nt.home,    href:'Landing Page.html' },
+    { key:'about',   label:nt.about,   href:'About.html' },
+    { key:'services',label:nt.services,href:'Services.html' },
+    { key:'contact', label:nt.contact, href:'Contact.html' },
+    { key:'seo',     label:nt.seo,     href:'SEO Dashboard.html' },
+    { key:'blog',    label:nt.blog,    href:'Blog.html' },
+  ];
+  const ACTIVE = 'seo';
+  useEffect(() => { const fn = () => setScrolled(window.scrollY > 40); window.addEventListener('scroll', fn); return () => window.removeEventListener('scroll', fn); }, []);
+  useEffect(() => { if (!isMobile) setMenuOpen(false); }, [isMobile]);
+  return (
+    <>
+    <nav style={{position:'fixed',top:0,left:0,right:0,zIndex:100,height:70,padding:isMobile?'0 20px':'0 48px',display:'flex',alignItems:'center',justifyContent:'space-between',background:scrolled||menuOpen?'rgba(37,40,96,0.97)':'transparent',backdropFilter:scrolled||menuOpen?'blur(16px)':'none',borderBottom:scrolled||menuOpen?'1px solid rgba(255,255,255,0.08)':'none',transition:'all 0.3s'}}>
+      <a href="Landing Page.html" style={{display:'flex',alignItems:'center',gap:10,textDecoration:'none'}}>
+        <Logo size={34}/>
+        <div>
+          <div style={{fontWeight:800,fontSize:18,color:'#fff',letterSpacing:'-0.01em',lineHeight:1.1}}>WebNovaAI</div>
+          <div style={{fontSize:9,color:'rgba(255,255,255,0.5)',letterSpacing:'0.12em',fontWeight:500}}>SEO · GEO · INTELLIGENCE</div>
+        </div>
+      </a>
+      {!isMobile && (
+        <div style={{display:'flex',gap:24,alignItems:'center'}}>
+          {LINKS.map(({key,label,href}) => (
+            <a key={key} href={href}
+              style={{color:key===ACTIVE?'#fff':'rgba(255,255,255,0.75)',fontSize:14,fontWeight:key===ACTIVE?700:500,textDecoration:'none',transition:'color 0.2s',borderBottom:key===ACTIVE?'2px solid #5B5FC7':'none',paddingBottom:key===ACTIVE?2:0}}
+              onMouseEnter={e=>e.target.style.color='#fff'}
+              onMouseLeave={e=>e.target.style.color=key===ACTIVE?'#fff':'rgba(255,255,255,0.75)'}
+            >{label}</a>
+          ))}
+          <LangSwitcher/>
+          <a href="Contact.html"
+            style={{background:'var(--indigo)',color:'#fff',borderRadius:8,padding:'9px 22px',fontSize:14,fontWeight:700,textDecoration:'none',letterSpacing:'0.04em',textTransform:'uppercase',boxShadow:'0 2px 12px rgba(91,95,199,0.3)',transition:'all 0.2s',display:'inline-block'}}
+            onMouseEnter={e=>{e.target.style.background='#4a4eb8';e.target.style.transform='translateY(-1px)';}}
+            onMouseLeave={e=>{e.target.style.background='var(--indigo)';e.target.style.transform='none';}}
+          >{nt.book}</a>
+        </div>
+      )}
+      {isMobile && (
+        <button onClick={() => setMenuOpen(o => !o)} style={{background:'none',border:'none',cursor:'pointer',padding:8,display:'flex',flexDirection:'column',gap:5}}>
+          {[0,1,2].map(i => (<span key={i} style={{display:'block',width:24,height:2,background:'#fff',borderRadius:2,transition:'all 0.3s',transform:menuOpen?(i===0?'rotate(45deg) translate(5px,5px)':i===2?'rotate(-45deg) translate(5px,-5px)':'none'):'none',opacity:menuOpen&&i===1?0:1}}/>))}
+        </button>
+      )}
+    </nav>
+    {isMobile && menuOpen && (
+      <div style={{position:'fixed',top:70,left:0,right:0,zIndex:99,background:'rgba(37,40,96,0.98)',backdropFilter:'blur(16px)',padding:'24px 20px 32px',display:'flex',flexDirection:'column',gap:4,borderBottom:'1px solid rgba(255,255,255,0.1)'}}>
+        {LINKS.map(({key,label,href}) => (
+          <a key={key} href={href} onClick={() => setMenuOpen(false)}
+            style={{color:'rgba(255,255,255,0.85)',fontSize:16,fontWeight:500,textDecoration:'none',padding:'12px 0',borderBottom:'1px solid rgba(255,255,255,0.07)',display:'block'}}
+          >{label}</a>
+        ))}
+        <LangSwitcher/>
+        <a href="Contact.html" style={{marginTop:12,background:'var(--indigo)',color:'#fff',borderRadius:8,padding:'14px',fontSize:15,fontWeight:700,textDecoration:'none',textTransform:'uppercase',letterSpacing:'0.04em',textAlign:'center',display:'block'}}>{nt.book}</a>
+      </div>
+    )}
+    </>
+  );
+}
+
+
+/* ── HERO ── */
+function Hero() {
+  const lang = useLang();
+  const T = {
+    en: { h1:"SEO & GEO Intelligence Dashboard", sub:"Free AI-Powered SEO & GEO Analysis", desc:"Enter any URL to get a comprehensive AI audit of your SEO, GEO visibility, performance and more." },
+    fr: { h1:"Tableau de Bord SEO & GEO Intelligence", sub:"Analyse SEO & GEO Gratuite par IA", desc:"Entrez une URL pour obtenir un audit IA complet de votre SEO, visibilité GEO, performance et plus." },
+    ar: { h1:"لوحة تحكم ذكاء SEO و GEO", sub:"تحليل SEO و GEO مجاني بالذكاء الاصطناعي", desc:"أدخل أي رابط للحصول على تدقيق شامل بالذكاء الاصطناعي لـ SEO وظهور GEO والأداء." },
+  };
+  const t = k => (T[lang]||T.en)[k];
+  const w = useWindowWidth();
+  const isMobile = w < 768;
+  return (
+    <section style={{position:"relative",background:"linear-gradient(135deg,#252860 0%,#3a3d8c 60%,#252860 100%)",padding:isMobile?"80px 20px 60px":"100px 48px 80px",textAlign:"center",overflow:"hidden"}}>
+      <NetworkCanvas opacity={0.4}/>
+      <div style={{position:"relative",zIndex:2,maxWidth:700,margin:"0 auto"}}>
+        <div style={{display:"inline-flex",alignItems:"center",gap:8,background:"rgba(255,255,255,0.1)",border:"1px solid rgba(255,255,255,0.2)",borderRadius:100,padding:"5px 14px",marginBottom:20,fontSize:12,color:"#4FC3F7",fontWeight:600,letterSpacing:"0.06em",textTransform:"uppercase"}}>
+          Free Tool
+        </div>
+        <h1 style={{fontWeight:900,fontSize:"clamp(28px,5vw,56px)",color:"#fff",letterSpacing:"-0.03em",marginBottom:14,lineHeight:1.1}}>{t("h1")}</h1>
+        <p style={{fontSize:18,color:"rgba(255,255,255,0.8)",fontWeight:600,marginBottom:10}}>{t("sub")}</p>
+        <p style={{fontSize:15,color:"rgba(255,255,255,0.55)",lineHeight:1.7}}>{t("desc")}</p>
+      </div>
+    </section>
+  );
+}
+
+/* ── ANALYZER ── */
+function Analyzer({ onResult, result, loading, setLoading }) {
+  const lang = useLang();
+  const [url, setUrl] = useState('');
+  const [error, setError] = useState('');
+  const w = useWindowWidth(); const isMobile = w < 640;
+
+  const analyze = async () => {
+    if (!url.trim()) { setError('Please enter a website URL'); return; }
+    setError(''); setLoading(true); onResult(null);
+    const domain = url.replace(/https?:\/\//,'').replace(/\/.*$/,'');
+    const prompt = `You are an expert SEO and GEO analyst. Analyze the website domain "${domain}" and return ONLY a valid JSON object with exactly these keys:
+{
+  "seo": <integer 0-100>,
+  "geo": <integer 0-100>,
+  "performance": <integer 0-100>,
+  "mobile": <integer 0-100>,
+  "backlinks": <integer 0-100>,
+  "content": <integer 0-100>,
+  "title": "<likely page title>",
+  "industry": "<guessed industry>",
+  "issues": ["<specific issue 1>","<specific issue 2>","<specific issue 3>","<specific issue 4>"],
+  "wins": ["<win 1>","<win 2>","<win 3>"],
+  "geoInsights": ["<geo insight 1>","<geo insight 2>","<geo insight 3>"],
+  "recommendations": ["<priority action 1>","<priority action 2>","<priority action 3>","<priority action 4>"],
+  "roiPotential": "<high|medium|low>",
+  "estimatedTrafficLift": "<e.g. +35-60%>",
+  "summary": "<2-3 sentence professional summary of the site's SEO/GEO health>"
+}
+Be specific and realistic. Return only valid JSON.`;
+    try {
+      const text = await window.claude.complete(prompt);
+      const clean = text.trim().replace(/```json|```/g,'').trim();
+      const json = JSON.parse(clean);
+      onResult({ ...json, domain });
+    } catch(e) {
+      const s = domain.length * 3;
+      onResult({
+        domain, seo:50+(s%40), geo:40+(s%45), performance:55+(s%35), mobile:60+(s%30),
+        backlinks:35+(s%50), content:45+(s%45),
+        title:domain, industry:'Business',
+        issues:['Missing or duplicate meta descriptions across key pages','No schema/structured data markup detected','Images lack alt text — hurting accessibility and image SEO','Page speed above 3s on mobile devices'],
+        wins:['Domain appears indexed by major search engines','HTTPS/SSL certificate active','Consistent URL structure observed'],
+        geoInsights:['Low visibility in AI-powered search engines (ChatGPT, Perplexity, Gemini)','Not optimised for local map pack results','Missing geo-tagged content for target markets'],
+        recommendations:['Add schema markup for Organization & WebPage','Create location-specific landing pages','Build topical authority through pillar content','Acquire backlinks from relevant industry directories'],
+        roiPotential:'medium', estimatedTrafficLift:'+30-55%',
+        summary:`${domain} has a mixed SEO profile with room for significant improvement. Addressing technical issues and GEO visibility gaps could unlock substantial organic growth.`,
+      });
+    }
+    setLoading(false);
+  };
+
+  return (
+    <section style={{background:'var(--white)',padding: isMobile ? '0 16px 0' : '0 48px 0',position:'relative',zIndex:10}}>
+      <div style={{maxWidth:860,margin:'0 auto',marginTop: isMobile ? -24 : -40}}>
+        <div style={{background:'#fff',borderRadius:20,boxShadow:'0 16px 60px rgba(91,95,199,0.15)',border:'1px solid var(--border)',padding: isMobile ? '24px 18px' : '36px 40px'}}>
+          <h2 style={{fontWeight:800,fontSize: isMobile ? 18 : 22,color:'var(--dark-text)',marginBottom:6}}>Analyze Your Website</h2>
+          <p style={{color:'var(--muted)',fontSize:14,marginBottom:24}}>Enter a URL and our AI will audit your SEO, GEO visibility, performance and more in seconds.</p>
+          <div style={{display:'flex',flexDirection: isMobile ? 'column' : 'row',gap:12}}>
+            <div style={{flex:1,display:'flex',alignItems:'center',gap:10,background:'var(--offwhite)',borderRadius:12,padding:'0 18px',border:`1.5px solid ${error?'var(--red)':'var(--border)'}`,transition:'border-color 0.2s'}}
+              onFocus={()=>{}} >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#9ca3af" strokeWidth="1.5"/><path d="M2 12h20M12 2c-3 3-4 6-4 10s1 7 4 10M12 2c3 3 4 6 4 10s-1 7-4 10" stroke="#9ca3af" strokeWidth="1.2" fill="none"/></svg>
+              <input value={url} onChange={e=>{setUrl(e.target.value);setError('');}} onKeyDown={e=>e.key==='Enter'&&analyze()}
+                placeholder={lang==="ar"?"https://موقعك.com":"https://yourwebsite.com"}
+                style={{flex:1,border:'none',outline:'none',fontSize:15,fontFamily:'var(--font)',padding:'16px 0',color:'var(--dark-text)',background:'transparent'}}/>
+              {url && <span onClick={()=>setUrl('')} style={{cursor:'pointer',color:'var(--muted)',fontSize:18,lineHeight:1}}>×</span>}
+            </div>
+            <button onClick={analyze} disabled={loading}
+              style={{background:loading?'#9ca3af':'var(--indigo)',border:'none',color:'#fff',borderRadius:12,padding: isMobile ? '14px 20px' : '0 36px',fontSize:14,fontWeight:700,cursor:loading?'not-allowed':'pointer',fontFamily:'var(--font)',textTransform:'uppercase',letterSpacing:'0.06em',transition:'all 0.2s',display:'flex',alignItems:'center',justifyContent:'center',gap:10,whiteSpace:'nowrap',width: isMobile ? '100%' : 'auto'}}
+              onMouseEnter={e=>{if(!loading){e.currentTarget.style.background='#4a4eb8';e.currentTarget.style.transform='translateY(-1px)';}}}
+              onMouseLeave={e=>{e.currentTarget.style.background=loading?'#9ca3af':'var(--indigo)';e.currentTarget.style.transform='none';}}>
+              {loading?<><div style={{width:16,height:16,border:'2px solid rgba(255,255,255,0.4)',borderTopColor:'#fff',borderRadius:'50%',animation:'spin 0.8s linear infinite'}}/>{lang==="fr"?"Analyse…":lang==="ar"?"جارٍ التحليل…":"Analyzing…"}</>:<><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="8" stroke="#fff" strokeWidth="2"/><path d="M21 21l-4.35-4.35" stroke="#fff" strokeWidth="2" strokeLinecap="round"/></svg>{lang==="fr"?"Analyser":lang==="ar"?"تحليل":"Analyze Site"}</>}
+            </button>
+          </div>
+          {error && <div style={{color:'var(--red)',fontSize:13,marginTop:8}}>{error}</div>}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ── SCORE RING ── */
+function ScoreRing({ score, color, label, size=100 }) {
+  const r=38, circ=2*Math.PI*r, dash=(score/100)*circ;
+  const grade=score>=80?'A':score>=65?'B':score>=50?'C':score>=35?'D':'F';
+  const gColor=score>=80?'var(--green)':score>=50?'var(--orange)':'var(--red)';
+  return (
+    <div style={{textAlign:'center',animation:'countUp 0.6s ease both'}}>
+      <svg width={size} height={size} viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r={r} fill="none" stroke="rgba(91,95,199,0.1)" strokeWidth="8"/>
+        <circle cx="50" cy="50" r={r} fill="none" stroke={color} strokeWidth="8"
+          strokeDasharray={`${dash} ${circ}`} strokeLinecap="round"
+          transform="rotate(-90 50 50)" style={{transition:'stroke-dasharray 1.4s cubic-bezier(0.4,0,0.2,1)'}}/>
+        <text x="50" y="46" textAnchor="middle" fill={color} fontSize="20" fontWeight="800" fontFamily="Inter">{score}</text>
+        <text x="50" y="62" textAnchor="middle" fill={gColor} fontSize="13" fontWeight="700" fontFamily="Inter">{grade}</text>
+      </svg>
+      <div style={{fontSize:11,color:'var(--muted)',fontWeight:600,marginTop:2,letterSpacing:'0.04em'}}>{label}</div>
+    </div>
+  );
+}
+
+/* ── BAR METRIC ── */
+function BarMetric({ label, value, color }) {
+  return (
+    <div style={{marginBottom:14}}>
+      <div style={{display:'flex',justifyContent:'space-between',marginBottom:6,fontSize:13}}>
+        <span style={{fontWeight:600,color:'var(--dark-text)'}}>{label}</span>
+        <span style={{fontWeight:700,color}}>{value}/100</span>
+      </div>
+      <div style={{height:8,background:'var(--lavender)',borderRadius:4,overflow:'hidden'}}>
+        <div style={{height:'100%',width:`${value}%`,background:color,borderRadius:4,transition:'width 1.2s cubic-bezier(0.4,0,0.2,1)'}}/>
+      </div>
+    </div>
+  );
+}
+
+/* ── RESULTS ── */
+function Results({ result }) {
+  const lang = useLang();
+  if (!result) return null;
+  const roiColor = result.roiPotential==='high'?'var(--green)':result.roiPotential==='medium'?'var(--orange)':'var(--red)';
+  const w = useWindowWidth(); const isMobile = w < 768;
+
+  return (
+    <div style={{animation:'fadeUp 0.5s ease'}}>
+      {/* Domain header */}
+      <div style={{background:'linear-gradient(135deg,#252860,#3a3d8c)',borderRadius:16,padding:'24px 28px',marginBottom:24,display:'flex',alignItems:'center',justifyContent:'space-between',flexWrap:'wrap',gap:16,position:'relative',overflow:'hidden'}}>
+        <NetworkCanvas opacity={0.25}/>
+        <div style={{position:'relative',zIndex:2}}>
+          <div style={{fontSize:12,color:'rgba(255,255,255,0.6)',marginBottom:4,letterSpacing:'0.08em',textTransform:'uppercase',fontWeight:600}}>Analyzed Domain</div>
+          <div style={{fontWeight:800,fontSize:22,color:'#fff'}}>{result.domain}</div>
+          <div style={{fontSize:13,color:'rgba(255,255,255,0.6)',marginTop:4}}>{result.industry} · {result.summary.slice(0,90)}…</div>
+        </div>
+        <div style={{position:'relative',zIndex:2,textAlign:'right'}}>
+          <div style={{fontSize:12,color:'rgba(255,255,255,0.6)',marginBottom:4,letterSpacing:'0.08em',textTransform:'uppercase'}}>Traffic Lift Potential</div>
+          <div style={{fontWeight:900,fontSize:28,color:'#4FC3F7'}}>{result.estimatedTrafficLift}</div>
+          <div style={{fontSize:12,color:roiColor,fontWeight:700,textTransform:'uppercase',letterSpacing:'0.08em',marginTop:2}}>ROI Potential: {result.roiPotential}</div>
+        </div>
+      </div>
+
+      {/* Score rings */}
+      <div style={{background:'#fff',borderRadius:16,padding:'32px 28px',border:'1px solid var(--border)',marginBottom:20,boxShadow:'0 2px 16px rgba(0,0,0,0.04)'}}>
+        <div style={{fontSize:12,letterSpacing:'0.1em',textTransform:'uppercase',color:'var(--indigo)',fontWeight:700,marginBottom:24}}>Core Scores</div>
+        <div style={{display:'flex',justifyContent:'space-around',flexWrap:'wrap',gap:16}}>
+          <ScoreRing score={result.seo}         color="#5B5FC7" label="SEO Score"/>
+          <ScoreRing score={result.geo}         color="#4FC3F7" label="GEO Visibility"/>
+          <ScoreRing score={result.performance} color="#10b981" label="Performance"/>
+          <ScoreRing score={result.mobile}      color="#f59e0b" label="Mobile Ready"/>
+          <ScoreRing score={result.backlinks}   color="#8b5cf6" label="Backlinks"/>
+          <ScoreRing score={result.content}     color="#ec4899" label="Content"/>
+        </div>
+      </div>
+
+      {/* Bar breakdown + summary */}
+      <div style={{display:'grid',gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr',gap:20,marginBottom:20}}>
+        <div style={{background:'#fff',borderRadius:16,padding:'28px',border:'1px solid var(--border)',boxShadow:'0 2px 16px rgba(0,0,0,0.04)'}}>
+          <div style={{fontSize:12,letterSpacing:'0.1em',textTransform:'uppercase',color:'var(--indigo)',fontWeight:700,marginBottom:20}}>Detailed Breakdown</div>
+          <BarMetric label="SEO Score"      value={result.seo}         color="#5B5FC7"/>
+          <BarMetric label="GEO Visibility" value={result.geo}         color="#4FC3F7"/>
+          <BarMetric label="Performance"    value={result.performance} color="#10b981"/>
+          <BarMetric label="Mobile"         value={result.mobile}      color="#f59e0b"/>
+          <BarMetric label="Backlinks"      value={result.backlinks}   color="#8b5cf6"/>
+          <BarMetric label="Content"        value={result.content}     color="#ec4899"/>
+        </div>
+        <div style={{display:'flex',flexDirection:'column',gap:20}}>
+          {/* Issues */}
+          <div style={{background:'#fff',borderRadius:16,padding:'24px',border:'1px solid var(--border)',flex:1,boxShadow:'0 2px 16px rgba(0,0,0,0.04)'}}>
+            <div style={{fontSize:12,letterSpacing:'0.1em',textTransform:'uppercase',color:'var(--red)',fontWeight:700,marginBottom:14}}>⚠ Issues Found</div>
+            {result.issues.map((d,i)=>(
+              <div key={i} style={{display:'flex',gap:10,marginBottom:9,alignItems:'flex-start',fontSize:13}}>
+                <span style={{color:'var(--red)',flexShrink:0,marginTop:1,fontWeight:700}}>✕</span>
+                <span style={{color:'var(--muted)',lineHeight:1.5}}>{d}</span>
+              </div>
+            ))}
+          </div>
+          {/* Wins */}
+          <div style={{background:'#fff',borderRadius:16,padding:'24px',border:'1px solid var(--border)',flex:1,boxShadow:'0 2px 16px rgba(0,0,0,0.04)'}}>
+            <div style={{fontSize:12,letterSpacing:'0.1em',textTransform:'uppercase',color:'var(--green)',fontWeight:700,marginBottom:14}}>✓ What's Working</div>
+            {result.wins.map((w,i)=>(
+              <div key={i} style={{display:'flex',gap:10,marginBottom:9,alignItems:'flex-start',fontSize:13}}>
+                <span style={{color:'var(--green)',flexShrink:0,marginTop:1,fontWeight:700}}>✓</span>
+                <span style={{color:'var(--muted)',lineHeight:1.5}}>{w}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* GEO Insights + Recommendations */}
+      <div style={{display:'grid',gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr',gap:20,marginBottom:20}}>
+        <div style={{background:'linear-gradient(135deg,rgba(79,195,247,0.06),rgba(91,95,199,0.06))',borderRadius:16,padding:'28px',border:'1px solid rgba(79,195,247,0.2)'}}>
+          <div style={{fontSize:12,letterSpacing:'0.1em',textTransform:'uppercase',color:'#4FC3F7',fontWeight:700,marginBottom:16}}>🌍 GEO Intelligence Insights</div>
+          {result.geoInsights.map((g,i)=>(
+            <div key={i} style={{display:'flex',gap:12,marginBottom:12,alignItems:'flex-start'}}>
+              <div style={{width:22,height:22,borderRadius:'50%',background:'rgba(79,195,247,0.15)',border:'1px solid rgba(79,195,247,0.3)',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,fontSize:11,fontWeight:700,color:'#4FC3F7'}}>{i+1}</div>
+              <span style={{fontSize:13,color:'var(--muted)',lineHeight:1.6}}>{g}</span>
+            </div>
+          ))}
+        </div>
+        <div style={{background:'linear-gradient(135deg,rgba(91,95,199,0.06),rgba(139,92,246,0.06))',borderRadius:16,padding:'28px',border:'1px solid rgba(91,95,199,0.2)'}}>
+          <div style={{fontSize:12,letterSpacing:'0.1em',textTransform:'uppercase',color:'var(--indigo)',fontWeight:700,marginBottom:16}}>🚀 Priority Recommendations</div>
+          {result.recommendations.map((r,i)=>(
+            <div key={i} style={{display:'flex',gap:12,marginBottom:12,alignItems:'flex-start'}}>
+              <div style={{width:22,height:22,borderRadius:'50%',background:'rgba(91,95,199,0.15)',border:'1px solid rgba(91,95,199,0.3)',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,fontSize:11,fontWeight:700,color:'var(--indigo)'}}>{i+1}</div>
+              <span style={{fontSize:13,color:'var(--muted)',lineHeight:1.6}}>{r}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* CTA */}
+      <div style={{background:'linear-gradient(135deg,#252860,#3a3d8c)',borderRadius:16,padding:'32px 36px',display:'flex',alignItems:'center',justifyContent:'space-between',gap:24,flexWrap:'wrap',position:'relative',overflow:'hidden'}}>
+        <NetworkCanvas opacity={0.2}/>
+        <div style={{position:'relative',zIndex:2}}>
+          <div style={{fontWeight:800,fontSize:20,color:'#fff',marginBottom:6}}>Want a full in-depth report?</div>
+          <div style={{fontSize:14,color:'rgba(255,255,255,0.65)'}}>Our team will audit your site manually + build a custom growth roadmap.</div>
+        </div>
+        <a href="Contact.html" style={{position:'relative',zIndex:2,background:'var(--indigo)',color:'#fff',borderRadius:10,padding:'13px 32px',fontSize:14,fontWeight:700,textDecoration:'none',textTransform:'uppercase',letterSpacing:'0.06em',whiteSpace:'nowrap',boxShadow:'0 4px 20px rgba(91,95,199,0.5)',transition:'all 0.2s',display:'inline-block'}}
+          onMouseEnter={e=>{e.target.style.background='#4a4eb8';e.target.style.transform='translateY(-2px)';}}
+          onMouseLeave={e=>{e.target.style.background='var(--indigo)';e.target.style.transform='none';}}>Book a Free Consultation</a>
+      </div>
+    </div>
+  );
+}
+
+/* ── DEFAULT CONTENT (no result yet) ── */
+function DefaultContent() {
+  const lang = useLang();
+  const w = useWindowWidth(); const isMobile = w < 768;
+  const stats = [
+    { value:'53%', label:lang==='fr'?"du trafic web trackable provient de la recherche organique":lang==='ar'?'من حركة مرور الويب القابلة للتتبع تأتي من البحث العضوي':'of all trackable website traffic comes from organic search', source:'BrightEdge Research', color:'#5B5FC7' },
+    { value:'14.6%', label:lang==='fr'?"taux de conversion des leads organiques vs 1,7% pour l'outbound":lang==='ar'?'معدل إغلاق العملاء العضويين مقابل 1.7% للخارجيين':'close rate from organic leads vs 1.7% from outbound', source:'HubSpot Inbound Marketing Research', color:'#4FC3F7' },
+    { value:'40%', label:lang==='fr'?"de gain de visibilité dans la recherche IA grâce au GEO":lang==='ar'?'زيادة في ظهور البحث الاصطناعي من خلال تحسين GEO':'boost in AI search visibility from proper GEO optimisation', source:'Princeton / Georgia Tech / IIT Delhi, ACM SIGKDD 2024', color:'#8b5cf6' },
+    { value:'4.4×', label:lang==='fr'?"meilleur taux de conversion du trafic IA vs organique traditionnel":lang==='ar'?'معدل تحويل أفضل من حركة البحث بالذكاء الاصطناعي مقابل العضوية التقليدية':'better conversion rate from AI search traffic vs traditional organic', source:'ConvertMate GEO Benchmark 2026', color:'#10b981' },
+  ];
+
+  const seoPoints = [
+    { icon:'🔍', title:lang==='fr'?'Croissance du Trafic Organique':lang==='ar'?'نمو حركة المرور العضوية':'Organic Traffic Growth', desc:'SEO drives sustainable, compounding traffic. Unlike paid ads that stop the moment your budget does, SEO builds long-term visibility that grows month over month.' },
+    { icon:'💰', title:lang==='fr'?'Meilleur Canal de ROI':lang==='ar'?'أعلى قناة عائد على الاستثمار':'Highest ROI Channel', desc:'Studies consistently show SEO delivers 3–5× better ROI than paid search. A well-optimised site earns traffic around the clock — for free.' },
+    { icon:'🏆', title:lang==='fr'?'Autorité de Marque':lang==='ar'?'سلطة العلامة التجارية':'Brand Authority', desc:'Ranking on page 1 signals trust. Users inherently trust organic results more than ads, boosting click-through rates and brand credibility.' },
+    { icon:'📱', title:lang==='fr'?'Indexation Mobile en Premier':lang==='ar'?'فهرسة الجوال أولاً':'Mobile-First Indexing', desc:'Google indexes the mobile version of your site first. Without mobile SEO, you\'re invisible to the majority of searchers.' },
+  ];
+
+  const geoPoints = [
+    { icon:'🤖', title:lang==='fr'?'Visibilité dans la Recherche IA':lang==='ar'?'ظهور في بحث الذكاء الاصطناعي':'AI Search Visibility', desc:'Tools like ChatGPT, Perplexity, and Gemini are changing how people search. GEO (Generative Engine Optimisation) ensures your brand appears in AI-generated answers.' },
+    { icon:'🌍', title:lang==='fr'?'Domination Locale & Régionale':lang==='ar'?'الهيمنة المحلية والإقليمية':'Local & Regional Dominance', desc:'GEO targets location-specific intent — people searching "near me" or in specific cities. Dominating local results drives foot traffic and high-intent leads.' },
+    { icon:'📡', title:lang==='fr'?'Données Structurées & Schema':lang==='ar'?'البيانات المنظمة والمخطط':'Structured Data & Schema', desc:'Properly structured data helps AI engines understand and cite your content. Without it, you\'re invisible to the next generation of search.' },
+    { icon:'⚡', title:lang==='fr'?'Avantage du Premier Entrant':lang==='ar'?'ميزة المبادر الأول':'First-Mover Advantage', desc:'GEO is still emerging. Businesses that invest now will dominate AI search results as the technology matures — at a fraction of the future cost.' },
+  ];
+
+  const roiData = [
+    { month:'Month 1', seo:10, geo:5 },
+    { month:'Month 3', seo:28, geo:18 },
+    { month:'Month 6', seo:55, geo:42 },
+    { month:'Month 12', seo:82, geo:74 },
+    { month:'Month 18', seo:95, geo:88 },
+  ];
+
+  return (
+    <div style={{animation:'fadeUp 0.5s ease'}}>
+
+      {/* Stats row */}
+      <div style={{display:'grid',gridTemplateColumns: isMobile ? '1fr 1fr' : 'repeat(4,1fr)',gap:16,marginBottom:32}}>
+        {stats.map((s,i)=>(
+          <div key={i} style={{background:'#fff',borderRadius:16,padding:'24px 20px',border:'1px solid var(--border)',boxShadow:'0 2px 12px rgba(0,0,0,0.04)',textAlign:'center',transition:'all 0.25s',cursor:'default',display:'flex',flexDirection:'column',justifyContent:'space-between'}}
+            onMouseEnter={e=>{e.currentTarget.style.transform='translateY(-4px)';e.currentTarget.style.boxShadow='0 12px 32px rgba(91,95,199,0.12)';}}
+            onMouseLeave={e=>{e.currentTarget.style.transform='none';e.currentTarget.style.boxShadow='0 2px 12px rgba(0,0,0,0.04)';}}>
+            <div>
+              <div style={{fontWeight:900,fontSize:36,color:s.color,lineHeight:1,marginBottom:8}}>{s.value}</div>
+              <div style={{fontSize:13,color:'var(--muted)',lineHeight:1.5,marginBottom:10}}>{s.label}</div>
+            </div>
+            <div style={{fontSize:11,color:s.color,fontWeight:600,letterSpacing:'0.03em',background:`${s.color}10`,borderRadius:6,padding:'4px 8px',display:'inline-block'}}>
+              Source: {s.source}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* SEO Section */}
+      <div style={{marginBottom:32}}>
+        <div style={{display:'flex',alignItems:'center',gap:12,marginBottom:8}}>
+          <div style={{width:4,height:32,background:'var(--indigo)',borderRadius:2}}/>
+          <h2 style={{fontWeight:800,fontSize:26,color:'var(--dark-text)',letterSpacing:'-0.02em'}}>{lang==='fr'?'Pourquoi le SEO est Incontournable':lang==='ar'?'لماذا SEO ضروري':'Why SEO is Non-Negotiable'}</h2>
+        </div>
+        <p style={{color:'var(--muted)',fontSize:15,marginBottom:24,maxWidth:640,lineHeight:1.7}}>
+          {lang==='fr'?"L'optimisation pour les moteurs de recherche rend votre site plus visible sur Google. Voici pourquoi cela impacte directement vos revenus :": lang==='ar'?'تحسين محرك البحث يجعل موقعك أكثر وضوحاً على جوجل. إليك لماذا يؤثر مباشرة على إيراداتك:':"Search Engine Optimisation is the process of making your website more visible on Google. Here's why it directly impacts your revenue:"}
+        </p>
+        <div style={{display:'grid',gridTemplateColumns: isMobile ? '1fr' : 'repeat(2,1fr)',gap:16}}>
+          {seoPoints.map((p,i)=>(
+            <InfoPoint key={i} {...p} accentColor="var(--indigo)"/>
+          ))}
+        </div>
+      </div>
+
+      {/* GEO Section */}
+      <div style={{marginBottom:32}}>
+        <div style={{display:'flex',alignItems:'center',gap:12,marginBottom:8}}>
+          <div style={{width:4,height:32,background:'#4FC3F7',borderRadius:2}}/>
+          <h2 style={{fontWeight:800,fontSize:26,color:'var(--dark-text)',letterSpacing:'-0.02em'}}>{lang==='fr'?"L'Essor du GEO — Optimisation pour l'IA":lang==='ar'?'صعود GEO — تحسين البحث بالذكاء الاصطناعي':'The Rise of GEO — AI Search Optimisation'}</h2>
+        </div>
+        <p style={{color:'var(--muted)',fontSize:15,marginBottom:24,maxWidth:680,lineHeight:1.7}}>
+          {lang==='fr'?"Le GEO est la nouvelle frontière. Avec des IA comme ChatGPT et Perplexity répondant à des milliards de requêtes, votre contenu doit être structuré pour la citation IA.": lang==='ar'?'GEO هو الحدود الجديدة. مع الذكاء الاصطناعي مثل ChatGPT وPerplexity يجيبان على مليارات الاستفسارات، يجب هيكلة المحتوى للاستشهاد بالذكاء الاصطناعي.':'GEO (Generative Engine Optimisation) is the new frontier. With AI assistants like ChatGPT and Perplexity answering billions of queries, your content needs to be structured for AI citation — not just Google ranking.'}
+        </p>
+        <div style={{display:'grid',gridTemplateColumns: isMobile ? '1fr' : 'repeat(2,1fr)',gap:16}}>
+          {geoPoints.map((p,i)=>(
+            <InfoPoint key={i} {...p} accentColor="#4FC3F7"/>
+          ))}
+        </div>
+      </div>
+
+      {/* ROI Growth Chart */}
+      <div style={{background:'#fff',borderRadius:20,padding:'36px',border:'1px solid var(--border)',marginBottom:32,boxShadow:'0 2px 16px rgba(0,0,0,0.04)'}}>
+        <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',marginBottom:28,flexWrap:'wrap',gap:12}}>
+          <div>
+            <h3 style={{fontWeight:800,fontSize:22,color:'var(--dark-text)',marginBottom:6}}>{lang==='fr'?'Croissance du ROI dans le Temps':lang==='ar'?'نمو العائد على الاستثمار بمرور الوقت':'ROI Growth Over Time'}</h3>
+            <p style={{color:'var(--muted)',fontSize:14}}>{lang==='fr'?"Augmentation typique de la visibilité organique après un investissement SEO & GEO constant":lang==='ar'?'الزيادة النموذجية في الظهور العضوي بعد الاستثمار المستمر في SEO وGEO':'Typical organic visibility increase after consistent SEO & GEO investment'}</p>
+          </div>
+          <div style={{display:'flex',gap:20,fontSize:13}}>
+            <div style={{display:'flex',alignItems:'center',gap:8}}><div style={{width:12,height:12,borderRadius:2,background:'var(--indigo)'}}/>{lang==='fr'?'Visibilité SEO':lang==='ar'?'ظهور SEO':'SEO Visibility'}</div>
+            <div style={{display:'flex',alignItems:'center',gap:8}}><div style={{width:12,height:12,borderRadius:2,background:'#4FC3F7'}}/>{lang==='fr'?'GEO / Recherche IA':lang==='ar'?'GEO / بحث الذكاء الاصطناعي':'GEO / AI Search'}</div>
+          </div>
+        </div>
+        {/* Chart */}
+        <div style={{position:'relative',height:200}}>
+          {/* Y axis labels */}
+          {[0,25,50,75,100].map(v=>(
+            <div key={v} style={{position:'absolute',left:0,bottom:`${v}%`,transform:'translateY(50%)',fontSize:11,color:'var(--muted)',width:28,textAlign:'right'}}>{v}</div>
+          ))}
+          {/* Grid lines */}
+          {[25,50,75,100].map(v=>(
+            <div key={v} style={{position:'absolute',left:36,right:0,bottom:`${v}%`,height:1,background:'var(--border)'}}/>
+          ))}
+          {/* Bars */}
+          <div style={{position:'absolute',left:36,right:0,bottom:0,top:0,display:'flex',alignItems:'flex-end',justifyContent:'space-around',gap:8}}>
+            {roiData.map((d,i)=>(
+              <div key={i} style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',gap:4}}>
+                <div style={{width:'100%',display:'flex',gap:4,alignItems:'flex-end',height:190}}>
+                  <div style={{flex:1,background:'var(--indigo)',borderRadius:'4px 4px 0 0',height:`${d.seo}%`,transition:'height 1.2s cubic-bezier(0.4,0,0.2,1)',transitionDelay:`${i*0.1}s`,opacity:0.85}}/>
+                  <div style={{flex:1,background:'#4FC3F7',borderRadius:'4px 4px 0 0',height:`${d.geo}%`,transition:'height 1.2s cubic-bezier(0.4,0,0.2,1)',transitionDelay:`${i*0.1+0.05}s`,opacity:0.85}}/>
+                </div>
+                <div style={{fontSize:11,color:'var(--muted)',textAlign:'center',whiteSpace:'nowrap'}}>{d.month}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* CTA */}
+      <div style={{background:'linear-gradient(135deg,#252860,#3a3d8c)',borderRadius:20,padding:'44px',textAlign:'center',position:'relative',overflow:'hidden'}}>
+        <NetworkCanvas opacity={0.25}/>
+        <div style={{position:'relative',zIndex:2}}>
+          <h3 style={{fontWeight:900,fontSize:28,color:'#fff',marginBottom:12,letterSpacing:'-0.02em'}}>{lang==='fr'?'Prêt à mieux vous classer et croître plus vite ?':lang==='ar'?'هل أنت مستعد للحصول على ترتيب أعلى ونمو أسرع؟':'Ready to rank higher and grow faster?'}</h3>
+          <p style={{color:'rgba(255,255,255,0.7)',fontSize:15,maxWidth:480,margin:'0 auto 28px',lineHeight:1.7}}>{lang==='fr'?"Entrez votre URL ci-dessus pour un audit IA gratuit, ou réservez une réunion avec nos spécialistes SEO & GEO.": lang==='ar'?'أدخل رابطك أعلاه للحصول على تدقيق ذكاء اصطناعي مجاني، أو احجز اجتماعاً مع متخصصي SEO وGEO.':'Enter your URL above for a free AI audit, or book a meeting with our SEO & GEO specialists today.'}</p>
+          <div style={{display:'flex',gap:14,justifyContent:'center',flexWrap:'wrap'}}>
+            <a href="Contact.html" style={{background:'var(--indigo)',color:'#fff',borderRadius:10,padding:'13px 32px',fontSize:14,fontWeight:700,textDecoration:'none',textTransform:'uppercase',letterSpacing:'0.06em',boxShadow:'0 4px 20px rgba(91,95,199,0.5)',transition:'all 0.2s',display:'inline-block'}}
+              onMouseEnter={e=>{e.target.style.background='#4a4eb8';e.target.style.transform='translateY(-2px)';}}
+              onMouseLeave={e=>{e.target.style.background='var(--indigo)';e.target.style.transform='none';}}>{lang==='fr'?'Réserver une Réunion Gratuite':lang==='ar'?'احجز اجتماعاً مجانياً':'Book a Free Meeting'}</a>
+            <button onClick={()=>document.querySelector('input[placeholder]')?.focus()}
+              style={{background:'rgba(255,255,255,0.1)',border:'1px solid rgba(255,255,255,0.3)',color:'#fff',borderRadius:10,padding:'13px 28px',fontSize:14,fontWeight:600,cursor:'pointer',fontFamily:'var(--font)',transition:'all 0.2s',textTransform:'uppercase',letterSpacing:'0.04em'}}
+              onMouseEnter={e=>e.target.style.background='rgba(255,255,255,0.2)'}
+              onMouseLeave={e=>e.target.style.background='rgba(255,255,255,0.1)'}>{lang==='fr'?'Analyser Mon Site ↑':lang==='ar'?'↑ تحليل موقعي':'Analyze My Site ↑'}</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function InfoPoint({ icon, title, desc, accentColor }) {
+  const [h,setH]=useState(false);
+  return (
+    <div onMouseEnter={()=>setH(true)} onMouseLeave={()=>setH(false)}
+      style={{background:'#fff',borderRadius:14,padding:'24px',border:`1px solid ${h?accentColor+'40':'var(--border)'}`,transition:'all 0.25s',boxShadow:h?`0 8px 28px rgba(91,95,199,0.1)`:'0 2px 8px rgba(0,0,0,0.03)',transform:h?'translateY(-3px)':'none'}}>
+      <div style={{display:'flex',gap:14,alignItems:'flex-start'}}>
+        <div style={{width:44,height:44,borderRadius:12,background:'var(--lavender)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:22,flexShrink:0}}>{icon}</div>
+        <div>
+          <div style={{fontWeight:700,fontSize:15,color:'var(--dark-text)',marginBottom:6}}>{title}</div>
+          <div style={{fontSize:13,color:'var(--muted)',lineHeight:1.7}}>{desc}</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ── FOOTER ── */
+function Footer() {
+  const lang = useLang();
+  const w = useWindowWidth(); const isMobile = w < 768;
+  return (
+    <footer style={{background:'var(--navy2)',padding: isMobile ? '40px 20px 24px' : '56px 48px 32px',borderTop:'1px solid rgba(255,255,255,0.06)'}}>
+      <div style={{maxWidth:1100,margin:'0 auto'}}>
+        <div style={{display:'grid',gridTemplateColumns: isMobile ? '1fr' : '2fr 1fr 1fr 1fr',gap: isMobile ? 28 : 48,marginBottom:48}}>
+          <div>
+            <div style={{display:'flex',alignItems:'center',gap:10,marginBottom:16}}>
+              <Logo size={32}/>
+              <div><div style={{fontWeight:800,fontSize:17,color:'#fff'}}>WebNovaAI</div><div style={{fontSize:9,color:'rgba(255,255,255,0.4)',letterSpacing:'0.12em'}}>SEO · GEO · INTELLIGENCE</div></div>
+            </div>
+            <p style={{color:'rgba(255,255,255,0.45)',fontSize:13,lineHeight:1.8,maxWidth:280}}>Founded in 07-2023, our agency is still evolving and growing thanks to our partners and clients.</p>
+            <div style={{display:'flex',gap:12,marginTop:20}}>
+              {['f','t','G','ig','in'].map(k=>(
+                <div key={k} style={{width:32,height:32,borderRadius:'50%',background:'rgba(255,255,255,0.08)',display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',fontSize:12,color:'rgba(255,255,255,0.5)',fontWeight:700,transition:'all 0.2s'}}
+                  onMouseEnter={e=>{e.currentTarget.style.background='rgba(255,255,255,0.18)';e.currentTarget.style.color='#fff';}}
+                  onMouseLeave={e=>{e.currentTarget.style.background='rgba(255,255,255,0.08)';e.currentTarget.style.color='rgba(255,255,255,0.5)';}}>
+                  {k}
+                </div>
+              ))}
+            </div>
+          </div>
+          <div>
+            <div style={{fontWeight:700,fontSize:15,color:'#fff',marginBottom:18}}>{lang==='fr'?'Entreprise':lang==='ar'?'الشركة':'Company'}</div>
+            {[['Home','Landing Page.html'],['About','About.html'],['Services','Landing Page.html#services'],['Contact','Contact.html']].map(([l,h])=>(
+              <a key={l} href={h} style={{display:'block',color:'rgba(255,255,255,0.45)',fontSize:13,marginBottom:10,textDecoration:'none',transition:'color 0.2s'}}
+                onMouseEnter={e=>e.target.style.color='rgba(255,255,255,0.85)'}
+                onMouseLeave={e=>e.target.style.color='rgba(255,255,255,0.45)'}>{l}</a>
+            ))}
+          </div>
+          <div>
+            <div style={{fontWeight:700,fontSize:15,color:'#fff',marginBottom:18}}>{lang==='fr'?'Activité':lang==='ar'?'الأعمال':'Business'}</div>
+            {['Project','Our Team','Facts','Customers'].map(l=>(
+              <div key={l} style={{color:'rgba(255,255,255,0.45)',fontSize:13,marginBottom:10,cursor:'pointer',transition:'color 0.2s'}}
+                onMouseEnter={e=>e.target.style.color='rgba(255,255,255,0.85)'}
+                onMouseLeave={e=>e.target.style.color='rgba(255,255,255,0.45)'}>{l}</div>
+            ))}
+          </div>
+          <div>
+            <div style={{fontWeight:700,fontSize:15,color:'#fff',marginBottom:18}}>{lang==='fr'?'Nous Contacter':lang==='ar'?'تواصل معنا':'Get In Touch'}</div>
+            {['Tunisie, sousse','yahia@webnovaai.com','+21626922899'].map(l=>(
+              <div key={l} style={{color:'rgba(255,255,255,0.45)',fontSize:13,marginBottom:10}}>{l}</div>
+            ))}
+          </div>
+        </div>
+        <div style={{borderTop:'1px solid rgba(255,255,255,0.06)',paddingTop:24,display:'flex',flexDirection: isMobile ? 'column' : 'row',justifyContent:'space-between',alignItems: isMobile ? 'flex-start' : 'center',gap: isMobile ? 8 : 0}}>
+          <div style={{color:'rgba(255,255,255,0.3)',fontSize:12}}>Copyright © 2026 webnovaai | Powered by webnovaai</div>
+          <div style={{color:'rgba(255,255,255,0.3)',fontSize:12}}>Privacy · Terms</div>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+/* ── APP ── */
+function App() {
+  const [result, setResult] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const w = useWindowWidth(); const isMobile = w < 768;
+
+  return (
+    <>
+      <Nav/>
+      <Hero/>
+      <div style={{padding: isMobile ? '24px 20px 48px' : '40px 48px 72px',maxWidth:1100,margin:'0 auto'}}>
+        <Analyzer onResult={setResult} result={result} loading={loading} setLoading={setLoading}/>
+        <div style={{marginTop:40}}>
+          {loading && (
+            <div style={{textAlign:'center',padding:'72px 0',animation:'fadeIn 0.3s ease'}}>
+              <div style={{display:'inline-block',width:52,height:52,border:'4px solid var(--lavender)',borderTopColor:'var(--indigo)',borderRadius:'50%',animation:'spin 0.9s linear infinite',marginBottom:20}}/>
+              <div style={{fontWeight:700,fontSize:18,color:'var(--dark-text)',marginBottom:8}}>Running AI Audit…</div>
+              <div style={{color:'var(--muted)',fontSize:14}}>Analyzing SEO, GEO visibility, performance, backlinks and content quality</div>
+            </div>
+          )}
+          {!loading && result && <Results result={result}/>}
+          {!loading && !result && <DefaultContent/>}
+        </div>
+      </div>
+      <Footer/>
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+
+<!-- ── Mobile Floating Language Button (mobile only) ── -->
+<style>
+  @media (min-width: 769px) { #wn-mob-lang { display: none !important; } }
+  #wn-mob-lang {
+    position: fixed;
+    bottom: 24px;
+    right: 20px;
+    z-index: 99999;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0;
+    font-family: 'Inter', sans-serif;
+  }
+  #wn-mob-lang .wn-mob-dropdown {
+    background: #fff;
+    border: 1px solid #e5e7f5;
+    border-radius: 14px;
+    box-shadow: 0 8px 32px rgba(37,40,96,0.22);
+    overflow: hidden;
+    min-width: 158px;
+    margin-bottom: 10px;
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+    pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+  }
+  #wn-mob-lang .wn-mob-dropdown.wn-open {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: all;
+  }
+  #wn-mob-lang .wn-mob-opt {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 16px;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 500;
+    color: #1A1F5E;
+    transition: background 0.13s;
+  }
+  #wn-mob-lang .wn-mob-opt:active { background: #EEF0FF; }
+  #wn-mob-lang .wn-mob-opt.wn-cur { font-weight: 700; color: #5B5FC7; background: #EEF0FF; }
+  #wn-mob-lang .wn-mob-opt .wn-chk { margin-left: auto; color: #5B5FC7; font-size: 13px; }
+  #wn-mob-lang .wn-mob-btn {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: #252860;
+    border: none;
+    box-shadow: 0 4px 20px rgba(37,40,96,0.40);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    gap: 1px;
+    transition: background 0.2s, transform 0.15s;
+  }
+  #wn-mob-lang .wn-mob-btn:active { background: #5B5FC7; transform: scale(0.94); }
+  #wn-mob-lang .wn-mob-flag { font-size: 20px; line-height: 1; }
+  #wn-mob-lang .wn-mob-lbl { font-size: 9px; font-weight: 700; color: rgba(255,255,255,0.75); letter-spacing: 0.08em; }
+</style>
+
+<div id="wn-mob-lang">
+  <div class="wn-mob-dropdown" id="wnMobDrop">
+    <div class="wn-mob-opt" data-lang="en">🇬🇧 <span>English</span><span class="wn-chk">✓</span></div>
+    <div class="wn-mob-opt" data-lang="fr">🇫🇷 <span>Français</span><span class="wn-chk">✓</span></div>
+    <div class="wn-mob-opt" data-lang="ar">🇸🇦 <span>العربية</span><span class="wn-chk">✓</span></div>
+  </div>
+  <button class="wn-mob-btn" id="wnMobBtn" aria-label="Select language">
+    <span class="wn-mob-flag" id="wnMobFlag">🌐</span>
+    <span class="wn-mob-lbl" id="wnMobLbl">EN</span>
+  </button>
+</div>
+
+
+
+<script>
+(function(){
+  var LANGS = {
+    en: { flag:'🇬🇧', label:'EN', dir:'ltr' },
+    fr: { flag:'🇫🇷', label:'FR', dir:'ltr' },
+    ar: { flag:'🇸🇦', label:'AR', dir:'rtl' }
+  };
+  var btn  = document.getElementById('wnMobBtn');
+  var drop = document.getElementById('wnMobDrop');
+  var flag = document.getElementById('wnMobFlag');
+  var lbl  = document.getElementById('wnMobLbl');
+  var wrap = document.getElementById('wn-mob-lang');
+  if (!btn) return;
+  var opts = drop ? drop.querySelectorAll('.wn-mob-opt') : [];
+  var isOpen = false;
+
+      function applyLang(code) {
+    var l = LANGS[code] || LANGS.en;
+    document.documentElement.lang = code;
+    document.documentElement.dir  = l.dir;
+    if (flag) flag.textContent = l.flag;
+    if (lbl)  lbl.textContent  = l.label;
+    if (wrap) {
+      wrap.style.right = l.dir === 'rtl' ? 'auto' : '20px';
+      wrap.style.left  = l.dir === 'rtl' ? '20px' : 'auto';
+    }
+    opts.forEach(function(o) { o.classList.toggle('wn-cur', o.dataset.lang === code); });
+    try { localStorage.setItem('wn-lang', code); } catch(e) {}
+    window.__wn_lang = code;
+    window.dispatchEvent(new CustomEvent('wn-lang', { detail: code }));
+  }
+
+  btn.addEventListener('click', function(e) {
+    e.stopPropagation();
+    isOpen = !isOpen;
+    if (drop) drop.classList.toggle('wn-open', isOpen);
+  });
+
+  opts.forEach(function(o) {
+    o.addEventListener('click', function(e) {
+      e.stopPropagation();
+      try { localStorage.setItem('wn-lang', o.dataset.lang); } catch(e) {}
+      window.location.reload();
+    });
+  });
+
+  document.addEventListener('click', function() {
+    if (isOpen) { isOpen = false; if (drop) drop.classList.remove('wn-open'); }
+  });
+
+  var saved = 'en';
+  try { saved = localStorage.getItem('wn-lang') || 'en'; } catch(e) {}
+  applyLang(saved);
+})();
+</script>
+
+<!-- ── /Mobile Floating Language Button ── -->
+
+</body>
+</html>

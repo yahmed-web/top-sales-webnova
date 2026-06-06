@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Solutions – WebNovaAI</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Arabic:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<style>
+
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --navy:#252860;--navy2:#1c1f4e;--indigo:#5B5FC7;--cyan:#4FC3F7;
+    --lavender:#EEF0FF;--white:#fff;--offwhite:#F7F8FF;
+    --dark-text:#1A1F5E;--muted:#6b7280;--border:#e5e7f5;
+    --font:'Inter',sans-serif;
+  }
+  html{scroll-behavior:smooth}
+  html[lang='ar'] body{font-family:'Noto Sans Arabic','Inter',sans-serif;}
+  body{font-family:var(--font);background:var(--offwhite);color:var(--dark-text);overflow-x:hidden}
+  ::-webkit-scrollbar{width:4px}
+  ::-webkit-scrollbar-track{background:var(--lavender)}
+  ::-webkit-scrollbar-thumb{background:var(--indigo);border-radius:2px}
+
+  @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.5)}}
+  @keyframes flowDot{0%{stroke-dashoffset:200}100%{stroke-dashoffset:0}}
+  @keyframes nodeGlow{0%,100%{box-shadow:0 0 0 0 rgba(91,95,199,0)}50%{box-shadow:0 0 16px 4px rgba(91,95,199,0.35)}}
+  @keyframes slideIn{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
+  @keyframes shimmer{0%{background-position:-400px 0}100%{background-position:400px 0}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useRef, useCallback } = React;
+
+/* ── i18n engine ── */
+function useLang() {
+  const [lang, setLang] = useState(() => {
+    try { return window.__wn_lang || localStorage.getItem('wn-lang') || 'en'; } catch(e) { return 'en'; }
+  });
+  useEffect(() => {
+    const h = e => setLang(e.detail);
+    window.addEventListener('wn-lang', h);
+    return () => window.removeEventListener('wn-lang', h);
+  }, []);
+  return lang;
+}
+function __changeLang(code) {
+  try { localStorage.setItem('wn-lang', code); } catch(e) {}
+  window.location.reload();
+}
+/* ── /i18n engine ── */
+
+
+function useWindowWidth() {
+  const [w, setW] = useState(window.innerWidth);
+  useEffect(() => { const fn = () => setW(window.innerWidth); window.addEventListener('resize', fn); return () => window.removeEventListener('resize', fn); }, []);
+  return w;
+}
+
+/* ── DATA ── */
+const SOLUTIONS = [
+  {
+    id: 'email-automation',
+    num: '01',
+    label: 'AUTOMATED WORKFLOWS\nFOR LEAD GENERATION',
+    title: 'AI-powered Email Automation',
+    tagline: 'Stop wasting time on repetitive tasks and debugging errors.',
+    description: 'We create the best Lead Generation solution that copes with your workload and budget. With few clicks you\'ll be able to generate an automated sourcing workflow and extract your client pipeline by just choosing the type of activity on your excel sheet.',
+    bullets: [
+      'Auto-source leads from LinkedIn, Apollo & more',
+      'Personalised outreach emails at scale',
+      'Excel-driven campaign launcher — no code needed',
+      'Real-time inbox monitoring & reply routing',
+    ],
+    color: '#5B5FC7',
+    accentLight: '#EEF0FF',
+    nodes: [
+      { id:'trigger', label:'Schedule\nTrigger', icon:'⏰', x:6, y:50 },
+      { id:'fetch', label:'Fetch\nLeads', icon:'📋', x:20, y:50 },
+      { id:'filter', label:'Filter\nList', icon:'🔍', x:34, y:50 },
+      { id:'enrich', label:'Enrich\nData', icon:'✨', x:48, y:50 },
+      { id:'compose', label:'AI\nCompose', icon:'🤖', x:62, y:50 },
+      { id:'send', label:'Send\nEmail', icon:'📧', x:76, y:50 },
+      { id:'track', label:'Track\n& Log', icon:'📊', x:90, y:50 },
+    ],
+    edges:[['trigger','fetch'],['fetch','filter'],['filter','enrich'],['enrich','compose'],['compose','send'],['send','track']],
+  },
+  {
+    id: 'rag-workflow',
+    num: '02',
+    label: 'RETRIEVAL-AUGMENTED\nGENERATION WORKFLOW.',
+    title: 'Retrieval-Augmented Generation Workflow',
+    tagline: 'Automated workflows designed for efficiently sending follow-up emails.',
+    description: 'Automate client communication with an intelligent RAG pipeline. Your AI assistant retrieves the right documents, generates contextually accurate replies, and keeps every thread moving — without human intervention.',
+    bullets: [
+      'Get rid of dealing with repetitive questions',
+      'Follow up with passive clients via reminders & offers',
+      'Scheduled triggers to re-engage cold contacts',
+      'OpenAI-powered contextual reply generation',
+    ],
+    color: '#4FC3F7',
+    accentLight: '#e8f8ff',
+    nodes: [
+      { id:'email-in', label:'Email\nReceived', icon:'📨', x:6, y:50 },
+      { id:'extract', label:'Extract\nQuestion', icon:'✏️', x:20, y:50 },
+      { id:'faq', label:'Get FAQ\nDoc', icon:'📄', x:34, y:25 },
+      { id:'terms', label:'Get T&C\nDoc', icon:'📄', x:34, y:75 },
+      { id:'combine', label:'Combine\nDocs', icon:'🗂️', x:48, y:50 },
+      { id:'generate', label:'Generate\nResponse', icon:'🤖', x:62, y:50 },
+      { id:'check', label:'Check New\nQuestion', icon:'🔀', x:76, y:50 },
+      { id:'prepare', label:'Prepare\nReply', icon:'✏️', x:88, y:25 },
+      { id:'email-out', label:'Send\nReply', icon:'📧', x:88, y:75 },
+    ],
+    edges:[['email-in','extract'],['extract','faq'],['extract','terms'],['faq','combine'],['terms','combine'],['combine','generate'],['generate','check'],['check','prepare'],['check','email-out']],
+  },
+  {
+    id: 'book-meeting',
+    num: '03',
+    label: 'BOOK A MEETING FOR\nMORE AI DATA DRIVEN-\nSOLUTION.',
+    title: 'Custom AI Data-Driven Solutions',
+    tagline: 'Need something tailored? Let\'s build it together.',
+    description: 'Every business has unique challenges. Our team combines deep AI expertise with hands-on automation experience to design bespoke data pipelines, intelligent agents, and workflow systems that integrate seamlessly with your existing tools.',
+    bullets: [
+      'Custom AI agent design & deployment',
+      'Data pipeline architecture (ETL + enrichment)',
+      'CRM & third-party API integrations',
+      'Ongoing monitoring, optimisation & support',
+    ],
+    color: '#10b981',
+    accentLight: '#ecfdf5',
+    nodes: [
+      { id:'discovery', label:'Discovery\nCall', icon:'📞', x:10, y:50 },
+      { id:'audit', label:'Workflow\nAudit', icon:'🔎', x:25, y:50 },
+      { id:'design', label:'AI\nDesign', icon:'🎨', x:40, y:50 },
+      { id:'build', label:'Build &\nTest', icon:'⚙️', x:55, y:50 },
+      { id:'deploy', label:'Deploy\nLive', icon:'🚀', x:70, y:50 },
+      { id:'monitor', label:'Monitor\n& Scale', icon:'📈', x:85, y:50 },
+    ],
+    edges:[['discovery','audit'],['audit','design'],['design','build'],['build','deploy'],['deploy','monitor']],
+  },
+];
+
+/* ── LOGO ── */
+function Logo({ size=34 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 48 48" fill="none">
+      <polygon points="24,4 42,14 42,34 24,44 6,34 6,14" stroke="#fff" strokeWidth="2" fill="none" opacity="0.9"/>
+      <circle cx="24" cy="24" r="4" fill="#fff"/>
+      {[[24,4],[42,14],[42,34],[24,44],[6,34],[6,14]].map(([x,y],i)=>(
+        <circle key={i} cx={x} cy={y} r="3" fill="#fff" opacity="0.8"/>
+      ))}
+      {[[24,24,24,7],[24,24,39,16],[24,24,39,32],[24,24,24,41],[24,24,9,32],[24,24,9,16]].map(([x1,y1,x2,y2],i)=>(
+        <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#fff" strokeWidth="1.2" opacity="0.5"/>
+      ))}
+    </svg>
+  );
+}
+
+/* ── ANIMATED NETWORK BACKGROUND ── */
+function NetworkCanvas() {
+  const ref = useRef(null);
+  useEffect(() => {
+    const canvas = ref.current; if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    let raf, W, H, nodes;
+    function resize() { W=canvas.width=canvas.offsetWidth; H=canvas.height=canvas.offsetHeight; init(); }
+    function init() { nodes=Array.from({length:30},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,r:Math.random()*1.5+0.8,pulse:Math.random()*Math.PI*2})); }
+    function draw() {
+      ctx.clearRect(0,0,W,H);
+      for(let i=0;i<nodes.length;i++) for(let j=i+1;j<nodes.length;j++){const dx=nodes[i].x-nodes[j].x,dy=nodes[i].y-nodes[j].y,d=Math.sqrt(dx*dx+dy*dy);if(d<120){ctx.strokeStyle=`rgba(255,255,255,${(1-d/120)*.18})`;ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(nodes[i].x,nodes[i].y);ctx.lineTo(nodes[j].x,nodes[j].y);ctx.stroke();}}
+      nodes.forEach(n=>{n.pulse+=.018;ctx.fillStyle=`rgba(255,255,255,${.3+Math.sin(n.pulse)*.18})`;ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,Math.PI*2);ctx.fill();n.x+=n.vx;n.y+=n.vy;if(n.x<0||n.x>W)n.vx*=-1;if(n.y<0||n.y>H)n.vy*=-1;});
+      raf=requestAnimationFrame(draw);
+    }
+    resize(); draw(); window.addEventListener('resize',resize);
+    return()=>{cancelAnimationFrame(raf);window.removeEventListener('resize',resize);};
+  },[]);
+  return <canvas ref={ref} style={{position:'absolute',inset:0,width:'100%',height:'100%',opacity:.4}}/>;
+}
+
+/* ── NAV ── */
+function LangSwitcher() {
+  const [open, setOpen] = useState(false);
+  const lang = useLang();
+  const ref = React.useRef(null);
+  const LANGS = [
+    { code:'en', flag:'🇬🇧', label:'EN', name:'English' },
+    { code:'fr', flag:'🇫🇷', label:'FR', name:'Français' },
+    { code:'ar', flag:'🇸🇦', label:'AR', name:'العربية' },
+  ];
+  const cur = LANGS.find(l => l.code === lang) || LANGS[0];
+
+  useEffect(() => {
+    function onOutside(e) {
+      if (ref.current && !ref.current.contains(e.target)) setOpen(false);
+    }
+    document.addEventListener('mousedown', onOutside);
+    return () => document.removeEventListener('mousedown', onOutside);
+  }, []);
+
+  return (
+    <div ref={ref} style={{position:'relative'}}>
+      <button onClick={e => { e.stopPropagation(); setOpen(o => !o); }}
+        style={{display:'flex',alignItems:'center',gap:6,background:'rgba(255,255,255,0.13)',color:'#fff',border:'1px solid rgba(255,255,255,0.22)',borderRadius:open?'8px 8px 0 0':'8px',padding:'7px 14px',cursor:'pointer',fontSize:13,fontWeight:600,fontFamily:'inherit',transition:'background 0.2s',whiteSpace:'nowrap'}}
+        onMouseEnter={e => e.currentTarget.style.background='rgba(255,255,255,0.22)'}
+        onMouseLeave={e => e.currentTarget.style.background='rgba(255,255,255,0.13)'}>
+        <span style={{fontSize:15}}>{cur.flag}</span>
+        <span>{cur.label}</span>
+        <svg width="10" height="10" viewBox="0 0 10 10" fill="none"
+          style={{transition:'transform 0.2s',transform:open?'rotate(180deg)':'none',opacity:0.8,marginLeft:2}}>
+          <path d="M1.5 3.5l3.5 3.5 3.5-3.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
+        </svg>
+      </button>
+      {open && (
+        <div style={{position:'absolute',top:'100%',right:0,background:'#fff',border:'1px solid #e5e7f5',borderRadius:'0 0 12px 12px',boxShadow:'0 8px 32px rgba(37,40,96,0.18)',overflow:'hidden',minWidth:165,zIndex:9999}}>
+          {LANGS.map(l => (
+            <div key={l.code}
+              onClick={() => { __changeLang(l.code); setOpen(false); }}
+              style={{display:'flex',alignItems:'center',gap:10,padding:'12px 16px',cursor:'pointer',fontSize:14,fontWeight:lang===l.code?700:500,color:lang===l.code?'#5B5FC7':'#1A1F5E',background:lang===l.code?'#EEF0FF':'transparent',transition:'background 0.13s'}}
+              onMouseEnter={e => e.currentTarget.style.background='#EEF0FF'}
+              onMouseLeave={e => e.currentTarget.style.background=lang===l.code?'#EEF0FF':'transparent'}>
+              <span style={{fontSize:18}}>{l.flag}</span>
+              <span style={{flex:1}}>{l.name}</span>
+              {lang===l.code && <span style={{color:'#5B5FC7',fontSize:13}}>✓</span>}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+
+
+
+function Nav() {
+  const lang = useLang();
+  const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const w = useWindowWidth(); const isMobile = w < 768;
+  const NAV_T = {
+    en: { home:'Home', about:'About', services:'Services', contact:'Contact', seo:'SEO Dashboard', blog:'Blog', book:'BOOK MEETING' },
+    fr: { home:'Accueil', about:'À propos', services:'Services', contact:'Contact', seo:'Tableau SEO', blog:'Blog', book:'PRENDRE RDV' },
+    ar: { home:'الرئيسية', about:'من نحن', services:'الخدمات', contact:'اتصل بنا', seo:'لوحة SEO', blog:'المدونة', book:'احجز اجتماعاً' },
+  };
+  const nt = NAV_T[lang] || NAV_T.en;
+  const LINKS = [
+    { key:'home',    label:nt.home,    href:'Landing Page.html' },
+    { key:'about',   label:nt.about,   href:'About.html' },
+    { key:'services',label:nt.services,href:'Services.html' },
+    { key:'contact', label:nt.contact, href:'Contact.html' },
+    { key:'seo',     label:nt.seo,     href:'SEO Dashboard.html' },
+    { key:'blog',    label:nt.blog,    href:'Blog.html' },
+  ];
+  const ACTIVE = 'services';
+  useEffect(() => { const fn = () => setScrolled(window.scrollY > 40); window.addEventListener('scroll', fn); return () => window.removeEventListener('scroll', fn); }, []);
+  useEffect(() => { if (!isMobile) setMenuOpen(false); }, [isMobile]);
+  return (
+    <>
+    <nav style={{position:'fixed',top:0,left:0,right:0,zIndex:100,height:70,padding:isMobile?'0 20px':'0 48px',display:'flex',alignItems:'center',justifyContent:'space-between',background:scrolled||menuOpen?'rgba(37,40,96,0.97)':'transparent',backdropFilter:scrolled||menuOpen?'blur(16px)':'none',borderBottom:scrolled||menuOpen?'1px solid rgba(255,255,255,0.08)':'none',transition:'all 0.3s'}}>
+      <a href="Landing Page.html" style={{display:'flex',alignItems:'center',gap:10,textDecoration:'none'}}>
+        <Logo size={34}/>
+        <div>
+          <div style={{fontWeight:800,fontSize:18,color:'#fff',letterSpacing:'-0.01em',lineHeight:1.1}}>WebNovaAI</div>
+          <div style={{fontSize:9,color:'rgba(255,255,255,0.5)',letterSpacing:'0.12em',fontWeight:500}}>SEO · GEO · INTELLIGENCE</div>
+        </div>
+      </a>
+      {!isMobile && (
+        <div style={{display:'flex',gap:24,alignItems:'center'}}>
+          {LINKS.map(({key,label,href}) => (
+            <a key={key} href={href}
+              style={{color:key===ACTIVE?'#fff':'rgba(255,255,255,0.75)',fontSize:14,fontWeight:key===ACTIVE?700:500,textDecoration:'none',transition:'color 0.2s',borderBottom:key===ACTIVE?'2px solid #5B5FC7':'none',paddingBottom:key===ACTIVE?2:0}}
+              onMouseEnter={e=>e.target.style.color='#fff'}
+              onMouseLeave={e=>e.target.style.color=key===ACTIVE?'#fff':'rgba(255,255,255,0.75)'}
+            >{label}</a>
+          ))}
+          <LangSwitcher/>
+          <a href="Contact.html"
+            style={{background:'var(--indigo)',color:'#fff',borderRadius:8,padding:'9px 22px',fontSize:14,fontWeight:700,textDecoration:'none',letterSpacing:'0.04em',textTransform:'uppercase',boxShadow:'0 2px 12px rgba(91,95,199,0.3)',transition:'all 0.2s',display:'inline-block'}}
+            onMouseEnter={e=>{e.target.style.background='#4a4eb8';e.target.style.transform='translateY(-1px)';}}
+            onMouseLeave={e=>{e.target.style.background='var(--indigo)';e.target.style.transform='none';}}
+          >{nt.book}</a>
+        </div>
+      )}
+      {isMobile && (
+        <button onClick={() => setMenuOpen(o => !o)} style={{background:'none',border:'none',cursor:'pointer',padding:8,display:'flex',flexDirection:'column',gap:5}}>
+          {[0,1,2].map(i => (<span key={i} style={{display:'block',width:24,height:2,background:'#fff',borderRadius:2,transition:'all 0.3s',transform:menuOpen?(i===0?'rotate(45deg) translate(5px,5px)':i===2?'rotate(-45deg) translate(5px,-5px)':'none'):'none',opacity:menuOpen&&i===1?0:1}}/>))}
+        </button>
+      )}
+    </nav>
+    {isMobile && menuOpen && (
+      <div style={{position:'fixed',top:70,left:0,right:0,zIndex:99,background:'rgba(37,40,96,0.98)',backdropFilter:'blur(16px)',padding:'24px 20px 32px',display:'flex',flexDirection:'column',gap:4,borderBottom:'1px solid rgba(255,255,255,0.1)'}}>
+        {LINKS.map(({key,label,href}) => (
+          <a key={key} href={href} onClick={() => setMenuOpen(false)}
+            style={{color:'rgba(255,255,255,0.85)',fontSize:16,fontWeight:500,textDecoration:'none',padding:'12px 0',borderBottom:'1px solid rgba(255,255,255,0.07)',display:'block'}}
+          >{label}</a>
+        ))}
+        <LangSwitcher/>
+        <a href="Contact.html" style={{marginTop:12,background:'var(--indigo)',color:'#fff',borderRadius:8,padding:'14px',fontSize:15,fontWeight:700,textDecoration:'none',textTransform:'uppercase',letterSpacing:'0.04em',textAlign:'center',display:'block'}}>{nt.book}</a>
+      </div>
+    )}
+    </>
+  );
+}
+
+
+/* ── HERO ── */
+function Hero() {
+  const lang = useLang();
+  const T = {
+    en: { badge:"Innovative Solutions for Growth", h1:"AI-Powered Automation", sub:"Explore our comprehensive selection of AI solutions that cater to a variety of needs, ensuring complete customer satisfaction." },
+    fr: { badge:"Solutions Innovantes pour la Croissance", h1:"Automatisation par l'IA", sub:"Découvrez notre sélection complète de solutions IA pour répondre à tous vos besoins, assurant une satisfaction client totale." },
+    ar: { badge:"حلول مبتكرة للنمو", h1:"الأتمتة بالذكاء الاصطناعي", sub:"استكشف مجموعتنا الشاملة من حلول الذكاء الاصطناعي التي تلبي احتياجاتك المتنوعة وتضمن رضا العملاء الكامل." },
+  };
+  const t = k => (T[lang]||T.en)[k];
+  return (
+    <section style={{position:"relative",height:320,background:"linear-gradient(135deg,#252860 0%,#3a3d8c 60%,#252860 100%)",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",overflow:"hidden"}}>
+      <NetworkCanvas/>
+      <div style={{position:"relative",zIndex:2,textAlign:"center",maxWidth:680,padding:"0 24px"}}>
+        <div style={{display:"inline-flex",alignItems:"center",gap:8,background:"rgba(255,255,255,0.1)",border:"1px solid rgba(255,255,255,0.2)",borderRadius:100,padding:"6px 16px",marginBottom:18,fontSize:13,color:"#fff",fontWeight:500}}>
+          <span style={{width:7,height:7,borderRadius:"50%",background:"#4FC3F7",boxShadow:"0 0 8px #4FC3F7",display:"inline-block",animation:"pulse 2s infinite"}}/>
+          {t("badge")}
+        </div>
+        <h1 style={{fontWeight:900,fontSize:"clamp(30px,4.5vw,52px)",color:"#fff",letterSpacing:"-0.03em",marginBottom:12,lineHeight:1.1}}>{t("h1")}</h1>
+        <p style={{fontSize:16,color:"rgba(255,255,255,0.72)",lineHeight:1.7,maxWidth:520,margin:"0 auto"}}>{t("sub")}</p>
+      </div>
+    </section>
+  );
+}
+
+/* ── WORKFLOW DIAGRAM ── */
+function WorkflowDiagram({ solution, active }) {
+  const { nodes, edges, color } = solution;
+  const [lit, setLit] = useState(-1);
+  const [flowTick, setFlowTick] = useState(0);
+
+  useEffect(() => {
+    if (!active) return;
+    setLit(-1);
+    let i = 0;
+    const iv = setInterval(() => {
+      setLit(i % (nodes.length + 1));
+      i++;
+    }, 500);
+    const ft = setInterval(() => setFlowTick(t => t + 1), 80);
+    return () => { clearInterval(iv); clearInterval(ft); };
+  }, [active, nodes.length, solution.id]);
+
+  const W = 760, H = 160;
+  const nodeSize = 52;
+
+  function nodePos(n) {
+    return { cx: (n.x / 100) * W, cy: (n.y / 100) * H };
+  }
+
+  function edgePath(a, b) {
+    const an = nodes.find(n => n.id === a);
+    const bn = nodes.find(n => n.id === b);
+    if (!an || !bn) return '';
+    const { cx: ax, cy: ay } = nodePos(an);
+    const { cx: bx, cy: by } = nodePos(bn);
+    const mx = (ax + bx) / 2;
+    return `M${ax},${ay} C${mx},${ay} ${mx},${by} ${bx},${by}`;
+  }
+
+  return (
+    <div style={{background:'#0f1229',borderRadius:16,padding:'28px 20px',overflow:'hidden',position:'relative',border:`1px solid ${color}30`}}>
+      {/* ambient glow */}
+      <div style={{position:'absolute',top:-60,left:'50%',transform:'translateX(-50%)',width:400,height:200,background:`radial-gradient(ellipse,${color}18 0%,transparent 70%)`,pointerEvents:'none'}}/>
+      <svg width="100%" viewBox={`0 0 ${W} ${H}`} style={{overflow:'visible',display:'block'}}>
+        {/* edges */}
+        {edges.map(([a,b],i) => {
+          const path = edgePath(a,b);
+          const totalLen = 200;
+          const offset = (flowTick * 3) % totalLen;
+          return (
+            <g key={i}>
+              <path d={path} fill="none" stroke={`${color}25`} strokeWidth="1.5"/>
+              <path d={path} fill="none" stroke={color} strokeWidth="1.5"
+                strokeDasharray="8 12" strokeDashoffset={-offset} opacity="0.6"/>
+            </g>
+          );
+        })}
+        {/* nodes */}
+        {nodes.map((n, i) => {
+          const { cx, cy } = nodePos(n);
+          const isLit = lit === i || lit > nodes.length;
+          return (
+            <g key={n.id} style={{cursor:'pointer'}} onClick={() => setLit(i)}>
+              {/* glow ring */}
+              {isLit && <circle cx={cx} cy={cy} r={nodeSize/2+8} fill={color} opacity="0.12"/>}
+              {/* node circle */}
+              <circle cx={cx} cy={cy} r={nodeSize/2}
+                fill={isLit ? color : '#1e2347'}
+                stroke={isLit ? color : `${color}50`}
+                strokeWidth="1.5"
+                style={{transition:'fill 0.3s,stroke 0.3s'}}/>
+              {/* icon */}
+              <text x={cx} y={cy-4} textAnchor="middle" dominantBaseline="middle" fontSize="18">{n.icon}</text>
+              {/* label lines */}
+              {n.label.split('\n').map((line, li) => (
+                <text key={li} x={cx} y={cy + 28 + li*14} textAnchor="middle" fill={isLit ? '#fff' : 'rgba(255,255,255,0.45)'} fontSize="10" fontFamily="Inter,sans-serif" fontWeight="600" style={{transition:'fill 0.3s'}}>{line}</text>
+              ))}
+            </g>
+          );
+        })}
+      </svg>
+    </div>
+  );
+}
+
+/* ── SOLUTION PANEL ── */
+function SolutionPanel({ solution, visible }) {
+  return (
+    <div style={{display: visible ? 'block' : 'none', animation: visible ? 'fadeUp 0.45s ease both' : 'none'}}>
+      <div style={{display:'flex',alignItems:'center',gap:12,marginBottom:8}}>
+        <span style={{fontSize:13,fontWeight:700,letterSpacing:'0.1em',color:solution.color}}>{solution.num}</span>
+        <div style={{height:1,flex:1,background:`linear-gradient(90deg,${solution.color}40,transparent)`}}/>
+      </div>
+      <h2 style={{fontWeight:900,fontSize:'clamp(22px,2.5vw,36px)',letterSpacing:'-0.025em',color:'var(--dark-text)',marginBottom:10,lineHeight:1.18}}>{solution.title}</h2>
+      <p style={{fontSize:14,color:'var(--muted)',marginBottom:20,fontStyle:'italic'}}>{solution.tagline}</p>
+      <p style={{fontSize:15,color:'#374151',lineHeight:1.75,marginBottom:28,maxWidth:640}}>{solution.description}</p>
+
+      {/* bullets */}
+      <div style={{display:'flex',flexDirection:'column',gap:12,marginBottom:36}}>
+        {solution.bullets.map((b,i)=>(
+          <div key={i} style={{display:'flex',alignItems:'flex-start',gap:14,animation:`slideIn 0.4s ease ${i*80}ms both`}}>
+            <div style={{width:28,height:28,borderRadius:'50%',background:solution.accentLight,border:`1.5px solid ${solution.color}30`,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0,marginTop:1}}>
+              <svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6l3 3 5-5" stroke={solution.color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" fill="none"/></svg>
+            </div>
+            <span style={{fontSize:15,color:'#1f2937',lineHeight:1.6}}>{b}</span>
+          </div>
+        ))}
+      </div>
+
+      {/* workflow diagram */}
+      <div style={{marginBottom:32}}>
+        <div style={{fontSize:11,fontWeight:700,letterSpacing:'0.1em',color:'var(--muted)',textTransform:'uppercase',marginBottom:12}}>Workflow</div>
+        <WorkflowDiagram solution={solution} active={visible}/>
+      </div>
+
+      {/* CTA */}
+      <div style={{display:'flex',gap:14,flexWrap:'wrap'}}>
+        <a href="Contact.html" style={{background:solution.color,color:'#fff',padding:'13px 28px',borderRadius:10,fontWeight:700,fontSize:14,letterSpacing:'0.04em',textDecoration:'none',textTransform:'uppercase',boxShadow:`0 4px 18px ${solution.color}40`,transition:'all 0.2s',display:'inline-block'}}
+          onMouseEnter={e=>{e.target.style.transform='translateY(-2px)';e.target.style.boxShadow=`0 8px 28px ${solution.color}55`;}}
+          onMouseLeave={e=>{e.target.style.transform='none';e.target.style.boxShadow=`0 4px 18px ${solution.color}40`;}}>
+          {solution.id === 'book-meeting' ? 'Book a Meeting' : 'Get Started'}
+        </a>
+        <a href="Services.html" style={{background:'transparent',color:'var(--muted)',padding:'13px 24px',borderRadius:10,fontWeight:600,fontSize:14,letterSpacing:'0.02em',textDecoration:'none',border:'1.5px solid var(--border)',transition:'all 0.2s',display:'inline-block'}}
+          onMouseEnter={e=>{e.target.style.borderColor='var(--indigo)';e.target.style.color='var(--indigo)';}}
+          onMouseLeave={e=>{e.target.style.borderColor='var(--border)';e.target.style.color='var(--muted)';}}>
+          All Services →
+        </a>
+      </div>
+    </div>
+  );
+}
+
+/* ── SIDEBAR TAB ── */
+function SideTab({ solution, active, onClick, index }) {
+  const [h, setH] = useState(false);
+  return (
+    <button onClick={onClick}
+      onMouseEnter={()=>setH(true)} onMouseLeave={()=>setH(false)}
+      style={{
+        width:'100%', textAlign:'left', padding:'22px 24px',
+        background: active ? '#fff' : h ? 'rgba(255,255,255,0.6)' : 'transparent',
+        border:'none', borderRadius:12, cursor:'pointer', fontFamily:'var(--font)',
+        borderLeft: active ? `3px solid ${solution.color}` : '3px solid transparent',
+        boxShadow: active ? '0 4px 20px rgba(0,0,0,0.07)' : 'none',
+        transition:'all 0.2s',
+        animation:`fadeUp 0.4s ease ${index*100}ms both`,
+        position:'relative', overflow:'hidden',
+      }}>
+      {active && <div style={{position:'absolute',inset:0,background:`linear-gradient(135deg,${solution.color}06,transparent)`,pointerEvents:'none'}}/>}
+      <div style={{fontSize:9,fontWeight:700,letterSpacing:'0.12em',color:active ? solution.color : 'var(--muted)',marginBottom:8,textTransform:'uppercase'}}>{solution.num}</div>
+      <div style={{fontSize:12,fontWeight:700,letterSpacing:'0.05em',color:active ? 'var(--dark-text)' : 'var(--muted)',lineHeight:1.55,whiteSpace:'pre-line',transition:'color 0.2s'}}>{solution.label}</div>
+      {active && <div style={{marginTop:10,width:24,height:2,borderRadius:1,background:solution.color}}/>}
+    </button>
+  );
+}
+
+/* ── STATS BAR ── */
+function StatsBar() {
+  const lang = useLang();
+const stats = [
+    { n:'3x', label:(lang==="fr"?'Pipeline de leads plus rapide':lang==="ar"?'خط أنابيب عملاء أسرع':'Faster lead pipeline') },
+    { n:'80%', label:(lang==="fr"?'Réduction des tâches manuelles':lang==="ar"?'تخفيض المهام اليدوية':'Reduction in manual tasks') },
+    { n:'24/7', label:(lang==="fr"?'Opérations automatisées':lang==="ar"?'عمليات آلية':'Automated operations') },
+    { n:'< 2wk', label:(lang==="fr"?'Déploiement moyen':lang==="ar"?'متوسط النشر':'Average deployment') },
+  ];
+  return (
+    <div style={{background:'var(--navy)',padding:'28px 20px',display:'flex',justifyContent:'center',gap:0}}>
+      <div style={{maxWidth:900,width:'100%',display:'grid',gridTemplateColumns:'repeat(2,1fr)',gap:0}}>
+        {stats.map((s,i)=>(
+          <div key={i} style={{textAlign:'center',padding:'0 16px',borderRight:i<3?'1px solid rgba(255,255,255,0.1)':'none'}}>
+            <div style={{fontWeight:900,fontSize:28,color:'#fff',letterSpacing:'-0.02em',lineHeight:1}}>{s.n}</div>
+            <div style={{fontSize:12,color:'rgba(255,255,255,0.5)',marginTop:6,lineHeight:1.4}}>{s.label}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ── FOOTER ── */
+function Footer() {
+  const lang = useLang();
+const w = useWindowWidth(); const isMobile = w < 768;
+  return (
+    <footer style={{background:'#1c1f4e',padding: isMobile ? '32px 20px 24px' : '40px 48px',borderTop:'1px solid rgba(255,255,255,0.06)'}}>
+      <div style={{maxWidth:1100,margin:'0 auto',display:'flex',flexDirection: isMobile ? 'column' : 'row',justifyContent:'space-between',alignItems: isMobile ? 'flex-start' : 'center',flexWrap:'wrap',gap:16}}>
+        <div style={{display:'flex',alignItems:'center',gap:10}}>
+          <Logo size={26}/>
+          <div style={{fontWeight:700,fontSize:15,color:'#fff'}}>WebNovaAI</div>
+        </div>
+        <div style={{color:'rgba(255,255,255,0.28)',fontSize:12}}>© 2026 WebNovaAI · All rights reserved</div>
+        <div style={{display:'flex',gap:20}}>
+          {[['Home','Landing Page.html'],['Services','Services.html'],['Contact','Contact.html']].map(([l,h])=>(
+            <a key={l} href={h} style={{color:'rgba(255,255,255,0.4)',fontSize:13,textDecoration:'none',transition:'color 0.2s'}}
+              onMouseEnter={e=>e.target.style.color='rgba(255,255,255,0.85)'}
+              onMouseLeave={e=>e.target.style.color='rgba(255,255,255,0.4)'}>{l}</a>
+          ))}
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+/* ── MAIN APP ── */
+function App() {
+  const [active, setActive] = useState(0);
+  const w = useWindowWidth(); const isMobile = w < 768;
+
+  return (
+    <>
+      <Nav/>
+      <Hero/>
+      <StatsBar/>
+
+      {/* Main layout */}
+      <div style={{maxWidth:1200,margin:'0 auto',padding: isMobile ? '32px 20px 60px' : '64px 32px 80px',display:'grid',gridTemplateColumns: isMobile ? '1fr' : '280px 1fr',gap:40,alignItems:'start'}}>
+
+        {/* Sidebar */}
+        <aside style={{position: isMobile ? 'static' : 'sticky',top:90}}>
+          <div style={{fontSize:10,fontWeight:700,letterSpacing:'0.14em',color:'var(--muted)',textTransform:'uppercase',marginBottom:16,paddingLeft:4}}>Solutions</div>
+          <div style={{display:'flex',flexDirection:'column',gap:8,background:'var(--lavender)',borderRadius:16,padding:10}}>
+            {SOLUTIONS.map((s, i) => (
+              <SideTab key={s.id} solution={s} active={active===i} onClick={()=>setActive(i)} index={i}/>
+            ))}
+          </div>
+
+          {/* Decorative card */}
+          <div style={{marginTop:24,background:'linear-gradient(135deg,#252860,#3a3d8c)',borderRadius:16,padding:'22px 20px',color:'#fff',position:'relative',overflow:'hidden'}}>
+            <div style={{position:'absolute',top:-20,right:-20,width:80,height:80,borderRadius:'50%',background:'rgba(255,255,255,0.05)'}}/>
+            <div style={{fontSize:12,fontWeight:700,letterSpacing:'0.06em',marginBottom:8,opacity:0.7}}>NOT SURE WHERE TO START?</div>
+            <div style={{fontSize:14,lineHeight:1.6,marginBottom:16,opacity:0.9}}>Book a free 30-min discovery call and we'll map your automation roadmap.</div>
+            <a href="Contact.html" style={{display:'inline-block',background:'rgba(255,255,255,0.15)',border:'1px solid rgba(255,255,255,0.25)',color:'#fff',borderRadius:8,padding:'9px 18px',fontSize:13,fontWeight:700,textDecoration:'none',transition:'all 0.2s'}}
+              onMouseEnter={e=>e.target.style.background='rgba(255,255,255,0.25)'}
+              onMouseLeave={e=>e.target.style.background='rgba(255,255,255,0.15)'}>Book Free Call →</a>
+          </div>
+        </aside>
+
+        {/* Content panel */}
+        <main style={{minWidth:0}}>
+          {SOLUTIONS.map((s, i) => (
+            <SolutionPanel key={s.id} solution={s} visible={active === i}/>
+          ))}
+        </main>
+      </div>
+
+      <Footer/>
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+
+<!-- ── Mobile Floating Language Button (mobile only) ── -->
+<style>
+  @media (min-width: 769px) { #wn-mob-lang { display: none !important; } }
+  #wn-mob-lang {
+    position: fixed;
+    bottom: 24px;
+    right: 20px;
+    z-index: 99999;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0;
+    font-family: 'Inter', sans-serif;
+  }
+  #wn-mob-lang .wn-mob-dropdown {
+    background: #fff;
+    border: 1px solid #e5e7f5;
+    border-radius: 14px;
+    box-shadow: 0 8px 32px rgba(37,40,96,0.22);
+    overflow: hidden;
+    min-width: 158px;
+    margin-bottom: 10px;
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+    pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+  }
+  #wn-mob-lang .wn-mob-dropdown.wn-open {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: all;
+  }
+  #wn-mob-lang .wn-mob-opt {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 16px;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 500;
+    color: #1A1F5E;
+    transition: background 0.13s;
+  }
+  #wn-mob-lang .wn-mob-opt:active { background: #EEF0FF; }
+  #wn-mob-lang .wn-mob-opt.wn-cur { font-weight: 700; color: #5B5FC7; background: #EEF0FF; }
+  #wn-mob-lang .wn-mob-opt .wn-chk { margin-left: auto; color: #5B5FC7; font-size: 13px; }
+  #wn-mob-lang .wn-mob-btn {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: #252860;
+    border: none;
+    box-shadow: 0 4px 20px rgba(37,40,96,0.40);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    gap: 1px;
+    transition: background 0.2s, transform 0.15s;
+  }
+  #wn-mob-lang .wn-mob-btn:active { background: #5B5FC7; transform: scale(0.94); }
+  #wn-mob-lang .wn-mob-flag { font-size: 20px; line-height: 1; }
+  #wn-mob-lang .wn-mob-lbl { font-size: 9px; font-weight: 700; color: rgba(255,255,255,0.75); letter-spacing: 0.08em; }
+</style>
+
+<div id="wn-mob-lang">
+  <div class="wn-mob-dropdown" id="wnMobDrop">
+    <div class="wn-mob-opt" data-lang="en">🇬🇧 <span>English</span><span class="wn-chk">✓</span></div>
+    <div class="wn-mob-opt" data-lang="fr">🇫🇷 <span>Français</span><span class="wn-chk">✓</span></div>
+    <div class="wn-mob-opt" data-lang="ar">🇸🇦 <span>العربية</span><span class="wn-chk">✓</span></div>
+  </div>
+  <button class="wn-mob-btn" id="wnMobBtn" aria-label="Select language">
+    <span class="wn-mob-flag" id="wnMobFlag">🌐</span>
+    <span class="wn-mob-lbl" id="wnMobLbl">EN</span>
+  </button>
+</div>
+
+
+
+<script>
+(function(){
+  var LANGS = {
+    en: { flag:'🇬🇧', label:'EN', dir:'ltr' },
+    fr: { flag:'🇫🇷', label:'FR', dir:'ltr' },
+    ar: { flag:'🇸🇦', label:'AR', dir:'rtl' }
+  };
+  var btn  = document.getElementById('wnMobBtn');
+  var drop = document.getElementById('wnMobDrop');
+  var flag = document.getElementById('wnMobFlag');
+  var lbl  = document.getElementById('wnMobLbl');
+  var wrap = document.getElementById('wn-mob-lang');
+  if (!btn) return;
+  var opts = drop ? drop.querySelectorAll('.wn-mob-opt') : [];
+  var isOpen = false;
+
+      function applyLang(code) {
+    var l = LANGS[code] || LANGS.en;
+    document.documentElement.lang = code;
+    document.documentElement.dir  = l.dir;
+    if (flag) flag.textContent = l.flag;
+    if (lbl)  lbl.textContent  = l.label;
+    if (wrap) {
+      wrap.style.right = l.dir === 'rtl' ? 'auto' : '20px';
+      wrap.style.left  = l.dir === 'rtl' ? '20px' : 'auto';
+    }
+    opts.forEach(function(o) { o.classList.toggle('wn-cur', o.dataset.lang === code); });
+    try { localStorage.setItem('wn-lang', code); } catch(e) {}
+    window.__wn_lang = code;
+    window.dispatchEvent(new CustomEvent('wn-lang', { detail: code }));
+  }
+
+  btn.addEventListener('click', function(e) {
+    e.stopPropagation();
+    isOpen = !isOpen;
+    if (drop) drop.classList.toggle('wn-open', isOpen);
+  });
+
+  opts.forEach(function(o) {
+    o.addEventListener('click', function(e) {
+      e.stopPropagation();
+      try { localStorage.setItem('wn-lang', o.dataset.lang); } catch(e) {}
+      window.location.reload();
+    });
+  });
+
+  document.addEventListener('click', function() {
+    if (isOpen) { isOpen = false; if (drop) drop.classList.remove('wn-open'); }
+  });
+
+  var saved = 'en';
+  try { saved = localStorage.getItem('wn-lang') || 'en'; } catch(e) {}
+  applyLang(saved);
+})();
+</script>
+
+<!-- ── /Mobile Floating Language Button ── -->
+
+</body>
+</html>

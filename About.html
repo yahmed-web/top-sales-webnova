@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About Us – WebNovaAI</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Arabic:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" crossorigin="anonymous"></script>
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{--navy:#252860;--navy2:#1c1f4e;--indigo:#5B5FC7;--cyan:#4FC3F7;--lavender:#EEF0FF;--white:#fff;--offwhite:#F7F8FF;--dark-text:#1A1F5E;--muted:#6b7280;--border:#e5e7f5;--font:'Inter',sans-serif}
+  html{scroll-behavior:smooth}
+  html[lang="ar"] body{font-family:'Noto Sans Arabic','Inter',sans-serif}
+  body{font-family:var(--font);background:var(--white);color:var(--dark-text);overflow-x:hidden;line-height:1.6}
+  ::selection{background:var(--indigo);color:#fff}
+  ::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:var(--lavender)}::-webkit-scrollbar-thumb{background:var(--indigo);border-radius:2px}
+  @media(max-width:768px){.mob-col{grid-template-columns:1fr!important}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+/* ── Language engine ── */
+function useLang() {
+  const [lang, setLang] = useState(() => {
+    try { return localStorage.getItem('wn-lang') || 'en'; } catch(e) { return 'en'; }
+  });
+  useEffect(() => {
+    const h = e => setLang(e.detail);
+    window.addEventListener('wn-lang', h);
+    return () => window.removeEventListener('wn-lang', h);
+  }, []);
+  return lang;
+}
+function changeLang(code) {
+  try { localStorage.setItem('wn-lang', code); } catch(e) {}
+  window.location.reload();
+}
+
+/* ── Translations ── */
+const T = {
+  en: {
+    nav_home:'Home', nav_about:'About', nav_services:'Services', nav_contact:'Contact', nav_seo:'SEO Dashboard', nav_blog:'Blog', nav_book:'BOOK MEETING',
+    hero_title:'About Us', hero_sub:'Welcome to The Digital Agency', crumb_home:'Home', crumb_page:'About',
+    who_title:'Who Are We',
+    who_body:"Our digital marketing agency, WebNovaAI, founded in 2023, specializes in WordPress website development and monthly SEO and GEO monitoring to boost online visibility and drive traffic. We leverage cutting-edge AI and advanced marketing data analytics tools to optimize performance, track trends, and maximize your results.",
+    mission_title:'Our Mission',
+    mission_body:"In today's competitive market, being visible online is essential. Our agency helps businesses stand out, attract more traffic, and convert visitors into loyal customers. We combine SEO and GEO with social media management, paid advertising, and content marketing. Our mission: strengthen your digital presence, elevate your brand, and position you ahead of the competition.",
+    what_title:'What We Do',
+    what_1:'UI UX Design', what_2:'Website with WordPress', what_3:'Marketing', what_4:'Social Media', what_5:'eCommerce Store', what_6:'Tech Support',
+    step_label:'Process',
+    s1t:'Discover', s1d:'We analyze the market of your domain to identify areas for improvement on your existing website or determine if you need a completely new site built from scratch.',
+    s2t:'Define', s2d:'We define your needs for the type of website and/or digital marketing strategy based on your current digital presence and SEO audits.',
+    s3t:'WebDesign', s3d:'We design your website based on your preferences, SEO and GEO guidelines, and mobile responsiveness.',
+    s4t:'Develop', s4d:'This is where the vision comes to life. We code and configure your site on WordPress, integrate custom features, optimize loading speeds, and ensure a perfectly responsive interface.',
+    s5t:'Deploy', s5d:'Your site is deployed on a secure, fast, and reliable hosting environment. We configure SSL, CDN, and automated backups. Every page is tested before launch.',
+    s6t:'Deliver', s6d:'Full project handover including team training, technical documentation, and transfer of all access credentials. A 30-day post-launch follow-up is included.',
+    why_title:'Why Choose Us?', why_sub:'Every project deserves real expertise, attention to detail, and measurable results.',
+    why_1:'Best Quality Designs', why_2:'24×7 Live Support', why_3:'Result Oriented Projects', why_4:'Award Winning Support Team', why_5:'Best ROI Techniques', why_6:'Experienced Professionals',
+    cta_title:'Would you like to start a project with us?',
+    cta_body:"Every great digital presence starts with a conversation. Share your vision, your industry, and your goals — we'll come back to you within 48 hours with a clear proposal, no strings attached.",
+    cta_btn:'GET A QUOTE',
+    ft_desc:'Founded in 07-2023, our agency is still evolving and growing thanks to our partners and clients.',
+    ft_company:'Company', ft_business:'Business', ft_touch:'Get In Touch',
+    ft_home:'Home', ft_about:'About', ft_services:'Services', ft_contact:'Contact',
+    ft_project:'Project', ft_team:'Our Team', ft_facts:'Facts', ft_customers:'Customers',
+    ft_copy:'Copyright © 2026 WebNovaAI. All rights reserved.', ft_privacy:'Privacy · Terms',
+  },
+  fr: {
+    nav_home:'Accueil', nav_about:'À propos', nav_services:'Services', nav_contact:'Contact', nav_seo:'Tableau SEO', nav_blog:'Blog', nav_book:'PRENDRE RDV',
+    hero_title:'À Propos', hero_sub:'Bienvenue chez The Digital Agency', crumb_home:'Accueil', crumb_page:'À propos',
+    who_title:'Qui Sommes-Nous',
+    who_body:"Notre agence de marketing digital WebNovaAI, fondée en 2023, est spécialisée dans le développement WordPress et le suivi mensuel SEO et GEO. Nous utilisons les dernières technologies IA pour optimiser les performances et maximiser vos résultats.",
+    mission_title:'Notre Mission',
+    mission_body:"Dans le marché compétitif d'aujourd'hui, être visible en ligne est essentiel. Notre agence aide les entreprises à se démarquer, attirer plus de trafic et convertir les visiteurs en clients fidèles. Notre mission : renforcer votre présence digitale et vous positionner en tête.",
+    what_title:'Ce Que Nous Faisons',
+    what_1:'Design UI/UX', what_2:'Site Web avec WordPress', what_3:'Marketing', what_4:'Réseaux Sociaux', what_5:'Boutique eCommerce', what_6:'Support Technique',
+    step_label:'Processus',
+    s1t:'Découvrir', s1d:"Nous analysons le marché de votre domaine pour identifier les axes d'amélioration de votre site existant ou déterminer si vous avez besoin d'un nouveau site.",
+    s2t:'Définir', s2d:"Nous définissons vos besoins en termes de site web et/ou de stratégie de marketing digital en fonction de votre présence actuelle et des audits SEO.",
+    s3t:'WebDesign', s3d:"Nous concevrons votre site web selon vos préférences, les directives SEO et GEO, ainsi que la compatibilité mobile.",
+    s4t:'Développer', s4d:"C'est là que la vision prend vie. Nous codons et configurons votre site sur WordPress, intégrons les fonctionnalités personnalisées et assurons une interface responsive.",
+    s5t:'Déployer', s5d:"Votre site est déployé dans un environnement sécurisé et fiable. Nous configurons SSL, CDN et les sauvegardes automatiques. Chaque page est testée avant le lancement.",
+    s6t:'Livrer', s6d:"Remise complète du projet incluant la formation, la documentation technique et le transfert de tous les accès. Un suivi post-lancement de 30 jours est inclus.",
+    why_title:'Pourquoi Nous Choisir ?', why_sub:'Chaque projet mérite une expertise réelle, une attention aux détails et des résultats mesurables.',
+    why_1:'Designs de Meilleure Qualité', why_2:'Support en Direct 24h/7', why_3:'Projets Axés sur les Résultats', why_4:'Équipe Primée', why_5:'Meilleures Techniques de ROI', why_6:'Professionnels Expérimentés',
+    cta_title:'Souhaitez-vous démarrer un projet avec nous ?',
+    cta_body:"Toute grande présence digitale commence par une conversation. Partagez votre vision et vos objectifs — nous vous répondrons sous 48 heures avec une proposition claire, sans engagement.",
+    cta_btn:'OBTENIR UN DEVIS',
+    ft_desc:"Fondée en 07-2023, notre agence continue d'évoluer grâce à nos partenaires et clients.",
+    ft_company:'Entreprise', ft_business:'Activité', ft_touch:'Nous Contacter',
+    ft_home:'Accueil', ft_about:'À propos', ft_services:'Services', ft_contact:'Contact',
+    ft_project:'Projet', ft_team:'Notre Équipe', ft_facts:'Faits', ft_customers:'Clients',
+    ft_copy:'Copyright © 2026 WebNovaAI. Tous droits réservés.', ft_privacy:'Confidentialité · CGU',
+  },
+  ar: {
+    nav_home:'الرئيسية', nav_about:'من نحن', nav_services:'الخدمات', nav_contact:'اتصل بنا', nav_seo:'لوحة SEO', nav_blog:'المدونة', nav_book:'احجز اجتماعاً',
+    hero_title:'من نحن', hero_sub:'مرحباً بك في الوكالة الرقمية', crumb_home:'الرئيسية', crumb_page:'من نحن',
+    who_title:'من نحن',
+    who_body:'وكالتنا للتسويق الرقمي WebNovaAI، تأسست عام 2023، متخصصة في تطوير مواقع WordPress والمراقبة الشهرية لـ SEO وGEO. نستخدم أحدث تقنيات الذكاء الاصطناعي لتحسين الأداء وتعظيم نتائجك.',
+    mission_title:'مهمتنا',
+    mission_body:'في سوق تنافسي اليوم، يُعد الحضور الرقمي أمراً أساسياً. تساعد وكالتنا الشركات على التميّز واستقطاب الزيارات وتحويل الزوار إلى عملاء. مهمتنا: تعزيز حضورك الرقمي ووضعك في مقدمة المنافسين.',
+    what_title:'ما نقدمه',
+    what_1:'تصميم UI/UX', what_2:'موقع بـ WordPress', what_3:'التسويق', what_4:'وسائل التواصل الاجتماعي', what_5:'متجر إلكتروني', what_6:'الدعم التقني',
+    step_label:'العملية',
+    s1t:'الاكتشاف', s1d:'نحلّل سوق مجالك لتحديد مجالات التحسين في موقعك الحالي أو تحديد ما إذا كنت بحاجة إلى موقع جديد من الصفر.',
+    s2t:'التحديد', s2d:'نحدد احتياجاتك من حيث نوع الموقع والاستراتيجية الرقمية بناءً على حضورك الرقمي الحالي وتدقيقات SEO.',
+    s3t:'تصميم الموقع', s3d:'نصمم موقعك الإلكتروني وفق تفضيلاتك وإرشادات SEO وGEO والتوافق مع الأجهزة المحمولة.',
+    s4t:'التطوير', s4d:'هنا تتحوّل الرؤية إلى واقع. نبرمج موقعك على WordPress، ندمج الميزات المخصصة، نحسّن سرعة التحميل، ونضمن واجهة متجاوبة.',
+    s5t:'النشر', s5d:'يُنشر موقعك في بيئة آمنة وسريعة. نهيّئ SSL وCDN والنسخ الاحتياطية. كل صفحة تُختبر قبل الإطلاق.',
+    s6t:'التسليم', s6d:'تسليم كامل يشمل تدريب الفريق والتوثيق التقني ونقل بيانات الوصول. يتضمن متابعة 30 يوماً بعد الإطلاق.',
+    why_title:'لماذا تختارنا؟', why_sub:'كل مشروع يستحق خبرة حقيقية واهتماماً بالتفاصيل ونتائج قابلة للقياس.',
+    why_1:'أفضل تصاميم', why_2:'دعم 24/7', why_3:'مشاريع موجهة للنتائج', why_4:'فريق حائز على جوائز', why_5:'أفضل تقنيات ROI', why_6:'محترفون ذوو خبرة',
+    cta_title:'هل تريد بدء مشروع معنا؟',
+    cta_body:'كل حضور رقمي عظيم يبدأ بمحادثة. شاركنا رؤيتك وأهدافك — وسنعود إليك خلال 48 ساعة بمقترح واضح دون أي التزام.',
+    cta_btn:'احصل على عرض سعر',
+    ft_desc:'تأسست في 07-2023، لا تزال وكالتنا تتطور وتنمو بفضل شركائنا وعملائنا.',
+    ft_company:'الشركة', ft_business:'الأعمال', ft_touch:'تواصل معنا',
+    ft_home:'الرئيسية', ft_about:'من نحن', ft_services:'الخدمات', ft_contact:'اتصل بنا',
+    ft_project:'المشروع', ft_team:'فريقنا', ft_facts:'حقائق', ft_customers:'العملاء',
+    ft_copy:'حقوق النشر © 2026 WebNovaAI. جميع الحقوق محفوظة.', ft_privacy:'الخصوصية · الشروط',
+  },
+};
+const t = (lang, k) => (T[lang] && T[lang][k]) || T.en[k] || k;
+
+function useWindowWidth() {
+  const [w, setW] = useState(window.innerWidth);
+  useEffect(() => { const fn = () => setW(window.innerWidth); window.addEventListener('resize', fn); return () => window.removeEventListener('resize', fn); }, []);
+  return w;
+}
+
+/* ── Logo ── */
+function Logo({ size = 36 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 48 48" fill="none">
+      <polygon points="24,4 42,14 42,34 24,44 6,34 6,14" stroke="#fff" strokeWidth="2" fill="none" opacity="0.9"/>
+      <circle cx="24" cy="24" r="4" fill="#fff"/>
+      <circle cx="24" cy="4" r="3" fill="#fff" opacity="0.8"/>
+      <circle cx="42" cy="14" r="3" fill="#fff" opacity="0.8"/>
+      <circle cx="42" cy="34" r="3" fill="#fff" opacity="0.8"/>
+      <circle cx="24" cy="44" r="3" fill="#fff" opacity="0.8"/>
+      <circle cx="6" cy="34" r="3" fill="#fff" opacity="0.8"/>
+      <circle cx="6" cy="14" r="3" fill="#fff" opacity="0.8"/>
+    </svg>
+  );
+}
+
+/* ── Network canvas ── */
+function NetworkCanvas({ opacity = 0.45 }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const c = ref.current; if (!c) return;
+    const ctx = c.getContext('2d');
+    let raf, W, H, nodes;
+    function init() { W = c.width = c.offsetWidth; H = c.height = c.offsetHeight; nodes = Array.from({length:36}, () => ({ x:Math.random()*W, y:Math.random()*H, vx:(Math.random()-.5)*.35, vy:(Math.random()-.5)*.35, r:Math.random()*2+1, p:Math.random()*Math.PI*2 })); }
+    function draw() {
+      ctx.clearRect(0,0,W,H);
+      for (let i=0;i<nodes.length;i++) for (let j=i+1;j<nodes.length;j++) { const dx=nodes[i].x-nodes[j].x, dy=nodes[i].y-nodes[j].y, d=Math.sqrt(dx*dx+dy*dy); if(d<130){ctx.strokeStyle=`rgba(255,255,255,${(1-d/130)*.22})`;ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(nodes[i].x,nodes[i].y);ctx.lineTo(nodes[j].x,nodes[j].y);ctx.stroke();} }
+      nodes.forEach(n => { n.p+=.02; ctx.fillStyle=`rgba(255,255,255,${.35+Math.sin(n.p)*.2})`; ctx.beginPath(); ctx.arc(n.x,n.y,n.r,0,Math.PI*2); ctx.fill(); n.x+=n.vx; n.y+=n.vy; if(n.x<0||n.x>W)n.vx*=-1; if(n.y<0||n.y>H)n.vy*=-1; });
+      raf = requestAnimationFrame(draw);
+    }
+    init(); draw(); window.addEventListener('resize', init);
+    return () => { cancelAnimationFrame(raf); window.removeEventListener('resize', init); };
+  }, []);
+  return <canvas ref={ref} style={{position:'absolute',inset:0,width:'100%',height:'100%',opacity}}/>;
+}
+
+/* ── LangSwitcher ── */
+function LangSwitcher() {
+  const lang = useLang();
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  const LANGS = [{code:'en',flag:'🇬🇧',label:'EN',name:'English'},{code:'fr',flag:'🇫🇷',label:'FR',name:'Français'},{code:'ar',flag:'🇸🇦',label:'AR',name:'العربية'}];
+  const cur = LANGS.find(l => l.code === lang) || LANGS[0];
+  useEffect(() => {
+    const h = e => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
+    document.addEventListener('mousedown', h);
+    return () => document.removeEventListener('mousedown', h);
+  }, []);
+  return (
+    <div ref={ref} style={{position:'relative'}}>
+      <button onClick={e => { e.stopPropagation(); setOpen(o => !o); }}
+        style={{display:'flex',alignItems:'center',gap:6,background:'rgba(255,255,255,0.13)',color:'#fff',border:'1px solid rgba(255,255,255,0.22)',borderRadius:open?'8px 8px 0 0':'8px',padding:'7px 14px',cursor:'pointer',fontSize:13,fontWeight:600,fontFamily:'inherit',whiteSpace:'nowrap',transition:'border-radius 0s'}}
+        onMouseEnter={e => e.currentTarget.style.background='rgba(255,255,255,0.22)'}
+        onMouseLeave={e => e.currentTarget.style.background='rgba(255,255,255,0.13)'}>
+        <span style={{fontSize:15}}>{cur.flag}</span>
+        <span>{cur.label}</span>
+        <svg width="10" height="10" viewBox="0 0 10 10" fill="none" style={{transform:open?'rotate(180deg)':'none',opacity:.8,marginLeft:2}}>
+          <path d="M1.5 3.5l3.5 3.5 3.5-3.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
+        </svg>
+      </button>
+      {open && (
+        <div style={{position:'absolute',top:'100%',right:0,background:'#fff',border:'1px solid #e5e7f5',borderRadius:'0 0 12px 12px',boxShadow:'0 8px 32px rgba(37,40,96,0.18)',overflow:'hidden',minWidth:165,zIndex:9999}}>
+          {LANGS.map(l => (
+            <div key={l.code} onClick={() => { changeLang(l.code); setOpen(false); }}
+              style={{display:'flex',alignItems:'center',gap:10,padding:'12px 16px',cursor:'pointer',fontSize:14,fontWeight:lang===l.code?700:500,color:lang===l.code?'#5B5FC7':'#1A1F5E',background:lang===l.code?'#EEF0FF':'transparent'}}
+              onMouseEnter={e => e.currentTarget.style.background='#EEF0FF'}
+              onMouseLeave={e => e.currentTarget.style.background=lang===l.code?'#EEF0FF':'transparent'}>
+              <span style={{fontSize:18}}>{l.flag}</span>
+              <span style={{flex:1}}>{l.name}</span>
+              {lang===l.code && <span style={{color:'#5B5FC7'}}>✓</span>}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ── Nav ── */
+function Nav() {
+  const lang = useLang();
+  const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const w = useWindowWidth(); const isMobile = w < 768;
+  useEffect(() => { const fn = () => setScrolled(window.scrollY > 40); window.addEventListener('scroll', fn); return () => window.removeEventListener('scroll', fn); }, []);
+  useEffect(() => { if (!isMobile) setMenuOpen(false); }, [isMobile]);
+  const links = [
+    { key:'nav_home', href:'Landing Page.html' }, { key:'nav_about', href:'About.html' },
+    { key:'nav_services', href:'Services.html' }, { key:'nav_contact', href:'Contact.html' },
+    { key:'nav_seo', href:'SEO Dashboard.html' }, { key:'nav_blog', href:'Blog.html' },
+  ];
+  return (
+    <>
+    <nav style={{position:'fixed',top:0,left:0,right:0,zIndex:100,height:70,padding:isMobile?'0 20px':'0 48px',display:'flex',alignItems:'center',justifyContent:'space-between',background:scrolled||menuOpen?'rgba(37,40,96,0.97)':'transparent',backdropFilter:scrolled||menuOpen?'blur(16px)':'none',borderBottom:scrolled||menuOpen?'1px solid rgba(255,255,255,0.08)':'none',transition:'all 0.3s'}}>
+      <a href="Landing Page.html" style={{display:'flex',alignItems:'center',gap:10,textDecoration:'none'}}>
+        <Logo size={34}/>
+        <div>
+          <div style={{fontWeight:800,fontSize:18,color:'#fff',letterSpacing:'-.01em',lineHeight:1.1}}>WebNovaAI</div>
+          <div style={{fontSize:9,color:'rgba(255,255,255,0.5)',letterSpacing:'.12em',fontWeight:500}}>SEO · GEO · INTELLIGENCE</div>
+        </div>
+      </a>
+      {!isMobile && (
+        <div style={{display:'flex',gap:24,alignItems:'center'}}>
+          {links.map(({key,href}) => (
+            <a key={key} href={href} style={{color:key==='nav_about'?'#fff':'rgba(255,255,255,0.75)',fontSize:14,fontWeight:key==='nav_about'?700:500,textDecoration:'none',borderBottom:key==='nav_about'?'2px solid #5B5FC7':'none',paddingBottom:key==='nav_about'?2:0}}
+              onMouseEnter={e=>e.target.style.color='#fff'} onMouseLeave={e=>e.target.style.color=key==='nav_about'?'#fff':'rgba(255,255,255,0.75)'}>{t(lang, key)}</a>
+          ))}
+          <LangSwitcher/>
+          <a href="Contact.html" style={{background:'var(--indigo)',color:'#fff',borderRadius:8,padding:'9px 22px',fontSize:14,fontWeight:700,textDecoration:'none',letterSpacing:'.04em',textTransform:'uppercase',display:'inline-block'}}
+            onMouseEnter={e=>{e.target.style.background='#4a4eb8';}} onMouseLeave={e=>{e.target.style.background='var(--indigo)';}}>{t(lang,'nav_book')}</a>
+        </div>
+      )}
+      {isMobile && <button onClick={() => setMenuOpen(o=>!o)} style={{background:'none',border:'none',cursor:'pointer',padding:8,display:'flex',flexDirection:'column',gap:5}}>
+        {[0,1,2].map(i => <span key={i} style={{display:'block',width:24,height:2,background:'#fff',borderRadius:2,transition:'all 0.3s',transform:menuOpen?(i===0?'rotate(45deg) translate(5px,5px)':i===2?'rotate(-45deg) translate(5px,-5px)':'none'):'none',opacity:menuOpen&&i===1?0:1}}/>)}
+      </button>}
+    </nav>
+    {isMobile && menuOpen && (
+      <div style={{position:'fixed',top:70,left:0,right:0,zIndex:99,background:'rgba(37,40,96,0.98)',backdropFilter:'blur(16px)',padding:'24px 20px 32px',display:'flex',flexDirection:'column',gap:4}}>
+        {links.map(({key,href}) => <a key={key} href={href} onClick={()=>setMenuOpen(false)} style={{color:'rgba(255,255,255,0.85)',fontSize:16,fontWeight:500,textDecoration:'none',padding:'12px 0',borderBottom:'1px solid rgba(255,255,255,0.07)',display:'block'}}>{t(lang,key)}</a>)}
+        <div style={{padding:'12px 0'}}><LangSwitcher/></div>
+        <a href="Contact.html" style={{marginTop:8,background:'var(--indigo)',color:'#fff',borderRadius:8,padding:'14px',fontSize:15,fontWeight:700,textDecoration:'none',textTransform:'uppercase',textAlign:'center',display:'block'}}>{t(lang,'nav_book')}</a>
+      </div>
+    )}
+    </>
+  );
+}
+
+/* ── Hero ── */
+function Hero() {
+  const lang = useLang();
+  return (
+    <section style={{position:'relative',height:420,background:'linear-gradient(135deg,#252860 0%,#3a3d8c 60%,#252860 100%)',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',overflow:'hidden'}}>
+      <div style={{position:'absolute',inset:0,background:'url(https://images.unsplash.com/photo-1497366216548-37526070297c?w=1400&q=80) center/cover no-repeat',opacity:.18}}/>
+      <div style={{position:'absolute',inset:0,background:'linear-gradient(135deg,rgba(37,40,96,0.82),rgba(58,61,140,0.75))'}}/>
+      <NetworkCanvas opacity={0.45}/>
+      <div style={{position:'relative',zIndex:2,textAlign:'center'}}>
+        <h1 style={{fontWeight:900,fontSize:'clamp(40px,6vw,68px)',color:'#fff',letterSpacing:'-.03em',marginBottom:14}}>{t(lang,'hero_title')}</h1>
+        <p style={{fontSize:18,color:'rgba(255,255,255,0.85)',fontWeight:600}}>{t(lang,'hero_sub')}</p>
+        <div style={{display:'flex',gap:8,alignItems:'center',justifyContent:'center',marginTop:20,fontSize:13,color:'rgba(255,255,255,0.5)'}}>
+          <a href="Landing Page.html" style={{color:'rgba(255,255,255,0.5)',textDecoration:'none'}} onMouseEnter={e=>e.target.style.color='#fff'} onMouseLeave={e=>e.target.style.color='rgba(255,255,255,0.5)'}>{t(lang,'crumb_home')}</a>
+          <span>›</span>
+          <span style={{color:'#fff'}}>{t(lang,'crumb_page')}</span>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ── Cards section ── */
+function Card({ children, accent }) {
+  const [h, setH] = useState(false);
+  return (
+    <div onMouseEnter={()=>setH(true)} onMouseLeave={()=>setH(false)}
+      style={{background:'#fff',borderRadius:12,padding:'36px 28px',boxShadow:h?'0 12px 40px rgba(91,95,199,0.15)':'0 4px 24px rgba(0,0,0,0.08)',transform:h?'translateY(-4px)':'none',transition:'all 0.25s',border:'1px solid var(--border)'}}>
+      {accent && <div style={{width:36,height:4,background:'var(--indigo)',borderRadius:2,marginBottom:20}}/>}
+      {children}
+    </div>
+  );
+}
+
+function AboutCards() {
+  const lang = useLang();
+  const w = useWindowWidth(); const isMobile = w < 768;
+  const what = ['what_1','what_2','what_3','what_4','what_5','what_6'];
+  return (
+    <section style={{background:'var(--white)',padding:isMobile?'0 20px 60px':'0 48px 80px'}}>
+      <div style={{maxWidth:1100,margin:'0 auto',marginTop:isMobile?-40:-80,position:'relative',zIndex:10}}>
+        <div className="mob-col" style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:24}}>
+          <Card accent>
+            <h3 style={{fontWeight:800,fontSize:22,color:'var(--dark-text)',marginBottom:16}}>{t(lang,'who_title')}</h3>
+            <p style={{color:'var(--muted)',fontSize:15,lineHeight:1.8}}>{t(lang,'who_body')}</p>
+          </Card>
+          <Card accent>
+            <h3 style={{fontWeight:800,fontSize:22,color:'var(--dark-text)',marginBottom:16}}>{t(lang,'mission_title')}</h3>
+            <p style={{color:'var(--muted)',fontSize:15,lineHeight:1.8}}>{t(lang,'mission_body')}</p>
+          </Card>
+          <Card accent>
+            <h3 style={{fontWeight:800,fontSize:22,color:'var(--dark-text)',marginBottom:16}}>{t(lang,'what_title')}</h3>
+            <ul style={{listStyle:'none',padding:0}}>
+              {what.map(k => (
+                <li key={k} style={{display:'flex',alignItems:'center',gap:10,padding:'7px 0',borderBottom:'1px solid var(--border)',color:'var(--muted)',fontSize:15}}>
+                  <span style={{width:18,height:18,borderRadius:'50%',background:'var(--indigo)',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
+                    <svg width="8" height="8" viewBox="0 0 8 8"><polygon points="2,1 7,4 2,7" fill="#fff"/></svg>
+                  </span>
+                  {t(lang,k)}
+                </li>
+              ))}
+            </ul>
+          </Card>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ── Process ── */
+function StepItem({ n, titleKey, descKey }) {
+  const lang = useLang();
+  const [h, setH] = useState(false);
+  return (
+    <div onMouseEnter={()=>setH(true)} onMouseLeave={()=>setH(false)} style={{cursor:'default',transition:'transform 0.2s',transform:h?'translateY(-3px)':'none'}}>
+      <div style={{fontWeight:900,fontSize:64,lineHeight:1,color:h?'rgba(91,95,199,0.25)':'rgba(91,95,199,0.12)',marginBottom:-10,letterSpacing:'-.02em',transition:'color 0.25s'}}>{n}.</div>
+      <h3 style={{fontWeight:800,fontSize:18,color:h?'var(--indigo)':'var(--dark-text)',marginBottom:10,transition:'color 0.25s'}}>{t(lang,titleKey)}</h3>
+      <p style={{color:'var(--muted)',fontSize:14,lineHeight:1.8}}>{t(lang,descKey)}</p>
+    </div>
+  );
+}
+
+function Process() {
+  const w = useWindowWidth(); const isMobile = w < 768;
+  const steps = [['01','s1t','s1d'],['02','s2t','s2d'],['03','s3t','s3d'],['04','s4t','s4d'],['05','s5t','s5d'],['06','s6t','s6d']];
+  return (
+    <section style={{background:'var(--lavender)',padding:isMobile?'60px 20px':'80px 48px'}}>
+      <div style={{maxWidth:1100,margin:'0 auto'}}>
+        <div className="mob-col" style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:isMobile?36:'48px 60px'}}>
+          {steps.map(([n,tk,dk]) => <StepItem key={n} n={n} titleKey={tk} descKey={dk}/>)}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ── Why Choose Us ── */
+function WhyChooseUs() {
+  const lang = useLang();
+  const [open, setOpen] = useState(0);
+  const w = useWindowWidth(); const isMobile = w < 768;
+  const items = ['why_1','why_2','why_3','why_4','why_5','why_6'];
+  return (
+    <section style={{background:'#fff',overflow:'hidden'}}>
+      <div style={{display:'grid',gridTemplateColumns:isMobile?'1fr':'1fr 1fr'}}>
+        {!isMobile && <div style={{position:'relative',minHeight:460,background:'url(https://images.unsplash.com/photo-1521737852567-6949f3f9f2b5?w=900&q=80) center/cover no-repeat'}}>
+          <div style={{position:'absolute',inset:0,background:'rgba(37,40,96,0.55)'}}/>
+          <NetworkCanvas opacity={0.3}/>
+        </div>}
+        <div style={{padding:isMobile?'40px 20px':'64px 56px',background:'var(--offwhite)'}}>
+          <h2 style={{fontWeight:800,fontSize:'clamp(26px,3vw,40px)',color:'var(--dark-text)',marginBottom:12,letterSpacing:'-.02em'}}>{t(lang,'why_title')}</h2>
+          <p style={{color:'var(--muted)',fontSize:15,marginBottom:32,lineHeight:1.7}}>{t(lang,'why_sub')}</p>
+          <div style={{display:'flex',flexDirection:'column',gap:0}}>
+            {items.map((k,i) => (
+              <div key={k} onClick={()=>setOpen(open===i?-1:i)}
+                style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'15px 18px',cursor:'pointer',background:open===i?'#fff':'transparent',borderRadius:open===i?8:0,marginBottom:open===i?4:0,boxShadow:open===i?'0 2px 12px rgba(91,95,199,0.1)':'none',borderBottom:open!==i?'1px solid var(--border)':'none',transition:'all 0.2s'}}>
+                <span style={{fontSize:15,fontWeight:open===i?700:400,color:open===i?'var(--indigo)':'var(--dark-text)'}}>{t(lang,k)}</span>
+                <div style={{width:26,height:26,borderRadius:'50%',background:open===i?'var(--indigo)':'var(--lavender)',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
+                  <svg width="10" height="10" viewBox="0 0 10 10"><path d={open===i?'M2 5L8 5':'M5 2L5 8M2 5L8 5'} stroke={open===i?'#fff':'var(--indigo)'} strokeWidth="1.8" strokeLinecap="round"/></svg>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ── CTA Banner ── */
+function CTABanner() {
+  const lang = useLang();
+  const w = useWindowWidth(); const isMobile = w < 768;
+  return (
+    <section style={{background:'var(--white)',padding:isMobile?'40px 20px':'56px 48px',borderTop:'1px solid var(--border)'}}>
+      <div style={{maxWidth:1100,margin:'0 auto',display:'flex',flexDirection:isMobile?'column':'row',alignItems:isMobile?'stretch':'center',justifyContent:'space-between',gap:40,flexWrap:'wrap'}}>
+        <div style={{maxWidth:640}}>
+          <h2 style={{fontWeight:800,fontSize:'clamp(20px,2.5vw,28px)',color:'var(--indigo)',marginBottom:12,lineHeight:1.3}}>{t(lang,'cta_title')}</h2>
+          <p style={{color:'var(--muted)',fontSize:15,lineHeight:1.8}}>{t(lang,'cta_body')}</p>
+        </div>
+        <a href="Contact.html" style={{background:'var(--indigo)',color:'#fff',borderRadius:8,padding:'14px 36px',fontSize:14,fontWeight:700,textDecoration:'none',textTransform:'uppercase',letterSpacing:'.06em',whiteSpace:'nowrap',display:'inline-block',boxShadow:'0 4px 20px rgba(91,95,199,0.35)'}}
+          onMouseEnter={e=>{e.target.style.background='#4a4eb8';}} onMouseLeave={e=>{e.target.style.background='var(--indigo)';}}>
+          {t(lang,'cta_btn')}
+        </a>
+      </div>
+    </section>
+  );
+}
+
+/* ── Footer ── */
+function Footer() {
+  const lang = useLang();
+  const w = useWindowWidth(); const isMobile = w < 768;
+  const cols = [
+    { head:'ft_company', links:[['ft_home','Landing Page.html'],['ft_about','About.html'],['ft_services','Services.html'],['ft_contact','Contact.html']] },
+    { head:'ft_business', links:[['ft_project','#'],['ft_team','#'],['ft_facts','#'],['ft_customers','#']] },
+    { head:'ft_touch', links:null, info:['Tunisie, sousse','yahia@webnovaai.com','+21626922899'] },
+  ];
+  return (
+    <footer style={{background:'var(--navy2)',padding:isMobile?'40px 20px 24px':'56px 48px 32px',borderTop:'1px solid rgba(255,255,255,0.06)'}}>
+      <div style={{maxWidth:1100,margin:'0 auto'}}>
+        <div className="mob-col" style={{display:'grid',gridTemplateColumns:'2fr 1fr 1fr 1fr',gap:isMobile?28:48,marginBottom:48}}>
+          <div>
+            <div style={{display:'flex',alignItems:'center',gap:10,marginBottom:16}}><Logo size={32}/><div><div style={{fontWeight:800,fontSize:17,color:'#fff'}}>WebNovaAI</div><div style={{fontSize:9,color:'rgba(255,255,255,0.4)',letterSpacing:'.12em'}}>SEO · GEO · INTELLIGENCE</div></div></div>
+            <p style={{color:'rgba(255,255,255,0.45)',fontSize:13,lineHeight:1.8,maxWidth:280}}>{t(lang,'ft_desc')}</p>
+          </div>
+          {cols.map(col => (
+            <div key={col.head}>
+              <div style={{fontWeight:700,fontSize:15,color:'#fff',marginBottom:18}}>{t(lang,col.head)}</div>
+              {col.links ? col.links.map(([k,h]) => <a key={k} href={h} style={{display:'block',color:'rgba(255,255,255,0.45)',fontSize:13,marginBottom:10,textDecoration:'none'}} onMouseEnter={e=>e.target.style.color='rgba(255,255,255,0.85)'} onMouseLeave={e=>e.target.style.color='rgba(255,255,255,0.45)'}>{t(lang,k)}</a>) : col.info.map(l => <div key={l} style={{color:'rgba(255,255,255,0.45)',fontSize:13,marginBottom:10}}>{l}</div>)}
+            </div>
+          ))}
+        </div>
+        <div style={{borderTop:'1px solid rgba(255,255,255,0.06)',paddingTop:24,display:'flex',flexDirection:isMobile?'column':'row',justifyContent:'space-between',alignItems:isMobile?'flex-start':'center',gap:8}}>
+          <div style={{color:'rgba(255,255,255,0.3)',fontSize:12}}>{t(lang,'ft_copy')}</div>
+          <div style={{color:'rgba(255,255,255,0.3)',fontSize:12}}>{t(lang,'ft_privacy')}</div>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+/* ── App ── */
+function App() {
+  return (
+    <>
+      <Nav/>
+      <Hero/>
+      <AboutCards/>
+      <Process/>
+      <WhyChooseUs/>
+      <CTABanner/>
+      <Footer/>
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+
+<!-- Mobile floating language button -->
+<style>
+  @media(min-width:769px){#wn-mob{display:none!important}}
+  #wn-mob{position:fixed;bottom:24px;right:20px;z-index:99999;display:flex;flex-direction:column;align-items:flex-end}
+  #wn-mob .d{background:#fff;border:1px solid #e5e7f5;border-radius:14px;box-shadow:0 8px 32px rgba(37,40,96,0.22);overflow:hidden;min-width:158px;margin-bottom:10px;opacity:0;transform:translateY(8px) scale(0.96);pointer-events:none;transition:opacity .18s,transform .18s}
+  #wn-mob .d.open{opacity:1;transform:none;pointer-events:all}
+  #wn-mob .o{display:flex;align-items:center;gap:10;padding:13px 16px;cursor:pointer;font-size:15px;font-weight:500;color:#1A1F5E;transition:background .13s;font-family:'Inter',sans-serif}
+  #wn-mob .o.cur{font-weight:700;color:#5B5FC7;background:#EEF0FF}
+  #wn-mob .btn{width:52px;height:52px;border-radius:50%;background:#252860;border:none;box-shadow:0 4px 20px rgba(37,40,96,0.40);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;gap:1px}
+  #wn-mob .btn:active{background:#5B5FC7}
+  #wn-mob .f{font-size:20px;line-height:1}
+  #wn-mob .l{font-size:9px;font-weight:700;color:rgba(255,255,255,0.75);letter-spacing:.08em}
+</style>
+<div id="wn-mob">
+  <div class="d" id="wmDrop">
+    <div class="o" data-lang="en">🇬🇧 <span>English</span></div>
+    <div class="o" data-lang="fr">🇫🇷 <span>Français</span></div>
+    <div class="o" data-lang="ar">🇸🇦 <span>العربية</span></div>
+  </div>
+  <button class="btn" id="wmBtn"><span class="f" id="wmF">🌐</span><span class="l" id="wmL">EN</span></button>
+</div>
+<script>
+(function(){
+  var L={en:{flag:'🇬🇧',label:'EN',dir:'ltr'},fr:{flag:'🇫🇷',label:'FR',dir:'ltr'},ar:{flag:'🇸🇦',label:'AR',dir:'rtl'}};
+  var btn=document.getElementById('wmBtn'),drop=document.getElementById('wmDrop'),fEl=document.getElementById('wmF'),lEl=document.getElementById('wmL'),wrap=document.getElementById('wn-mob');
+  var opts=drop.querySelectorAll('.o'),open=false;
+  function apply(code){
+    var l=L[code]||L.en;
+    try{localStorage.setItem('wn-lang',code);}catch(e){}
+    document.documentElement.lang=code;document.documentElement.dir=l.dir;
+    fEl.textContent=l.flag;lEl.textContent=l.label;
+    wrap.style.right=l.dir==='rtl'?'auto':'20px';wrap.style.left=l.dir==='rtl'?'20px':'auto';
+    opts.forEach(function(o){o.classList.toggle('cur',o.dataset.lang===code);});
+    window.dispatchEvent(new CustomEvent('wn-lang',{detail:code}));
+  }
+  btn.addEventListener('click',function(e){e.stopPropagation();open=!open;drop.classList.toggle('open',open);});
+  opts.forEach(function(o){o.addEventListener('click',function(e){e.stopPropagation();apply(o.dataset.lang);open=false;drop.classList.remove('open');});});
+  document.addEventListener('click',function(){if(open){open=false;drop.classList.remove('open');}});
+  var saved='en';try{saved=localStorage.getItem('wn-lang')||'en';}catch(e){}
+  apply(saved);
+})();
+</script>
+</body>
+</html>

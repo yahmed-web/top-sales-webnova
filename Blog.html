@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blog – WebNovaAI</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Arabic:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<style>
+
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{--navy:#252860;--navy2:#1c1f4e;--indigo:#5B5FC7;--cyan:#4FC3F7;--lavender:#EEF0FF;--white:#fff;--offwhite:#F7F8FF;--dark-text:#1A1F5E;--muted:#6b7280;--border:#e5e7f5;--font:'Inter',sans-serif}
+  html{scroll-behavior:smooth}
+  html[lang='ar'] body{font-family:'Noto Sans Arabic','Inter',sans-serif;}
+  body{font-family:var(--font);background:var(--offwhite);color:var(--dark-text);overflow-x:hidden;line-height:1.6}
+  ::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:var(--lavender)}::-webkit-scrollbar-thumb{background:var(--indigo);border-radius:2px}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.5)}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+
+/* ── i18n engine ── */
+function useLang() {
+  const [lang, setLang] = useState(() => {
+    try { return window.__wn_lang || localStorage.getItem('wn-lang') || 'en'; } catch(e) { return 'en'; }
+  });
+  useEffect(() => {
+    const h = e => setLang(e.detail);
+    window.addEventListener('wn-lang', h);
+    return () => window.removeEventListener('wn-lang', h);
+  }, []);
+  return lang;
+}
+function __changeLang(code) {
+  try { localStorage.setItem('wn-lang', code); } catch(e) {}
+  window.location.reload();
+}
+/* ── /i18n engine ── */
+
+
+
+
+
+
+function useWindowWidth() {
+  const [w, setW] = useState(window.innerWidth);
+  useEffect(() => { const fn = () => setW(window.innerWidth); window.addEventListener('resize', fn); return () => window.removeEventListener('resize', fn); }, []);
+  return w;
+}
+
+function Logo({ size=36 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 48 48" fill="none">
+      <polygon points="24,4 42,14 42,34 24,44 6,34 6,14" stroke="#fff" strokeWidth="2" fill="none" opacity="0.9"/>
+      <circle cx="24" cy="24" r="4" fill="#fff"/>
+      <circle cx="24" cy="4" r="3" fill="#fff" opacity="0.8"/>
+      <circle cx="42" cy="14" r="3" fill="#fff" opacity="0.8"/>
+      <circle cx="42" cy="34" r="3" fill="#fff" opacity="0.8"/>
+      <circle cx="24" cy="44" r="3" fill="#fff" opacity="0.8"/>
+      <circle cx="6" cy="34" r="3" fill="#fff" opacity="0.8"/>
+      <circle cx="6" cy="14" r="3" fill="#fff" opacity="0.8"/>
+      <line x1="24" y1="24" x2="24" y2="7" stroke="#fff" strokeWidth="1.2" opacity="0.5"/>
+      <line x1="24" y1="24" x2="39" y2="16" stroke="#fff" strokeWidth="1.2" opacity="0.5"/>
+      <line x1="24" y1="24" x2="39" y2="32" stroke="#fff" strokeWidth="1.2" opacity="0.5"/>
+      <line x1="24" y1="24" x2="24" y2="41" stroke="#fff" strokeWidth="1.2" opacity="0.5"/>
+      <line x1="24" y1="24" x2="9" y2="32" stroke="#fff" strokeWidth="1.2" opacity="0.5"/>
+      <line x1="24" y1="24" x2="9" y2="16" stroke="#fff" strokeWidth="1.2" opacity="0.5"/>
+    </svg>
+  );
+}
+
+function NetworkCanvas() {
+  const ref = useRef(null);
+  useEffect(() => {
+    const canvas = ref.current; if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    let raf, W, H, nodes;
+    function resize() { W=canvas.width=canvas.offsetWidth; H=canvas.height=canvas.offsetHeight; init(); }
+    function init() { nodes=Array.from({length:30},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,r:Math.random()*2+1,pulse:Math.random()*Math.PI*2})); }
+    function draw() {
+      ctx.clearRect(0,0,W,H);
+      for(let i=0;i<nodes.length;i++) for(let j=i+1;j<nodes.length;j++){const dx=nodes[i].x-nodes[j].x,dy=nodes[i].y-nodes[j].y,d=Math.sqrt(dx*dx+dy*dy);if(d<120){ctx.strokeStyle=`rgba(255,255,255,${(1-d/120)*.18})`;ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(nodes[i].x,nodes[i].y);ctx.lineTo(nodes[j].x,nodes[j].y);ctx.stroke();}}
+      nodes.forEach(n=>{n.pulse+=.02;ctx.fillStyle=`rgba(255,255,255,${.3+Math.sin(n.pulse)*.18})`;ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,Math.PI*2);ctx.fill();n.x+=n.vx;n.y+=n.vy;if(n.x<0||n.x>W)n.vx*=-1;if(n.y<0||n.y>H)n.vy*=-1;});
+      raf=requestAnimationFrame(draw);
+    }
+    resize();draw();window.addEventListener('resize',resize);
+    return()=>{cancelAnimationFrame(raf);window.removeEventListener('resize',resize);};
+  },[]);
+  return <canvas ref={ref} style={{position:'absolute',inset:0,width:'100%',height:'100%',opacity:.4}}/>;
+}
+
+function LangSwitcher() {
+  const [open, setOpen] = useState(false);
+  const lang = useLang();
+  const ref = React.useRef(null);
+  const LANGS = [
+    { code:'en', flag:'🇬🇧', label:'EN', name:'English' },
+    { code:'fr', flag:'🇫🇷', label:'FR', name:'Français' },
+    { code:'ar', flag:'🇸🇦', label:'AR', name:'العربية' },
+  ];
+  const cur = LANGS.find(l => l.code === lang) || LANGS[0];
+
+  useEffect(() => {
+    function onOutside(e) {
+      if (ref.current && !ref.current.contains(e.target)) setOpen(false);
+    }
+    document.addEventListener('mousedown', onOutside);
+    return () => document.removeEventListener('mousedown', onOutside);
+  }, []);
+
+  return (
+    <div ref={ref} style={{position:'relative'}}>
+      <button onClick={e => { e.stopPropagation(); setOpen(o => !o); }}
+        style={{display:'flex',alignItems:'center',gap:6,background:'rgba(255,255,255,0.13)',color:'#fff',border:'1px solid rgba(255,255,255,0.22)',borderRadius:open?'8px 8px 0 0':'8px',padding:'7px 14px',cursor:'pointer',fontSize:13,fontWeight:600,fontFamily:'inherit',transition:'background 0.2s',whiteSpace:'nowrap'}}
+        onMouseEnter={e => e.currentTarget.style.background='rgba(255,255,255,0.22)'}
+        onMouseLeave={e => e.currentTarget.style.background='rgba(255,255,255,0.13)'}>
+        <span style={{fontSize:15}}>{cur.flag}</span>
+        <span>{cur.label}</span>
+        <svg width="10" height="10" viewBox="0 0 10 10" fill="none"
+          style={{transition:'transform 0.2s',transform:open?'rotate(180deg)':'none',opacity:0.8,marginLeft:2}}>
+          <path d="M1.5 3.5l3.5 3.5 3.5-3.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
+        </svg>
+      </button>
+      {open && (
+        <div style={{position:'absolute',top:'100%',right:0,background:'#fff',border:'1px solid #e5e7f5',borderRadius:'0 0 12px 12px',boxShadow:'0 8px 32px rgba(37,40,96,0.18)',overflow:'hidden',minWidth:165,zIndex:9999}}>
+          {LANGS.map(l => (
+            <div key={l.code}
+              onClick={() => { __changeLang(l.code); setOpen(false); }}
+              style={{display:'flex',alignItems:'center',gap:10,padding:'12px 16px',cursor:'pointer',fontSize:14,fontWeight:lang===l.code?700:500,color:lang===l.code?'#5B5FC7':'#1A1F5E',background:lang===l.code?'#EEF0FF':'transparent',transition:'background 0.13s'}}
+              onMouseEnter={e => e.currentTarget.style.background='#EEF0FF'}
+              onMouseLeave={e => e.currentTarget.style.background=lang===l.code?'#EEF0FF':'transparent'}>
+              <span style={{fontSize:18}}>{l.flag}</span>
+              <span style={{flex:1}}>{l.name}</span>
+              {lang===l.code && <span style={{color:'#5B5FC7',fontSize:13}}>✓</span>}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+
+
+
+function Nav() {
+  const lang = useLang();
+  const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const w = useWindowWidth(); const isMobile = w < 768;
+  const NAV_T = {
+    en: { home:'Home', about:'About', services:'Services', contact:'Contact', seo:'SEO Dashboard', blog:'Blog', book:'BOOK MEETING' },
+    fr: { home:'Accueil', about:'À propos', services:'Services', contact:'Contact', seo:'Tableau SEO', blog:'Blog', book:'PRENDRE RDV' },
+    ar: { home:'الرئيسية', about:'من نحن', services:'الخدمات', contact:'اتصل بنا', seo:'لوحة SEO', blog:'المدونة', book:'احجز اجتماعاً' },
+  };
+  const nt = NAV_T[lang] || NAV_T.en;
+  const LINKS = [
+    { key:'home',    label:nt.home,    href:'Landing Page.html' },
+    { key:'about',   label:nt.about,   href:'About.html' },
+    { key:'services',label:nt.services,href:'Services.html' },
+    { key:'contact', label:nt.contact, href:'Contact.html' },
+    { key:'seo',     label:nt.seo,     href:'SEO Dashboard.html' },
+    { key:'blog',    label:nt.blog,    href:'Blog.html' },
+  ];
+  const ACTIVE = 'blog';
+  useEffect(() => { const fn = () => setScrolled(window.scrollY > 40); window.addEventListener('scroll', fn); return () => window.removeEventListener('scroll', fn); }, []);
+  useEffect(() => { if (!isMobile) setMenuOpen(false); }, [isMobile]);
+  return (
+    <>
+    <nav style={{position:'fixed',top:0,left:0,right:0,zIndex:100,height:70,padding:isMobile?'0 20px':'0 48px',display:'flex',alignItems:'center',justifyContent:'space-between',background:scrolled||menuOpen?'rgba(37,40,96,0.97)':'transparent',backdropFilter:scrolled||menuOpen?'blur(16px)':'none',borderBottom:scrolled||menuOpen?'1px solid rgba(255,255,255,0.08)':'none',transition:'all 0.3s'}}>
+      <a href="Landing Page.html" style={{display:'flex',alignItems:'center',gap:10,textDecoration:'none'}}>
+        <Logo size={34}/>
+        <div>
+          <div style={{fontWeight:800,fontSize:18,color:'#fff',letterSpacing:'-0.01em',lineHeight:1.1}}>WebNovaAI</div>
+          <div style={{fontSize:9,color:'rgba(255,255,255,0.5)',letterSpacing:'0.12em',fontWeight:500}}>SEO · GEO · INTELLIGENCE</div>
+        </div>
+      </a>
+      {!isMobile && (
+        <div style={{display:'flex',gap:24,alignItems:'center'}}>
+          {LINKS.map(({key,label,href}) => (
+            <a key={key} href={href}
+              style={{color:key===ACTIVE?'#fff':'rgba(255,255,255,0.75)',fontSize:14,fontWeight:key===ACTIVE?700:500,textDecoration:'none',transition:'color 0.2s',borderBottom:key===ACTIVE?'2px solid #5B5FC7':'none',paddingBottom:key===ACTIVE?2:0}}
+              onMouseEnter={e=>e.target.style.color='#fff'}
+              onMouseLeave={e=>e.target.style.color=key===ACTIVE?'#fff':'rgba(255,255,255,0.75)'}
+            >{label}</a>
+          ))}
+          <LangSwitcher/>
+          <a href="Contact.html"
+            style={{background:'var(--indigo)',color:'#fff',borderRadius:8,padding:'9px 22px',fontSize:14,fontWeight:700,textDecoration:'none',letterSpacing:'0.04em',textTransform:'uppercase',boxShadow:'0 2px 12px rgba(91,95,199,0.3)',transition:'all 0.2s',display:'inline-block'}}
+            onMouseEnter={e=>{e.target.style.background='#4a4eb8';e.target.style.transform='translateY(-1px)';}}
+            onMouseLeave={e=>{e.target.style.background='var(--indigo)';e.target.style.transform='none';}}
+          >{nt.book}</a>
+        </div>
+      )}
+      {isMobile && (
+        <button onClick={() => setMenuOpen(o => !o)} style={{background:'none',border:'none',cursor:'pointer',padding:8,display:'flex',flexDirection:'column',gap:5}}>
+          {[0,1,2].map(i => (<span key={i} style={{display:'block',width:24,height:2,background:'#fff',borderRadius:2,transition:'all 0.3s',transform:menuOpen?(i===0?'rotate(45deg) translate(5px,5px)':i===2?'rotate(-45deg) translate(5px,-5px)':'none'):'none',opacity:menuOpen&&i===1?0:1}}/>))}
+        </button>
+      )}
+    </nav>
+    {isMobile && menuOpen && (
+      <div style={{position:'fixed',top:70,left:0,right:0,zIndex:99,background:'rgba(37,40,96,0.98)',backdropFilter:'blur(16px)',padding:'24px 20px 32px',display:'flex',flexDirection:'column',gap:4,borderBottom:'1px solid rgba(255,255,255,0.1)'}}>
+        {LINKS.map(({key,label,href}) => (
+          <a key={key} href={href} onClick={() => setMenuOpen(false)}
+            style={{color:'rgba(255,255,255,0.85)',fontSize:16,fontWeight:500,textDecoration:'none',padding:'12px 0',borderBottom:'1px solid rgba(255,255,255,0.07)',display:'block'}}
+          >{label}</a>
+        ))}
+        <LangSwitcher/>
+        <a href="Contact.html" style={{marginTop:12,background:'var(--indigo)',color:'#fff',borderRadius:8,padding:'14px',fontSize:15,fontWeight:700,textDecoration:'none',textTransform:'uppercase',letterSpacing:'0.04em',textAlign:'center',display:'block'}}>{nt.book}</a>
+      </div>
+    )}
+    </>
+  );
+}
+
+
+/* ── ARTICLE DATA ── */
+const ARTICLE = {
+  slug: 'geo-vectorial-optimization-2025',
+  category: 'GEO · AI Search',
+  readTime: '7 min read',
+  date: 'May 2, 2026',
+  title: 'From Keywords to Vectors: The Science of Ranking in AI Search Engines',
+  subtitle: 'How to structure your content so ChatGPT, Gemini and Perplexity actually cite your brand — based on the latest research in retrieval-augmented generation.',
+  author: { name: 'WebNovaAI', role: 'GEO & AI Search Team' },
+};
+
+function Tag({ children, color='var(--indigo)' }) {
+  return (
+    <span style={{display:'inline-block',background:`${color}15`,color,borderRadius:20,padding:'3px 12px',fontSize:12,fontWeight:700,letterSpacing:'0.06em',textTransform:'uppercase'}}>{children}</span>
+  );
+}
+
+function Callout({ icon, title, children, color='var(--indigo)' }) {
+  return (
+    <div style={{background:`${color}08`,border:`1.5px solid ${color}25`,borderRadius:14,padding:'20px 24px',margin:'28px 0',display:'flex',gap:16,alignItems:'flex-start'}}>
+      <span style={{fontSize:22,flexShrink:0,marginTop:2}}>{icon}</span>
+      <div>
+        {title && <div style={{fontWeight:700,fontSize:14,color,marginBottom:6,textTransform:'uppercase',letterSpacing:'0.06em'}}>{title}</div>}
+        <div style={{fontSize:14,color:'var(--muted)',lineHeight:1.8}}>{children}</div>
+      </div>
+    </div>
+  );
+}
+
+function SectionHeading({ number, children }) {
+  return (
+    <div style={{display:'flex',alignItems:'flex-start',gap:16,margin:'48px 0 20px'}}>
+      <div style={{width:36,height:36,borderRadius:10,background:'var(--indigo)',display:'flex',alignItems:'center',justifyContent:'center',color:'#fff',fontWeight:800,fontSize:14,flexShrink:0,marginTop:3}}>{number}</div>
+      <h2 style={{fontWeight:800,fontSize:24,color:'var(--dark-text)',letterSpacing:'-0.02em',lineHeight:1.25}}>{children}</h2>
+    </div>
+  );
+}
+
+function DataTable() {
+  const lang = useLang();
+  const rows = [
+    { tech:'H1 / H2 headings', keyword:'Captures exact search intent', embedding:'Defines the centroid — the semantic core of the vector' },
+    { tech:'Bullet lists', keyword:'Facilitates keyword scanning', embedding:'Increases semantic clarity for AI encoders' },
+    { tech:'Data tables', keyword:'References precise figures', embedding:'Provides a highly indexable logical structure' },
+  ];
+  return (
+    <div style={{overflowX:'auto',margin:'24px 0'}}>
+      <table style={{width:'100%',borderCollapse:'collapse',fontSize:14}}>
+        <thead>
+          <tr style={{background:'var(--navy)',color:'#fff'}}>
+            {[lang==='fr'?'Technique':'Technique', lang==='fr'?"Rôle pour les Mots-Clés":lang==='ar'?'دور الكلمات المفتاحية':'Role for Keywords', lang==='fr'?'Rôle pour les Embeddings':lang==='ar'?'دور التضمينات':'Role for Embeddings'].map(h=>(
+              <th key={h} style={{padding:'12px 16px',textAlign:'left',fontWeight:700,fontSize:13,letterSpacing:'0.04em'}}>{h}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r,i)=>(
+            <tr key={i} style={{background:i%2===0?'#fff':'var(--lavender)',borderBottom:'1px solid var(--border)'}}>
+              <td style={{padding:'12px 16px',fontWeight:700,color:'var(--indigo)',whiteSpace:'nowrap'}}>{r.tech}</td>
+              <td style={{padding:'12px 16px',color:'var(--muted)',lineHeight:1.6}}>{r.keyword}</td>
+              <td style={{padding:'12px 16px',color:'var(--muted)',lineHeight:1.6}}>{r.embedding}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function Article() {
+  const lang = useLang();
+return (
+    <article style={{maxWidth:760,margin:'0 auto',padding: window.innerWidth < 768 ? '48px 20px 64px' : '64px 48px 96px',animation:'fadeUp 0.5s ease'}}>
+
+      {/* Breadcrumb */}
+      <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:28,fontSize:13,color:'var(--muted)'}}>
+        <a href="Landing Page.html" style={{color:'var(--muted)',textDecoration:'none'}} onMouseEnter={e=>e.target.style.color='var(--indigo)'} onMouseLeave={e=>e.target.style.color='var(--muted)'}>{lang==='fr'?'Accueil':lang==='ar'?'الرئيسية':'Home'}</a>
+        <span>›</span>
+        <a href="Blog.html" style={{color:'var(--muted)',textDecoration:'none'}} onMouseEnter={e=>e.target.style.color='var(--indigo)'} onMouseLeave={e=>e.target.style.color='var(--muted)'}>{lang==='fr'?'Blog':lang==='ar'?'المدونة':'Blog'}</a>
+        <span>›</span>
+        <span style={{color:'var(--dark-text)',fontWeight:500}}>{lang==='fr'?'Optimisation Vectorielle GEO':lang==='ar'?'التحسين الاتجاهي GEO':'GEO Vectorial Optimization'}</span>
+      </div>
+
+      {/* Meta */}
+      <div style={{display:'flex',alignItems:'center',gap:10,marginBottom:20,flexWrap:'wrap'}}>
+        <Tag>{ARTICLE.category}</Tag>
+        <span style={{color:'var(--muted)',fontSize:13}}>{ARTICLE.date}</span>
+        <span style={{color:'var(--border)'}}>·</span>
+        <span style={{color:'var(--muted)',fontSize:13}}>{ARTICLE.readTime}</span>
+      </div>
+
+      {/* Title */}
+      <h1 style={{fontWeight:900,fontSize:'clamp(28px,4vw,42px)',color:'var(--dark-text)',letterSpacing:'-0.03em',lineHeight:1.15,marginBottom:16,textWrap:'balance'}}>{lang==='fr'?"De Mots-Clés aux Vecteurs : La Science du Classement dans les Moteurs de Recherche IA":lang==='ar'?'من الكلمات المفتاحية إلى المتجهات: علم الترتيب في محركات البحث بالذكاء الاصطناعي':ARTICLE.title}</h1>
+      <p style={{fontSize:18,color:'var(--muted)',lineHeight:1.7,marginBottom:32,textWrap:'balance'}}>{lang==='fr'?"Comment structurer votre contenu pour que ChatGPT, Gemini et Perplexity citent votre marque — basé sur les dernières recherches en RAG.":lang==='ar'?'كيف تهيكل محتواك حتى تستشهد به ChatGPT وGemini وPerplexity — بناءً على أحدث أبحاث الاسترجاع المعزز.':ARTICLE.subtitle}</p>
+
+      {/* Author */}
+      <div style={{display:'flex',alignItems:'center',gap:12,padding:'16px 20px',background:'var(--lavender)',borderRadius:12,border:'1px solid var(--border)',marginBottom:48}}>
+        <div style={{width:42,height:42,borderRadius:'50%',background:'linear-gradient(135deg,var(--navy),var(--indigo))',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
+          <Logo size={22}/>
+        </div>
+        <div>
+          <div style={{fontWeight:700,fontSize:14,color:'var(--dark-text)'}}>{ARTICLE.author.name}</div>
+          <div style={{fontSize:12,color:'var(--muted)'}}>{lang==='fr'?"Équipe GEO & Recherche IA":lang==='ar'?'فريق GEO وبحث الذكاء الاصطناعي':ARTICLE.author.role}</div>
+        </div>
+      </div>
+
+      {/* Intro */}
+      <p style={{fontSize:16,color:'var(--muted)',lineHeight:1.9,marginBottom:16}}>
+        The way search works has fundamentally shifted. In 2025 and beyond, the question is no longer just "does Google index my page?" — it's "does ChatGPT, Gemini, or Perplexity cite my content when a user asks a relevant question?" The answer lies in understanding how AI search systems process and retrieve information: through vector embeddings, semantic density, and hybrid retrieval architectures.
+      </p>
+      <p style={{fontSize:16,color:'var(--muted)',lineHeight:1.9,marginBottom:16}}>
+        This article breaks down the scientific foundations of Generative Engine Optimisation (GEO) and Answer Engine Optimisation (AEO), and shows you exactly how to structure your content to rank inside AI-generated answers.
+      </p>
+
+      <Callout icon="🔬" {...(lang==="fr"?{title:"Base de recherche"}:lang==="ar"?{title:"أساس البحث"}:{title:"Research basis"})} color="#5B5FC7">
+        The techniques described here draw from studies on vector retrieval systems, BERT and Ada-002 encoder benchmarks, and GEO research published by Princeton (ACM SIGKDD 2024). Results referenced are based on aggregate data from multiple sources.
+      </Callout>
+
+      {/* Section 1 */}
+      <SectionHeading number="1">{lang==='fr'?'Des Mots-Clés aux Concepts Vectoriels':lang==='ar'?'من الكلمات المفتاحية إلى المفاهيم المتجهية':'From Keywords to Vector Concepts'}</SectionHeading>
+      <p style={{fontSize:16,color:'var(--muted)',lineHeight:1.9,marginBottom:16}}>
+        Modern AI search systems — including those powering RAG (Retrieval-Augmented Generation) pipelines — don't process text the way a traditional search engine does. Rather than matching exact strings, they convert words into coordinates inside a high-dimensional semantic space. Two terms are considered "close" if they consistently appear in similar contexts, regardless of how they are spelled.
+      </p>
+      <p style={{fontSize:16,color:'var(--muted)',lineHeight:1.9,marginBottom:16}}>
+        This is the foundation of <strong style={{color:'var(--dark-text)'}}>Co-occurrence Mapping</strong>. For a keyword like "marketing automation" to score well in vector retrieval, it must be embedded within a paragraph rich in semantically adjacent terms: <em>workflow, API, conversion funnel, ROI, lead scoring, n8n, HubSpot</em>. The model reads the full context — not just the keyword itself.
+      </p>
+
+      <Callout icon="💡" title={lang==="fr"?"Règle pratique":lang==="ar"?"قاعدة عملية":"Practical rule"} color="#4FC3F7">
+        Do not repeat your keyword. Instead, enrich the surrounding text with its full technical ontology — the complete lexical field that defines the concept. A single well-contextualised paragraph outperforms a page stuffed with repetitions.
+      </Callout>
+
+      {/* Section 2 */}
+      <SectionHeading number="2">{lang==='fr'?'Densité Sémantique et Découpage Stratégique':lang==='ar'?'الكثافة الدلالية والتقسيم الاستراتيجي':'Semantic Density and Strategic Chunking'}</SectionHeading>
+      <p style={{fontSize:16,color:'var(--muted)',lineHeight:1.9,marginBottom:16}}>
+        Research on text encoders (BERT, Ada-002 and their successors) demonstrates that the internal structure of a passage directly influences its Cosine Similarity score — the metric AI systems use to determine relevance. This means how you organise your content matters as much as what you say.
+      </p>
+      <p style={{fontSize:16,color:'var(--muted)',lineHeight:1.9,marginBottom:16}}>
+        The recommended approach is <strong style={{color:'var(--dark-text)'}}>strategic chunking</strong>: break your content into self-contained blocks of 300–500 words. Each block should function independently — it must contain both the question (the search intent) and a complete answer. A retrieval system that extracts one chunk from a long article should find everything it needs within that single block.
+      </p>
+      <p style={{fontSize:16,color:'var(--muted)',lineHeight:1.9,marginBottom:16}}>
+        Complementing this, <strong style={{color:'var(--dark-text)'}}>entity anchoring</strong> through structured JSON-LD data gives AI knowledge graphs a fixed reference point for your brand. Explicitly declaring that "WebNovaAI" is an <code style={{background:'var(--lavender)',padding:'2px 6px',borderRadius:4,fontSize:13,color:'var(--indigo)'}}>Organization</code> specialising in <code style={{background:'var(--lavender)',padding:'2px 6px',borderRadius:4,fontSize:13,color:'var(--indigo)'}}>Digital Marketing</code> and <code style={{background:'var(--lavender)',padding:'2px 6px',borderRadius:4,fontSize:13,color:'var(--indigo)'}}>SEO</code> creates a stable semantic anchor that models can reliably point to.
+      </p>
+
+      {/* Section 3 */}
+      <SectionHeading number="3">{lang==='fr'?"L'Architecture de Récupération Hybride (BM25 + Vecteur)":lang==='ar'?'معمارية الاسترجاع الهجينة (BM25 + متجه)':'The Hybrid Retrieval Architecture (BM25 + Vector)'}</SectionHeading>
+      <p style={{fontSize:16,color:'var(--muted)',lineHeight:1.9,marginBottom:16}}>
+        Most major AI search systems — including Gemini and ChatGPT via Bing — operate on a <strong style={{color:'var(--dark-text)'}}>hybrid retrieval model</strong> that combines classic BM25 keyword matching with dense vector search. To maximise visibility in both layers, your content structure needs to serve both systems simultaneously.
+      </p>
+      <DataTable />
+      <p style={{fontSize:16,color:'var(--muted)',lineHeight:1.9,marginTop:16,marginBottom:16}}>
+        Structuring content with clear H1/H2 headings satisfies the BM25 layer by providing exact-match keyword signals, while simultaneously defining the semantic centroid of the embedding vector. Bullet lists make information scannable for keyword algorithms and improve semantic resolution for neural encoders. Data tables referencing precise figures (latency in milliseconds, conversion rates as percentages) create highly specific vectors — harder to confuse with competing content.
+      </p>
+
+      {/* Section 4 */}
+      <SectionHeading number="4">{lang==='fr'?'Cadre de Rédaction AEO : La Méthode Scientifique':lang==='ar'?'إطار كتابة AEO: المنهج العلمي':'AEO Writing Framework: The Scientific Method'}</SectionHeading>
+      <p style={{fontSize:16,color:'var(--muted)',lineHeight:1.9,marginBottom:20}}>
+        To reliably match your content's vector with the retrieval vectors generated by AI search engines, adopt a three-part writing structure validated by information retrieval research:
+      </p>
+
+      <div style={{display:'flex',flexDirection:'column',gap:16,marginBottom:28}}>
+        {[
+          { n:'01', label:lang==='fr'?'Définition Objective — Le "Quoi"':lang==='ar'?'التعريف الموضوعي — "ماذا"':'Objective Definition — The "What"', desc:'Open with a declarative, encyclopaedic sentence. Gemini\'s retrieval vectors favour a neutral, factual tone. State what the subject is before explaining why it matters.', color:'#5B5FC7' },
+          { n:'02', label:lang==='fr'?'Preuve Technique — Le "Comment"':lang==='ar'?'البرهان التقني — "كيف"':'Technical Proof — The "How"', desc:'Use precise technical language. Replace vague claims ("fast tool") with measurable specifics ("latency reduced by 20ms", "CPL decrease of 34% over 90 days"). Precision generates unique, highly discriminative vectors that are easier for retrieval systems to surface.', color:'#4FC3F7' },
+          { n:'03', label:lang==='fr'?'Contexte d\'Usage — Le "Où"':lang==='ar'?'سياق الاستخدام — "أين"':'Usage Context — The "Where"', desc:'Connect your service or concept to concrete, real-world use cases. Context signals to AI models that the content is applicable and actionable — not just theoretical.', color:'#10b981' },
+        ].map(s=>(
+          <div key={s.n} style={{display:'flex',gap:16,background:'#fff',borderRadius:14,padding:'20px 24px',border:'1.5px solid var(--border)'}}>
+            <div style={{width:34,height:34,borderRadius:8,background:`${s.color}15`,border:`1px solid ${s.color}30`,display:'flex',alignItems:'center',justifyContent:'center',color:s.color,fontWeight:800,fontSize:12,flexShrink:0}}>{s.n}</div>
+            <div>
+              <div style={{fontWeight:700,fontSize:14,color:'var(--dark-text)',marginBottom:6}}>{s.label}</div>
+              <div style={{fontSize:14,color:'var(--muted)',lineHeight:1.7}}>{s.desc}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <Callout icon="⚠️" title={lang==="fr"?"À éviter — Résultats de recherche 2026":lang==="ar"?"ما يجب تجنبه — نتائج أبحاث 2026":"What to avoid — 2026 research findings"} color="#ef4444">
+        <ul style={{paddingLeft:16,display:'flex',flexDirection:'column',gap:8}}>
+          <li><strong>Keyword stuffing:</strong> Repeating a term excessively introduces "vector noise" — it dilutes the model's semantic understanding rather than reinforcing it.</li>
+          <li><strong>Vague marketing language:</strong> Adjectives like "amazing" or "revolutionary" carry near-zero vector weight. Prefer concrete nouns and quantified claims.</li>
+          <li><strong>Unstructured long-form text:</strong> A single 2,000-word block without headings or lists produces a blurred, generic vector that is easily displaced by more structured competitors.</li>
+        </ul>
+      </Callout>
+
+      {/* Conclusion */}
+      <div style={{background:'linear-gradient(135deg,var(--navy),#3a3d8c)',borderRadius:20,padding:'36px',margin:'48px 0 0',position:'relative',overflow:'hidden'}}>
+        <div style={{position:'relative',zIndex:2}}>
+          <div style={{fontWeight:800,fontSize:20,color:'#fff',marginBottom:12,letterSpacing:'-0.02em'}}>{lang==='fr'?'En conclusion':lang==='ar'?'خلاصة القول':'The bottom line'}</div>
+          <p style={{fontSize:15,color:'rgba(255,255,255,0.75)',lineHeight:1.8,marginBottom:24}}>
+            Ranking in AI search is not about gaming an algorithm — it's about communicating with precision. Structured content, dense with technical ontology, anchored by entities and broken into self-contained semantic chunks, is what AI systems retrieve and cite. Build your content strategy around vectors, not vanity metrics.
+          </p>
+          <div style={{display:'flex',gap:12,flexWrap:'wrap'}}>
+            <a href="Service.html?id=geo" style={{background:'var(--indigo)',color:'#fff',borderRadius:8,padding:'11px 24px',fontSize:13,fontWeight:700,textDecoration:'none',textTransform:'uppercase',letterSpacing:'0.06em',display:'inline-block',transition:'all 0.2s'}} onMouseEnter={e=>e.target.style.background='#4a4eb8'} onMouseLeave={e=>e.target.style.background='var(--indigo)'}>{lang==='fr'?'Voir Notre Service GEO →':lang==='ar'?'← عرض خدمة GEO':'View Our GEO Service →'}</a>
+            <a href="Contact.html" style={{background:'rgba(255,255,255,0.1)',border:'1px solid rgba(255,255,255,0.3)',color:'#fff',borderRadius:8,padding:'11px 20px',fontSize:13,fontWeight:600,textDecoration:'none',display:'inline-block',transition:'all 0.2s',textTransform:'uppercase',letterSpacing:'0.04em'}} onMouseEnter={e=>e.target.style.background='rgba(255,255,255,0.2)'} onMouseLeave={e=>e.target.style.background='rgba(255,255,255,0.1)'}>{lang==='fr'?'Réserver une Consultation':lang==='ar'?'احجز استشارة':'Book a Consultation'}</a>
+          </div>
+        </div>
+      </div>
+
+      {/* SOURCES */}
+      <div style={{borderTop:'1px solid var(--border)',marginTop:48,paddingTop:36}}>
+        <div style={{fontSize:11,letterSpacing:'0.1em',textTransform:'uppercase',color:'var(--indigo)',fontWeight:700,marginBottom:20}}>{lang==='fr'?'— Sources de Recherche':lang==='ar'?'— مصادر البحث':'— Research Sources'}</div>
+        <div style={{display:'flex',flexDirection:'column',gap:12}}>
+          {[
+            { n:'1', title:'GEO: Generative Engine Optimization', authors:'Aggarwal et al. — Princeton, Georgia Tech, Allen AI, IIT Delhi', pub:'arXiv Nov. 2023 · KDD 2024', note:'First study to mathematically prove that adding statistics, citations and technical terms boosts AI visibility by 30–40%.' },
+            { n:'2', title:'Structured Linked Data as a Memory Layer for Agent-Orchestrated Retrieval', authors:'arXiv, March 2026 — Ref: 2603.10700', pub:'arXiv 2026', note:'Shows JSON-LD (Schema.org) acts as an external memory layer for AI agents, improving answer precision by 29.6%.' },
+            { n:'3', title:'Generative Engine Optimization: How to Dominate AI Search', authors:'Mahe Chen, Xiaoxuan Wang et al.', pub:'arXiv, Sept. 2025', note:'Highlights AI bias toward earned media (third-party mentions) vs. owned content; validates E-E-A-T in the AI ecosystem.' },
+            { n:'4', title:'Digital Sovereignty: AI as a Catalyst for Economic Growth', authors:'IJSRM', pub:'Int. Journal of Scientific Research and Management, April 2026', note:'Analyses how businesses must structure information for Answer Engines to maintain digital visibility.' },
+            { n:'5', title:'Technical Docs: OpenAI Embeddings & Google Grounding', authors:'OpenAI / Google Vertex AI', pub:'Official documentation', note:'OpenAI text-embedding-3 (cosine similarity, chunking) · Google Gemini Grounding with Search (real-time source selection).' },
+          ].map(s=>(
+            <div key={s.n} style={{display:'flex',gap:14,fontSize:13,alignItems:'flex-start'}}>
+              <span style={{width:22,height:22,borderRadius:6,background:'var(--lavender)',border:'1px solid var(--border)',display:'flex',alignItems:'center',justifyContent:'center',fontWeight:800,fontSize:11,color:'var(--indigo)',flexShrink:0}}>{s.n}</span>
+              <div>
+                <span style={{fontWeight:700,color:'var(--dark-text)'}}>{s.title}</span>
+                <span style={{color:'var(--muted)'}}> — {s.authors} · <em>{s.pub}</em></span>
+                <div style={{color:'var(--muted)',marginTop:3,lineHeight:1.6}}>{s.note}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+    </article>
+  );
+}
+
+function HeroSection() {
+  const lang = useLang();
+return (
+    <section style={{position:'relative',height:320,background:'linear-gradient(135deg,#252860 0%,#3a3d8c 60%,#252860 100%)',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',overflow:'hidden'}}>
+      <NetworkCanvas/>
+      <div style={{position:'relative',zIndex:2,textAlign:'center',maxWidth:600,padding:'0 24px'}}>
+        <div style={{display:'inline-flex',alignItems:'center',gap:8,background:'rgba(255,255,255,0.1)',border:'1px solid rgba(255,255,255,0.2)',borderRadius:100,padding:'6px 16px',marginBottom:20,fontSize:13,color:'#fff',fontWeight:500}}>
+          <span style={{width:7,height:7,borderRadius:'50%',background:'#4FC3F7',boxShadow:'0 0 8px #4FC3F7',display:'inline-block',animation:'pulse 2s infinite'}}/>
+          {lang==='fr'?'Insights · GEO · Recherche IA':lang==='ar'?'رؤى · GEO · بحث الذكاء الاصطناعي':'Insights · GEO · AI Search'}
+        </div>
+        <h1 style={{fontWeight:900,fontSize:'clamp(28px,4.5vw,48px)',color:'#fff',letterSpacing:'-0.03em',lineHeight:1.1}}>{lang==='fr'?'Blog WebNovaAI':lang==='ar'?'مدونة WebNovaAI':'WebNovaAI Blog'}</h1>
+        <p style={{fontSize:15,color:'rgba(255,255,255,0.7)',marginTop:12,lineHeight:1.6}}>{lang==='fr'?"Perspectives d'experts sur le SEO, GEO, la recherche IA et la croissance digitale.":lang==='ar'?'رؤى متخصصة حول SEO وGEO وبحث الذكاء الاصطناعي والنمو الرقمي.':'Expert insights on SEO, GEO, AI search and digital growth.'}</p>
+      </div>
+    </section>
+  );
+}
+
+function Footer() {
+  const lang = useLang();
+  const w = useWindowWidth(); const isMobile = w < 768;
+  return (
+    <footer style={{background:'var(--navy2)',padding: isMobile ? '32px 20px 24px' : '40px 48px 28px',borderTop:'1px solid rgba(255,255,255,0.06)'}}>
+      <div style={{maxWidth:1100,margin:'0 auto',display:'flex',flexDirection: isMobile ? 'column' : 'row',justifyContent:'space-between',alignItems: isMobile ? 'flex-start' : 'center',flexWrap:'wrap',gap:16}}>
+        <div style={{display:'flex',alignItems:'center',gap:10}}><Logo size={28}/><div style={{fontWeight:700,fontSize:16,color:'#fff'}}>WebNovaAI</div></div>
+        <div style={{color:'rgba(255,255,255,0.3)',fontSize:12}}>© 2026 webnovaai | Powered by webnovaai</div>
+        <div style={{display:'flex',gap:20}}>
+          {[['Services','Services.html'],['Blog','Blog.html'],['About','About.html'],['Contact','Contact.html']].map(([l,h])=>(
+            <a key={l} href={h} style={{color:'rgba(255,255,255,0.45)',fontSize:13,textDecoration:'none',transition:'color 0.2s'}} onMouseEnter={e=>e.target.style.color='rgba(255,255,255,0.85)'} onMouseLeave={e=>e.target.style.color='rgba(255,255,255,0.45)'}>{l}</a>
+          ))}
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+function App() {
+  return (
+    <>
+      <Nav/>
+      <HeroSection/>
+      <Article/>
+      <Footer/>
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+
+<!-- ── Mobile Floating Language Button (mobile only) ── -->
+<style>
+  @media (min-width: 769px) { #wn-mob-lang { display: none !important; } }
+  #wn-mob-lang {
+    position: fixed;
+    bottom: 24px;
+    right: 20px;
+    z-index: 99999;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0;
+    font-family: 'Inter', sans-serif;
+  }
+  #wn-mob-lang .wn-mob-dropdown {
+    background: #fff;
+    border: 1px solid #e5e7f5;
+    border-radius: 14px;
+    box-shadow: 0 8px 32px rgba(37,40,96,0.22);
+    overflow: hidden;
+    min-width: 158px;
+    margin-bottom: 10px;
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+    pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+  }
+  #wn-mob-lang .wn-mob-dropdown.wn-open {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: all;
+  }
+  #wn-mob-lang .wn-mob-opt {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 16px;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 500;
+    color: #1A1F5E;
+    transition: background 0.13s;
+  }
+  #wn-mob-lang .wn-mob-opt:active { background: #EEF0FF; }
+  #wn-mob-lang .wn-mob-opt.wn-cur { font-weight: 700; color: #5B5FC7; background: #EEF0FF; }
+  #wn-mob-lang .wn-mob-opt .wn-chk { margin-left: auto; color: #5B5FC7; font-size: 13px; }
+  #wn-mob-lang .wn-mob-btn {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: #252860;
+    border: none;
+    box-shadow: 0 4px 20px rgba(37,40,96,0.40);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    gap: 1px;
+    transition: background 0.2s, transform 0.15s;
+  }
+  #wn-mob-lang .wn-mob-btn:active { background: #5B5FC7; transform: scale(0.94); }
+  #wn-mob-lang .wn-mob-flag { font-size: 20px; line-height: 1; }
+  #wn-mob-lang .wn-mob-lbl { font-size: 9px; font-weight: 700; color: rgba(255,255,255,0.75); letter-spacing: 0.08em; }
+</style>
+
+<div id="wn-mob-lang">
+  <div class="wn-mob-dropdown" id="wnMobDrop">
+    <div class="wn-mob-opt" data-lang="en">🇬🇧 <span>English</span><span class="wn-chk">✓</span></div>
+    <div class="wn-mob-opt" data-lang="fr">🇫🇷 <span>Français</span><span class="wn-chk">✓</span></div>
+    <div class="wn-mob-opt" data-lang="ar">🇸🇦 <span>العربية</span><span class="wn-chk">✓</span></div>
+  </div>
+  <button class="wn-mob-btn" id="wnMobBtn" aria-label="Select language">
+    <span class="wn-mob-flag" id="wnMobFlag">🌐</span>
+    <span class="wn-mob-lbl" id="wnMobLbl">EN</span>
+  </button>
+</div>
+
+
+
+<script>
+(function(){
+  var LANGS = {
+    en: { flag:'🇬🇧', label:'EN', dir:'ltr' },
+    fr: { flag:'🇫🇷', label:'FR', dir:'ltr' },
+    ar: { flag:'🇸🇦', label:'AR', dir:'rtl' }
+  };
+  var btn  = document.getElementById('wnMobBtn');
+  var drop = document.getElementById('wnMobDrop');
+  var flag = document.getElementById('wnMobFlag');
+  var lbl  = document.getElementById('wnMobLbl');
+  var wrap = document.getElementById('wn-mob-lang');
+  if (!btn) return;
+  var opts = drop ? drop.querySelectorAll('.wn-mob-opt') : [];
+  var isOpen = false;
+
+      function applyLang(code) {
+    var l = LANGS[code] || LANGS.en;
+    document.documentElement.lang = code;
+    document.documentElement.dir  = l.dir;
+    if (flag) flag.textContent = l.flag;
+    if (lbl)  lbl.textContent  = l.label;
+    if (wrap) {
+      wrap.style.right = l.dir === 'rtl' ? 'auto' : '20px';
+      wrap.style.left  = l.dir === 'rtl' ? '20px' : 'auto';
+    }
+    opts.forEach(function(o) { o.classList.toggle('wn-cur', o.dataset.lang === code); });
+    try { localStorage.setItem('wn-lang', code); } catch(e) {}
+    window.__wn_lang = code;
+    window.dispatchEvent(new CustomEvent('wn-lang', { detail: code }));
+  }
+
+  btn.addEventListener('click', function(e) {
+    e.stopPropagation();
+    isOpen = !isOpen;
+    if (drop) drop.classList.toggle('wn-open', isOpen);
+  });
+
+  opts.forEach(function(o) {
+    o.addEventListener('click', function(e) {
+      e.stopPropagation();
+      try { localStorage.setItem('wn-lang', o.dataset.lang); } catch(e) {}
+      window.location.reload();
+    });
+  });
+
+  document.addEventListener('click', function() {
+    if (isOpen) { isOpen = false; if (drop) drop.classList.remove('wn-open'); }
+  });
+
+  var saved = 'en';
+  try { saved = localStorage.getItem('wn-lang') || 'en'; } catch(e) {}
+  applyLang(saved);
+})();
+</script>
+
+<!-- ── /Mobile Floating Language Button ── -->
+
+</body>
+</html>
